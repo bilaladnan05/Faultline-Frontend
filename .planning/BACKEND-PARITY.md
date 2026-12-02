@@ -55,26 +55,6 @@ Phase 3 frontend acceptance:
 - Provider failure exposes retry/manual-action state without hiding the incident core.
 - Cross-tenant or out-of-scope responses are rendered as authorization errors, not empty success.
 
-### Phase 4 — Governed Response and Evaluation
-
-Backend status: not started; blocked on G2.
-
-Frontend preparation only until contracts stabilize:
-
-- Reserve views for lifecycle timestamps, MTTA/MTTR, replay/evaluation results, failed-diagnosis withholding, immutable response proposals, approval/rejection, and audit history.
-- Do not add production execution controls. The backend contract explicitly keeps proposals separate from execution.
-- Use contract fixtures and backend API schemas before implementing forms or mutation actions.
-
-### Phase 5 — Curated Memory and Release
-
-Backend status: not started; blocked on G3.
-
-Frontend preparation only until contracts stabilize:
-
-- Reserve views for tenant-scoped memory search, curation, correction, retirement/deletion, explainability, outcome comparison, and release-candidate validation.
-- Keep memory provenance and tenant scope visible in every result.
-- Do not ship speculative retrieval or release controls before backend contracts and G3 evidence exist.
-
 ## Execution order for tomorrow
 
 1. Read the backend Phase 3 context, validation, and Plan 03-08 gate status; do not treat blocked G2 as passed.
