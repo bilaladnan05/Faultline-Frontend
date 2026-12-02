@@ -1,5 +1,9 @@
 # Frontend state
 
+## Proposed Phase 4 (2026-12-02)
+
+The frontend Static Code Analysis surfaces are planned in `STATIC-CODE-ANALYSIS.md`. No UI or API client implementation has started. Backend Phase 4 contract and architecture decisions are pending; existing Phase 1-3 parity work remains open.
+
 ## Current focus
 
 Phase 3 diagnosis workspace implemented as an exact-scope frontend surface. Runtime activation is blocked until the incident read contract exposes the backend revision/snapshot scope.
