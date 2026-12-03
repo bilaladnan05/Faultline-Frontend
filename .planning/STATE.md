@@ -1,5 +1,9 @@
 # Frontend state
 
+## Ansible playbook panel (2026-12-04)
+
+`feature/ansible-playbook-panel` adds an Enterprise-gated cluster panel for incident types, categorized playbooks, mappings, manual requests, syntax-check availability, and approval status. The backend currently refuses approval/execution until the owner resolves the production-execution safety policy; the panel reports this as unavailable. Phase 3/4 acceptance remains unchanged.
+
 ## Proposed Phase 4 (2026-12-02)
 
 The frontend Static Code Analysis page, graph explorer, CI/deployment view and incident candidate panel are implemented against the owner-approved PostgreSQL backend contract. The repository-connection form now offers cluster-scoped incident workload choices matching the backend correlation key, with manual entry for workloads without incidents. Lint/build and automated tests pass; live provider acceptance remains open. Existing Phase 1-3 parity work remains open.
