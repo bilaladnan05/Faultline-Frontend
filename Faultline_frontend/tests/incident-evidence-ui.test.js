@@ -7,6 +7,7 @@ import { createServer } from "vite";
 
 let server;
 let adaptIncident;
+let incidentWorkloadOptions;
 let IncidentEvidencePanel;
 
 before(async () => {
@@ -16,7 +17,7 @@ before(async () => {
     plugins: [react()],
     server: { middlewareMode: true, hmr: false },
   });
-  ({ adaptIncident } = await server.ssrLoadModule("/src/api/adapters.js"));
+  ({ adaptIncident, incidentWorkloadOptions } = await server.ssrLoadModule("/src/api/adapters.js"));
   ({ default: IncidentEvidencePanel } = await server.ssrLoadModule(
     "/src/components/incidents/IncidentEvidencePanel.jsx",
   ));
@@ -24,6 +25,15 @@ before(async () => {
 
 after(async () => {
   await server?.close();
+});
+
+test("workload choices match the incident correlation identity", () => {
+  assert.deepEqual(incidentWorkloadOptions([
+    { logicalService: "holmes-holmes", primaryResource: { workload: "other" } },
+    { primaryResource: { workload: "booknest-api" } },
+    { primaryResource: { workload: "holmes-holmes" } },
+    { primaryResource: { workload: "invalid workload" } },
+  ]), ["booknest-api", "holmes-holmes"]);
 });
 
 const rawIncident = {

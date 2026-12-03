@@ -238,6 +238,13 @@ export function toResourceRef(resource) {
 const SEVERITY_RANK = { CRITICAL: 4, HIGH: 3, WARNING: 2, INFO: 1 };
 export const severityRank = (severity) => SEVERITY_RANK[severity] ?? 0;
 
+export function incidentWorkloadOptions(incidents) {
+  return [...new Set(incidents
+    .map((incident) => incident.logicalService ?? incident.primaryResource?.workload)
+    .filter((workload) => typeof workload === "string" && /^[a-zA-Z0-9_.-]{1,100}$/.test(workload)))]
+    .sort((left, right) => left.localeCompare(right));
+}
+
 /**
  * Incident -> the row/detail shape the incident pages render.
  *
