@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, BrainCircuit, ExternalLink, FlaskConical, RefreshCw } from "lucide-react";
-import { getIncidentCitation, investigateIncident, runDiagnosticTest } from "../../api/endpoints";
+import { investigateIncident, runDiagnosticTest } from "../../api/endpoints";
 import { formatTimestamp } from "../../api/adapters";
 
 const failureText = {
@@ -33,9 +33,10 @@ export default function IncidentDiagnosisPanel({ evidence, contextQuery, context
     } finally { setBusy(false); }
   };
 
-  const openCitation = async (citationId) => {
-    try { setCitation(await getIncidentCitation(scope, citationId)); }
-    catch (error) { setMessage(error.message || "Citation detail is unavailable."); }
+  const openCitation = (citationId) => {
+    const detail = context.snapshot?.citations?.find((entry) => entry.citationId === citationId);
+    if (detail) setCitation(detail);
+    else setMessage("Citation detail is unavailable for this evidence snapshot.");
   };
 
   const runTest = async () => {

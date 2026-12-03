@@ -162,8 +162,14 @@ export const unassignClusterSre = (id, userId, options) =>
   );
 
 /** Starts the server-side Kubernetes onboarding command and returns its background job. */
-export const startClusterOnboarding = (clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig, options) =>
-  apiPost("/cluster-onboarding", { clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig }, options);
+export const startClusterOnboarding = (clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig, holmes, options) =>
+  apiPost("/cluster-onboarding", {
+    clusterName,
+    controlPlaneIp,
+    ingestionEndpoint,
+    kubeconfig,
+    ...(holmes?.enabled ? { holmes } : {}),
+  }, options);
 
 /** Reads progress emitted by the existing cluster:onboard script. */
 export const getClusterOnboarding = (id, options) =>
@@ -290,7 +296,7 @@ export const investigateIncident = (scope, options) =>
   apiPost(
     `${diagnosticScopePath(scope)}/diagnostics`,
     undefined,
-    options,
+    { ...options, timeoutMs: options?.timeoutMs ?? 60_000 },
   );
 
 /** Runs one reviewed, read-only diagnostic test against the exact evidence snapshot. */

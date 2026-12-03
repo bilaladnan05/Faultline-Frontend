@@ -23,6 +23,11 @@ export default function ClusterOnboardingForm({ onSuccess }) {
   });
   const [kubeconfig, setKubeconfig] = useState("");
   const [kubeconfigName, setKubeconfigName] = useState("");
+  const [holmesEnabled, setHolmesEnabled] = useState(true);
+  const [holmesUrl, setHolmesUrl] = useState("");
+  const [holmesProvider, setHolmesProvider] = useState("ollama");
+  const [holmesModel, setHolmesModel] = useState("gemma3:4b");
+  const [holmesApiKey, setHolmesApiKey] = useState("");
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -43,6 +48,8 @@ export default function ClusterOnboardingForm({ onSuccess }) {
           setIngestionEndpoint("");
           setKubeconfig("");
           setKubeconfigName("");
+          setHolmesUrl("");
+          setHolmesApiKey("");
           if (kubeconfigInputRef.current) kubeconfigInputRef.current.value = "";
           setJob(null);
           setSuccessMessage(message);
@@ -72,9 +79,25 @@ export default function ClusterOnboardingForm({ onSuccess }) {
     if (!clusterName.trim()) return setError("Enter a name for this cluster.");
     if (!ingestionEndpoint.trim()) return setError("Enter the Faultline ingestion address reachable from the cluster.");
     if (!kubeconfig) return setError("Select the kubeconfig exported by the BookNest machine.");
+    if (holmesEnabled && !holmesUrl.trim()) return setError("Enter the HolmesGPT service address or disable HolmesGPT setup.");
+    if (holmesEnabled && !holmesProvider.trim()) return setError("Enter the HolmesGPT provider.");
+    if (holmesEnabled && !holmesModel.trim()) return setError("Enter the HolmesGPT model.");
     setSubmitting(true);
     try {
-      setJob(await startClusterOnboarding(clusterName.trim(), controlPlaneIp.trim(), ingestionEndpoint.trim(), kubeconfig));
+      setJob(await startClusterOnboarding(
+        clusterName.trim(),
+        controlPlaneIp.trim(),
+        ingestionEndpoint.trim(),
+        kubeconfig,
+        holmesEnabled ? {
+          enabled: true,
+          url: holmesUrl.trim(),
+          provider: holmesProvider.trim(),
+          model: holmesModel.trim(),
+          ...(holmesApiKey ? { apiKey: holmesApiKey } : {}),
+          readOnly: true,
+        } : { enabled: false },
+      ));
     } catch (caught) {
       // A plan refusal (cluster allowance used) carries its own explanation and the tier
       // that lifts it; any other 403 is the role check.
@@ -121,6 +144,18 @@ export default function ClusterOnboardingForm({ onSuccess }) {
               <div className="relative"><Network size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={ingestionEndpoint} onChange={(event) => setIngestionEndpoint(event.target.value)} disabled={running} inputMode="url" autoComplete="off" placeholder="http://192.168.18.40:3001" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
               <span className="mt-1.5 block text-xs text-gray-400">Use the Faultline machine LAN address; Kubernetes pods cannot use localhost.</span>
             </label>
+            <div className="sm:col-span-2 rounded-lg border border-violet-100 bg-violet-50/50 p-4">
+              <label className="flex items-start gap-3">
+                <input type="checkbox" checked={holmesEnabled} onChange={(event) => setHolmesEnabled(event.target.checked)} disabled={running} className="mt-0.5 h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500" />
+                <span><span className="block text-xs font-semibold text-gray-800">Set up HolmesGPT diagnosis</span><span className="mt-1 block text-xs leading-5 text-gray-500">Deploy or connect a read-only HolmesGPT service during this onboarding. Faultline will never enable remediation tools.</span></span>
+              </label>
+              {holmesEnabled && <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold text-gray-700">HolmesGPT service URL</span><input value={holmesUrl} onChange={(event) => setHolmesUrl(event.target.value)} disabled={running} type="url" autoComplete="url" placeholder="https://holmes.internal" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:bg-gray-50" /><span className="mt-1.5 block text-xs text-gray-400">Use an internal URL reachable by the Faultline API.</span></label>
+                <label className="block"><span className="mb-1.5 block text-xs font-semibold text-gray-700">Provider</span><input value={holmesProvider} onChange={(event) => setHolmesProvider(event.target.value)} disabled={running} autoComplete="off" placeholder="ollama" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:bg-gray-50" /></label>
+                <label className="block"><span className="mb-1.5 block text-xs font-semibold text-gray-700">Model</span><input value={holmesModel} onChange={(event) => setHolmesModel(event.target.value)} disabled={running} autoComplete="off" placeholder="gemma3:4b" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:bg-gray-50" /></label>
+                <label className="block sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold text-gray-700">HolmesGPT API key <span className="font-normal text-gray-400">(optional)</span></span><input value={holmesApiKey} onChange={(event) => setHolmesApiKey(event.target.value)} disabled={running} type="password" autoComplete="new-password" placeholder="Enter only if your Holmes service requires one" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:bg-gray-50" /><span className="mt-1.5 block text-xs text-gray-400">Sent once over the authenticated onboarding request and never displayed in setup output.</span></label>
+              </div>}
+            </div>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Cluster access file</span>
               <input

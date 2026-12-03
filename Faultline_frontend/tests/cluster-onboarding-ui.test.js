@@ -24,6 +24,8 @@ test("successful onboarding resets the reusable form and reports success", () =>
   assert.match(form, /next\.status === "succeeded"/);
   assert.match(form, /setClusterName\(""\)/);
   assert.match(form, /setControlPlaneIp\(""\)/);
+  assert.match(form, /setHolmesUrl\(""\)/);
+  assert.match(form, /setHolmesApiKey\(""\)/);
   assert.match(form, /setJob\(null\)/);
   assert.match(form, /showToast\(message\)/);
   assert.match(form, /role="status"/);
@@ -37,6 +39,8 @@ test("remote onboarding sends an ingestion URL reachable from the cluster", () =
   assert.match(form, /Faultline ingestion address/);
   assert.match(form, /type="file"/);
   assert.match(form, /file\.text\(\)/);
-  assert.match(form, /startClusterOnboarding\(clusterName\.trim\(\), controlPlaneIp\.trim\(\), ingestionEndpoint\.trim\(\), kubeconfig\)/);
-  assert.match(endpoints, /\{ clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig \}/);
+  assert.match(form, /holmesEnabled \? \{/);
+  assert.match(form, /readOnly: true/);
+  assert.match(form, /type="password"/);
+  assert.match(endpoints, /holmes\?\.enabled/);
 });
