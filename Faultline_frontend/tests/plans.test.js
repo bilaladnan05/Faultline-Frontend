@@ -253,7 +253,7 @@ test("the sidebar marks every page with its module and locks what the plan lacks
   const nav = sidebar.match(/const NAV = \{([\s\S]*?)\n\};/)?.[1];
   assert.ok(nav, "NAV is declared");
   const items = nav.split("\n").filter((line) => /^\s+\w+: \{ to:/.test(line));
-  assert.equal(items.length, 14);
+  assert.equal(items.length, 15);
   for (
     const item of items.filter(
       (item) =>

@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight, Bell, Monitor, BookOpen, MessageSquareText,
   BarChart2, Lock, LogOut, Phone, Users, Server, Zap, Plug, Network, ShieldCheck,
-  ScrollText, CreditCard, GitBranch,
+  ScrollText, CreditCard, GitBranch, Workflow,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
 import { FEATURES, lockFor } from "../../auth/plans";
@@ -22,6 +22,7 @@ const NAV = {
   runtime: { to: "/runtime", icon: Monitor, label: "Runtime", feature: FEATURES.LOG_AGGREGATOR },
   ledger: { to: "/ledger", icon: BookOpen, label: "Incident Ledger", feature: FEATURES.INCIDENT_LEDGER },
   code: { to: "/code", icon: GitBranch, label: "Code Intelligence" },
+  playbooks: { to: "/playbooks", icon: Workflow, label: "Ansible Playbooks", feature: FEATURES.AUTO_REMEDIATION },
   reporting: { to: "/reporting", icon: BarChart2, label: "Reports", feature: FEATURES.REPORTING },
   voiceAgent: { to: "/voice-agent", icon: Phone, label: "Voice Agent", feature: FEATURES.VOICE_AGENT },
   smsAgent: { to: "/sms-agent", icon: MessageSquareText, label: "SMS Agent", feature: FEATURES.VOICE_AGENT },
@@ -41,13 +42,13 @@ const MENUS = {
     start: [NAV.clusters, NAV.onboarding, NAV.team, NAV.audit, NAV.subscription, NAV.integrations, NAV.security],
     cluster: [
       NAV.alerts, NAV.integrations, NAV.runtime,
-      NAV.ledger, NAV.code, NAV.reporting, NAV.voiceAgent, NAV.smsAgent, NAV.team, NAV.audit, NAV.subscription, NAV.security,
+      NAV.ledger, NAV.code, NAV.playbooks, NAV.reporting, NAV.voiceAgent, NAV.smsAgent, NAV.team, NAV.audit, NAV.subscription, NAV.security,
     ],
   },
   /** Onsite engineer: pick a cluster, then only its operational pages. */
   engineer: {
     start: [NAV.clusters, NAV.security],
-    cluster: [NAV.alerts, NAV.runtime, NAV.ledger, NAV.code, NAV.reporting, NAV.security],
+    cluster: [NAV.alerts, NAV.runtime, NAV.ledger, NAV.code, NAV.playbooks, NAV.reporting, NAV.security],
   },
 };
 

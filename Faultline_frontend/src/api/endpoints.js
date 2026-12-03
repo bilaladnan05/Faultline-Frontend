@@ -498,6 +498,19 @@ export const INCIDENT_CLASSIFICATIONS = [
   "APPLICATION_DEGRADATION",
   "APPLICATION_DEPENDENCY_FAILURE",
 ];
+
+const playbookPath = (projectId) => `/projects/${encodeURIComponent(projectId)}/playbooks`;
+export const getPlaybookOverview = (projectId, options) => apiGet(playbookPath(projectId), undefined, options);
+export const createIncidentType = (projectId, value, options) => apiPost(`${playbookPath(projectId)}/incident-types`, value, options);
+export const updateIncidentType = (projectId, id, value, options) => apiPatch(`${playbookPath(projectId)}/incident-types/${encodeURIComponent(id)}`, value, options);
+export const deleteIncidentType = (projectId, id, options) => apiDelete(`${playbookPath(projectId)}/incident-types/${encodeURIComponent(id)}`, options);
+export const createPlaybook = (projectId, value, options) => apiPost(`${playbookPath(projectId)}/definitions`, value, options);
+export const validatePlaybook = (projectId, value, options) => apiPost(`${playbookPath(projectId)}/definitions/validate`, value, options);
+export const updatePlaybook = (projectId, id, value, options) => apiPatch(`${playbookPath(projectId)}/definitions/${encodeURIComponent(id)}`, value, options);
+export const deletePlaybook = (projectId, id, options) => apiDelete(`${playbookPath(projectId)}/definitions/${encodeURIComponent(id)}`, options);
+export const setPlaybookMapping = (projectId, value, options) => apiPut(`${playbookPath(projectId)}/mappings`, value, options);
+export const requestPlaybookRun = (projectId, value, options) => apiPost(`${playbookPath(projectId)}/runs`, value, options);
+export const approvePlaybookRun = (projectId, id, options) => apiPost(`${playbookPath(projectId)}/runs/${encodeURIComponent(id)}/approve`, undefined, options);
 export const TIMELINE_METRIC_NAMES = [
   "k8s.container.memory.usage",
   "k8s.container.memory.limit",
