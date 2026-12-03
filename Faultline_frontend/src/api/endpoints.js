@@ -304,6 +304,33 @@ export const runDiagnosticTest = (scope, body, options) =>
 export const getIncidentDiagnosisContext = (projectId, incidentId, options) =>
   apiGet(`/projects/${encodeURIComponent(projectId)}/incidents/${encodeURIComponent(incidentId)}/diagnosis-context`, undefined, options);
 
+const codeBase = (projectId) => `/projects/${encodeURIComponent(projectId)}/code`;
+const codeRepository = (projectId, repositoryId) =>
+  `${codeBase(projectId)}/repositories/${encodeURIComponent(repositoryId)}`;
+
+export const getCodeConfig = (projectId, options) =>
+  apiGet(`${codeBase(projectId)}/config`, undefined, options);
+export const startCodeAuthorization = (projectId, options) =>
+  apiPost(`${codeBase(projectId)}/oauth/start`, undefined, options);
+export const getCodeGrant = (projectId, grantId, options) =>
+  apiGet(`${codeBase(projectId)}/oauth/grant/${encodeURIComponent(grantId)}`, undefined, options);
+export const getAvailableCodeRepositories = (projectId, installationId, grantId, options) =>
+  apiGet(`${codeBase(projectId)}/installations/${encodeURIComponent(installationId)}/repositories`, { grant: grantId }, options);
+export const getCodeRepositories = (projectId, options) =>
+  apiGet(`${codeBase(projectId)}/repositories`, undefined, options);
+export const connectCodeRepository = (projectId, binding, options) =>
+  apiPost(`${codeBase(projectId)}/repositories`, binding, options);
+export const removeCodeRepository = (projectId, repositoryId, options) =>
+  apiDelete(codeRepository(projectId, repositoryId), options);
+export const syncCodeRepository = (projectId, repositoryId, options) =>
+  apiPost(`${codeRepository(projectId, repositoryId)}/sync`, undefined, options);
+export const getCodeGraph = (projectId, repositoryId, filters, options) =>
+  apiGet(`${codeRepository(projectId, repositoryId)}/graph`, filters, options);
+export const getCodeActivity = (projectId, repositoryId, options) =>
+  apiGet(`${codeRepository(projectId, repositoryId)}/activity`, undefined, options);
+export const getIncidentCodeCandidates = (projectId, incidentId, options) =>
+  apiGet(`/projects/${encodeURIComponent(projectId)}/incidents/${encodeURIComponent(incidentId)}/code-candidates`, undefined, options);
+
 /** Resolves a citation back to inspectable Faultline evidence. */
 export const getIncidentCitation = (scope, citationId, options) =>
   apiGet(

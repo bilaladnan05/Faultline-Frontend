@@ -29,6 +29,7 @@ import MfaSecurityPage from "../pages/MfaSecurityPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
 import AdminAuditPage from "../pages/admin/AdminAuditPage";
+import CodeIntelligencePage from "../pages/CodeIntelligencePage";
 
 export default function App() {
   return (
@@ -97,6 +98,7 @@ export default function App() {
               {/* The Incident Ledger is the incidents list; the old address still lands. */}
               <Route path="incidents" element={<Navigate to="/ledger" replace />} />
               <Route path="incidents/:id" element={<IncidentDetailPage />} />
+              <Route path="code" element={<CodeIntelligencePage />} />
               {/* Basic pages (clusters, onboarding, incidents, alerts, ledger) are on every
                   plan; the rest are gated by tier here and, independently, by the API. */}
               <Route
