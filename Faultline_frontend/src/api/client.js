@@ -193,6 +193,7 @@ export async function apiGetBlob(path, params, { signal, auth = true, accept } =
   try {
     response = await fetch(url, {
       method: "GET",
+      credentials: "include",
       headers: {
         Accept: accept || "application/octet-stream",
         ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
