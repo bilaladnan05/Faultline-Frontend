@@ -3,9 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import { GitBranch, RefreshCw, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useProject } from "../context/useProject";
+import { incidentWorkloadOptions } from "../api/adapters";
 import {
   connectCodeRepository, getAvailableCodeRepositories, getCodeActivity, getCodeConfig,
-  getCodeGrant, getCodeGraph, getCodeRepositories, removeCodeRepository,
+  getCodeGrant, getCodeGraph, getCodeRepositories, listIncidents, removeCodeRepository,
   startCodeAuthorization, syncCodeRepository,
 } from "../api/endpoints";
 import CodeGraphExplorer from "../components/code/CodeGraphExplorer";
@@ -26,6 +27,7 @@ export default function CodeIntelligencePage() {
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
   const config = useApiResource(({ signal }) => getCodeConfig(projectId, { signal }), [projectId], { enabled: Boolean(projectId) });
+  const incidents = useApiResource(({ signal }) => listIncidents({ cluster: projectId }, { signal }), [projectId], { enabled: Boolean(projectId && isAdmin) });
   const repositories = useApiResource(({ signal }) => getCodeRepositories(projectId, { signal }), [projectId], { enabled: Boolean(projectId), pollMs: 10000 });
   const repo = repositories.data?.find((item) => item.id === selectedId) ?? repositories.data?.[0];
   const graph = useApiResource(({ signal }) => getCodeGraph(projectId, repo.id, { kind, search, focus, limit: 80 }, { signal }),
@@ -45,7 +47,7 @@ export default function CodeIntelligencePage() {
     <main className="flex-1 overflow-y-auto p-6 space-y-5">
       <div><h1 className="text-xl font-bold text-gray-900">Code intelligence</h1><p className="text-sm text-gray-500 mt-1">Explore source dependencies and actual delivery activity for the selected cluster.</p></div>
       {!projectId ? <p className="rounded-xl bg-white border p-5 text-sm text-gray-600">Select a cluster to view its repositories.</p> : <>
-        {isAdmin && <RepositoryConnection projectId={projectId} grantId={grantId} config={config} busy={busy} onConnect={(input) => mutate(async () => {
+        {isAdmin && <RepositoryConnection key={projectId} projectId={projectId} grantId={grantId} config={config} workloadOptions={incidentWorkloadOptions(incidents.data ?? [])} workloadError={incidents.error} busy={busy} onConnect={(input) => mutate(async () => {
           const connected = await connectCodeRepository(projectId, input);
           setMessage(connected.syncStatus === "failed"
             ? { error: true, text: `Repository connected, but initial sync failed: ${connected.syncError}` }
@@ -91,11 +93,12 @@ export default function CodeIntelligencePage() {
   </div>;
 }
 
-function RepositoryConnection({ projectId, grantId, config, busy, onConnect }) {
+function RepositoryConnection({ projectId, grantId, config, workloadOptions, workloadError, busy, onConnect }) {
   const [installationId, setInstallationId] = useState("");
   const [repositoryId, setRepositoryId] = useState("");
   const [authorizationError, setAuthorizationError] = useState("");
   const [workload, setWorkload] = useState("");
+  const [manualWorkload, setManualWorkload] = useState(false);
   const [environment, setEnvironment] = useState("production");
   const grant = useApiResource(({ signal }) => getCodeGrant(projectId, grantId, { signal }),
     [projectId, grantId], { enabled: Boolean(projectId && grantId) });
@@ -111,7 +114,7 @@ function RepositoryConnection({ projectId, grantId, config, busy, onConnect }) {
   return <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
     <h2 className="flex items-center gap-2 font-bold text-gray-900"><GitBranch size={17} />Connect GitHub repository</h2>
     {config.data?.configured ? <a href={config.data.installUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Install the Faultline GitHub App</a> : <p className="text-sm text-amber-700">GitHub App configuration is unavailable on the API.</p>}
-    <p className="text-xs text-gray-500">Install the App, then authorize your GitHub account to select repositories you can access. Map the chosen repository to the workload and environment used by incident evidence.</p>
+    <p className="text-xs text-gray-500">Install the App, then authorize your GitHub account to select repositories you can access. Choose the incident workload that actually runs this repository's code.</p>
     <button type="button" disabled={busy || !config.data?.configured} onClick={() => void authorize()} className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-700 disabled:text-gray-400">Authorize GitHub repositories</button>
     {authorizationError && <p role="alert" className="text-xs text-red-700">{authorizationError}</p>}
     {grant.error && <p role="alert" className="text-xs text-red-700">{grant.error.message}</p>}
@@ -122,7 +125,18 @@ function RepositoryConnection({ projectId, grantId, config, busy, onConnect }) {
       <select aria-label="GitHub repository" value={repositoryId} onChange={(event) => setRepositoryId(event.target.value)} className="rounded-lg border px-3 py-2 text-sm">
         <option value="">Select repository</option>{(available.data ?? []).map((repo) => <option key={repo.id} value={repo.id}>{repo.fullName}</option>)}
       </select>
-      <input aria-label="Mapped workload" value={workload} onChange={(event) => setWorkload(event.target.value)} placeholder="Workload name" className="rounded-lg border px-3 py-2 text-sm" />
+      <div>
+        <select aria-label="Mapped workload" value={manualWorkload ? "$manual" : workload} onChange={(event) => {
+          setManualWorkload(event.target.value === "$manual");
+          setWorkload(event.target.value === "$manual" ? "" : event.target.value);
+        }} className="w-full rounded-lg border px-3 py-2 text-sm">
+          <option value="">Select incident workload</option>
+          {workloadOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+          <option value="$manual">Enter another workload…</option>
+        </select>
+        {manualWorkload && <input aria-label="Workload name" value={workload} onChange={(event) => setWorkload(event.target.value)} placeholder="Kubernetes workload name" className="mt-2 w-full rounded-lg border px-3 py-2 text-sm" />}
+        {workloadError && <p role="alert" className="mt-1 text-xs text-amber-700">Incident workloads unavailable. Enter a workload manually.</p>}
+      </div>
       <input aria-label="Deployment environment" value={environment} onChange={(event) => setEnvironment(event.target.value)} placeholder="Environment" className="rounded-lg border px-3 py-2 text-sm" />
     </div>
     {available.error && <p role="alert" className="text-xs text-red-700">{available.error.message}</p>}
