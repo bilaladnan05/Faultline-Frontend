@@ -1,6 +1,6 @@
 # Frontend Static Code Analysis plan
 
-Status: proposed. The backend `.planning/phases/04-static-code-analysis/04-PLAN.md` owns the phase contract; this document records frontend acceptance and does not freeze API paths or payloads before the 04-01 owner decision.
+Status: implemented in the SCA branch, pending live browser/provider acceptance. The owner approved the backend PostgreSQL projection on 2026-12-03; the backend `.planning/phases/04-static-code-analysis/04-PLAN.md` owns the phase contract.
 
 ## Operator paths
 
@@ -18,4 +18,4 @@ Status: proposed. The backend `.planning/phases/04-static-code-analysis/04-PLAN.
 - Add incident candidate panel with exact revision/graph version and inspectable evidence with backend 04-05.
 - Test navigation, cross-project denial, stale/revoked binding, missing graph, provider outage and missing deployment mapping. Run lint, build, tests, agentic gate and browser interaction checks before release.
 
-No frontend implementation or dependency selection is approved by this planning document. Canvas library choice follows a representative graph size/accessibility spike in 04-03.
+The current explorer uses bounded server queries and SVG with search, focus, zoom, drag and an accessible entity list. No new graph dependency was added. Live large-repository interaction and provider-unavailable states remain acceptance work.

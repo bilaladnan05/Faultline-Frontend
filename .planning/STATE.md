@@ -2,7 +2,7 @@
 
 ## Proposed Phase 4 (2026-12-02)
 
-The frontend Static Code Analysis surfaces are planned in `STATIC-CODE-ANALYSIS.md`. No UI or API client implementation has started. Backend Phase 4 contract and architecture decisions are pending; existing Phase 1-3 parity work remains open.
+The frontend Static Code Analysis page, graph explorer, CI/deployment view and incident candidate panel are implemented against the owner-approved PostgreSQL backend contract. Lint/build and automated tests are being completed; live browser/provider acceptance remains open. Existing Phase 1-3 parity work remains open.
 
 ## Current focus
 
