@@ -31,6 +31,9 @@ export default function PaymentReturnPage({ outcome = "success" }) {
 
   const paid = status.data?.paid === true;
   const email = status.data?.email;
+  const expired = status.data?.expired === true;
+  const couldNotVerify = status.error || !sessionId;
+  const failed = status.data?.failed === true;
 
   return (
     <div className="fl-landing">
@@ -80,26 +83,34 @@ export default function PaymentReturnPage({ outcome = "success" }) {
               <>
                 <span className="badge">
                   <span className="dot" aria-hidden="true" />
-                  {status.loading ? "Confirming payment…" : paid ? "Payment received" : "Checkout complete"}
+                  {status.loading ? "Confirming payment…" : paid ? "Payment received" : expired ? "Checkout expired" : "Payment not confirmed"}
                 </span>
                 <h1>
-                  Check your <span className="thin">email.</span>
+                  {expired || failed || couldNotVerify ? "Payment not confirmed." : <>Check your <span className="thin">email.</span></>}
                 </h1>
 
                 {status.loading && (
                   <p className="lede">Confirming your payment with the provider…</p>
                 )}
 
-                {!status.loading && (
+                {!status.loading && (expired || failed || couldNotVerify) && (
+                  <p role="alert" className="lede">
+                    {expired ? "This checkout expired before payment was completed."
+                      : failed ? "Stripe could not complete the payment." : "We could not verify this checkout."}{" "}
+                    <Link to="/subscribe">Return to pricing</Link>
+                  </p>
+                )}
+
+                {!status.loading && !expired && !failed && !couldNotVerify && (
                   <p className="lede">
                     {paid
-                      ? "Your subscription is active. We are creating your administrator account now and sending your username and a temporary password to"
+                      ? "Stripe confirmed your payment. We will send your username and a temporary password to"
                       : "Once the payment settles we will create your administrator account and send your username and a temporary password to"}{" "}
                     <strong>{email || "the address you entered"}</strong>.
                   </p>
                 )}
 
-                <div className="panel" style={{ marginTop: "1.5rem", textAlign: "left" }}>
+                {!expired && !failed && !couldNotVerify && <div className="panel" style={{ marginTop: "1.5rem", textAlign: "left" }}>
                   <div className="panel-head">
                     <span className="eyebrow">What happens next</span>
                   </div>
@@ -137,7 +148,7 @@ export default function PaymentReturnPage({ outcome = "success" }) {
                       </li>
                     </ol>
                   </div>
-                </div>
+                </div>}
 
                 {!status.loading && !paid && sessionId && (
                   <p className="notice warn" style={{ marginTop: "1rem", textAlign: "left" }}>

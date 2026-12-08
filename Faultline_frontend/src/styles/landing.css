@@ -788,40 +788,11 @@
   padding: 10px 0 0;
   border-top: 1px solid var(--line-soft);
 }
-.fl-landing .tier.is-coming-soon { overflow: hidden; }
-.fl-landing .tier.is-coming-soon:hover { border-color: var(--line); }
 .fl-landing .tier-content {
   display: flex;
   flex: 1;
   flex-direction: column;
 }
-.fl-landing .tier.is-coming-soon .tier-content {
-  filter: blur(3px);
-  opacity: 0.42;
-  pointer-events: none;
-  user-select: none;
-}
-.fl-landing .tier-coming-soon {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 7px;
-  padding: 24px;
-  text-align: center;
-  color: var(--fg);
-  background: color-mix(in srgb, var(--bg-elev) 40%, transparent);
-}
-.fl-landing .tier-coming-soon strong { font-size: 1.1rem; }
-.fl-landing .tier-coming-soon span {
-  max-width: 210px;
-  color: var(--fg-muted);
-  font-size: 0.82rem;
-}
-
 /* The selector sits above the panels, so they need no extra gap of their own. */
 .fl-landing .tiers + .split { margin-top: 28px; }
 

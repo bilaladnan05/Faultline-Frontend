@@ -1,6 +1,8 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import "../styles/landing.css";
+import { listPlans } from "../api/endpoints";
+import { useApiResource } from "../hooks/useApiResource";
 
 // Marketing page shown at "/" before anyone signs in. Everything on it is scoped
 // under .fl-landing (see styles/landing.css) so its styles cannot leak into the
@@ -219,6 +221,8 @@ const STEPS = [
 ];
 
 export default function LandingPage() {
+  const catalog = useApiResource(({ signal }) => listPlans({ signal }), []);
+  const enterprise = catalog.data?.plans?.find((plan) => plan.id === "enterprise");
   return (
     <div className="fl-landing">
       <header className="nav">
@@ -276,7 +280,13 @@ export default function LandingPage() {
                 See the pipeline
               </a>
             </div>
-            <p className="hero-note">OTLP/HTTP in, correlated incidents out</p>
+            {enterprise?.available && (
+              <p className="hero-note">
+                <Link to="/subscribe?plan=enterprise">
+                  Enterprise {enterprise.priceLabel} / {enterprise.interval}
+                </Link>
+              </p>
+            )}
 
             <div className="console">
               <div className="console-bar">

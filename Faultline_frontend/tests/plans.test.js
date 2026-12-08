@@ -99,10 +99,10 @@ test("Basic to Pro upgrade opens authenticated Stripe checkout", async () => {
   assert.deepEqual(JSON.parse(createPlanUpgrade.last.options.body), { plan: "pro" });
 
   const page = read("src/pages/SubscriptionPage.jsx");
-  assert.match(page, /await createPlanUpgrade\("pro"\)/);
+  assert.match(page, /await createPlanUpgrade\(plan\.id\)/);
   assert.match(page, /window\.location\.assign\(checkoutUrl\)/);
   assert.match(page, /await refreshEntitlements\(\)/);
-  assert.match(page, /Upgrade complete\. Pro features are now available\./);
+  assert.match(page, /fresh\?\.plan === upgradeTarget/);
   assert.doesNotMatch(page, /Upgrade to \$\{plan\.name\} initiated/);
 });
 
@@ -144,19 +144,18 @@ test("the free plan creates an account without opening Stripe", async () => {
   assert.match(page, /disabled=\{!freeTier && entry\.available === false\}/);
 });
 
-test("Enterprise is blurred, unavailable, and lists its upcoming modules", () => {
+test("Enterprise uses the hosted checkout flow and requires organization details", () => {
   const page = read("src/pages/SubscribePage.jsx");
-  const styles = read("src/styles/landing.css");
-  assert.match(page, /entry\.id === "enterprise"/);
-  assert.match(page, /Enterprise coming soon/);
-  assert.match(styles, /\.tier\.is-coming-soon \.tier-content[\s\S]*filter: blur\(3px\)/);
+  assert.match(page, /organizationName: form\.organizationName\.trim\(\)/);
+  assert.match(page, /entry\.priceLabel/);
+  assert.doesNotMatch(page, /Enterprise coming soon/);
 });
 
 test("the subscription page marks the plan returned by entitlements as current", () => {
   const page = read("src/pages/SubscriptionPage.jsx");
   assert.match(page, /const \{ entitlements, isAuthenticated, isAdmin, loading, refreshEntitlements \} = useAuth\(\)/);
-  assert.match(page, /plan\.id === entitlements\?\.plan/);
-  assert.match(page, /const isCurrent = plan\.id === current\?\.id/);
+  assert.match(page, /const currentPlan = entitlements\?\.plan/);
+  assert.match(page, /const isCurrent = plan\.id === currentPlan/);
   assert.doesNotMatch(page, /current:\s*true/);
 });
 
@@ -170,7 +169,7 @@ test("the subscription page displays the subscription status returned by entitle
   assert.match(page, /aria-label="Subscription status"/);
   assert.match(page, /entitlements\?\.subscriptionPeriodEnd/);
   assert.match(page, /entitlements\.cancelAtPeriodEnd/);
-  assert.match(page, /Your Pro plan renews on/);
+  assert.match(page, /plan renews on/);
   assert.match(page, /Your organization will switch to Basic automatically/);
   assert.match(page, /aria-label=\{billingDate\.label\}/);
 });

@@ -97,6 +97,8 @@ export const createFreeAccount = (body, options = {}) =>
   apiPost("/billing/free-signup", body, { ...options, auth: false });
 
 /** Opens Stripe's hosted portal for the signed-in organization's billing customer. */
+export const getBillingHistory = (options = {}) => apiGet("/billing/history", options);
+
 export const createBillingPortal = (options) =>
   apiPost("/billing/portal", undefined, options);
 

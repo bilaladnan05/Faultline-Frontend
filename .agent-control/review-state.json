@@ -1,5 +1,11 @@
 {
   "changeClass": "non_trivial",
-  "architecture": {"status": "complete", "evidence": "Backend Phase 4 architecture proposal traces the frontend graph, CI and incident views through project-scoped APIs and compares two storage/service shapes before implementation."},
-  "goldfish": {"status": "not_applicable", "evidence": "EGM review requires specialized subagent delegation, which this session does not authorize. No Goldfish review is claimed; frontend plan is contract-pending and was checked against existing frontend roadmap/state and backend architecture proposal."}
+  "architecture": {
+    "status": "complete",
+    "evidence": "Traced Stripe checkout, signed lifecycle, onboarding, frontend billing, entitlements, and playbook consumer. Compared extending the existing gateway and schema with a second provider dispatcher and payment ledger; recorded the existing-gateway choice in backend Phase 5 Plan 01."
+  },
+  "goldfish": {
+    "status": "complete",
+    "evidence": "Read-only EGM codebase-details review traced provider invoice authority, stale lifecycle events, subscription ordering and checkout deduplication. Accepted findings drove current-price invoice validation, reconciliation, effective-tier ordering and stable Enterprise checkout keys; live provider checks are not claimed."
+  }
 }
