@@ -5,63 +5,21 @@ import {
   createBillingPortal,
   createPlanUpgrade,
   getCheckoutStatus,
+  getBillingHistory,
+  listPlans,
   syncBillingSubscription,
 } from "../api/endpoints";
+import { useApiResource } from "../hooks/useApiResource";
 import { useAuth } from "../auth/AuthContext";
 import TopBar from "../components/layout/TopBar";
 import { showToast } from "../utils/toast";
 
-const plans = [
-  {
-    id: "basic",
-    name: "Basic",
-    price: "$0",
-    period: "/ mo",
-    icon: Zap,
-    iconBg: "bg-gray-100",
-    iconColor: "text-gray-600",
-    features: [
-      "Cluster Onboarding for 1 cluster",
-      "Onboarded Clusters overview",
-      "Incidents with evidence and technical reports",
-      "Alerts for unresolved incidents",
-      "Incident Ledger",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$49",
-    period: "/ mo",
-    icon: Star,
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
-    features: [
-      "Everything in Basic",
-      "Unlimited clusters",
-      "Runtime log monitoring",
-      "Reports and incident analytics",
-      "Voice Agent calls and SMS",
-      "Integrations, including Slack",
-      "Team & Roles",
-    ],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    icon: Building2,
-    iconBg: "bg-purple-50",
-    iconColor: "text-purple-600",
-    features: [
-      "Everything in Pro",
-      "Remediation Runner",
-      "Static Code Analyzer",
-      "Incident Playbook Generator",
-    ],
-  },
-];
+const PLAN_STYLE = {
+  basic: { icon: Zap, iconBg: "bg-gray-100", iconColor: "text-gray-600" },
+  pro: { icon: Star, iconBg: "bg-blue-50", iconColor: "text-blue-600" },
+  enterprise: { icon: Building2, iconBg: "bg-purple-50", iconColor: "text-purple-600" },
+};
+const PLAN_RANK = { basic: 0, pro: 1, enterprise: 2 };
 
 const SUBSCRIPTION_STATUSES = {
   active: {
@@ -78,6 +36,11 @@ const SUBSCRIPTION_STATUSES = {
     label: "Cancelled",
     detail: "This subscription has been cancelled. Your account uses the Basic plan benefits.",
     className: "border-gray-200 bg-gray-100 text-gray-700",
+  },
+  expired: {
+    label: "Expired",
+    detail: "Renew your subscription to restore Enterprise access. Your existing data is preserved.",
+    className: "border-amber-200 bg-amber-50 text-amber-700",
   },
   incomplete: {
     label: "Incomplete",
@@ -122,19 +85,19 @@ function describeBillingDate(entitlements) {
   if (entitlements.cancelAtPeriodEnd) {
     return {
       label: "Cancellation date",
-      detail: `Pro access ends on ${date}. Your organization will switch to Basic automatically.`,
+      detail: `Paid access ends on ${date}. Your organization will switch to Basic automatically.`,
     };
   }
   if (entitlements.subscriptionStatus === "canceled") {
     return {
       label: "Plan ended",
-      detail: `Pro access ended on ${date}. Your organization is now on Basic.`,
+      detail: `Paid access ended on ${date}. Your organization is now on Basic.`,
     };
   }
-  if (entitlements.plan === "pro" && entitlements.subscriptionStatus === "active") {
+  if (entitlements.plan !== "basic" && entitlements.subscriptionStatus === "active") {
     return {
       label: "Renewal date",
-      detail: `Your Pro plan renews on ${date}.`,
+      detail: `Your ${entitlements.planName} plan renews on ${date}.`,
     };
   }
   return null;
@@ -144,23 +107,34 @@ export default function SubscriptionPage() {
   // AuthContext loads this from GET /billing/entitlements. A public visitor has no
   // organization subscription, so no tier is presented as their current plan.
   const { entitlements, isAuthenticated, isAdmin, loading, refreshEntitlements } = useAuth();
+  const catalog = useApiResource(({ signal }) => listPlans({ signal }), []);
+  const plans = catalog.data?.plans ?? [];
   const [searchParams] = useSearchParams();
   const [portalOpening, setPortalOpening] = useState(false);
   const [upgradeOpening, setUpgradeOpening] = useState(false);
   const [upgradeReturn, setUpgradeReturn] = useState(null);
   const [billingSyncError, setBillingSyncError] = useState("");
   const billingSyncStarted = useRef(false);
-  const current = plans.find((plan) => plan.id === entitlements?.plan) ?? null;
+  const canViewHistory = isAdmin && entitlements?.billingPortalAvailable;
+  const history = useApiResource(
+    ({ signal }) => canViewHistory ? getBillingHistory({ signal }) : null,
+    [canViewHistory],
+  );
+  const currentPlan = entitlements?.plan;
+  const billingPlan = plans.find((plan) => plan.id === entitlements?.subscriptionPlan);
+  const started = formatBillingDate(entitlements?.subscriptionStart);
   const subscription = describeSubscription(entitlements);
   const billingDate = describeBillingDate(entitlements);
   const checkoutOutcome = searchParams.get("checkout");
   const checkoutSessionId = searchParams.get("session_id");
+  const upgradeTarget = searchParams.get("plan") === "enterprise" ? "enterprise" : "pro";
+  const upgradeName = upgradeTarget === "enterprise" ? "Enterprise" : "Pro";
   const displayedUpgradeReturn =
     upgradeReturn ??
     (checkoutOutcome === "cancel"
       ? { type: "cancel", message: "Upgrade cancelled. No plan change was made." }
       : checkoutOutcome === "success" && checkoutSessionId
-        ? { type: "pending", message: "Confirming your Pro upgrade…" }
+        ? { type: "pending", message: `Confirming your ${upgradeName} upgrade…` }
         : null);
 
   useEffect(() => {
@@ -173,10 +147,10 @@ export default function SubscriptionPage() {
         const status = await getCheckoutStatus(checkoutSessionId);
         const fresh = status.paid ? await refreshEntitlements() : null;
         if (cancelled) return;
-        if (fresh?.plan === "pro") {
+        if (fresh?.plan === upgradeTarget) {
           setUpgradeReturn({
             type: "success",
-            message: "Upgrade complete. Pro features are now available.",
+            message: `Upgrade complete. ${upgradeName} features are now available.`,
           });
           return;
         }
@@ -187,7 +161,7 @@ export default function SubscriptionPage() {
         setUpgradeReturn({
           type: "pending",
           message: status.paid
-            ? "Payment was received. Pro activation is still processing; refresh shortly."
+            ? `Payment was received. ${upgradeName} activation is still processing; refresh shortly.`
             : "Stripe is still confirming the payment. Your plan will update automatically once it settles.",
         });
       } catch (error) {
@@ -203,14 +177,14 @@ export default function SubscriptionPage() {
       cancelled = true;
       if (timer) window.clearTimeout(timer);
     };
-  }, [checkoutOutcome, checkoutSessionId, refreshEntitlements]);
+  }, [checkoutOutcome, checkoutSessionId, refreshEntitlements, upgradeName, upgradeTarget]);
 
   useEffect(() => {
     if (
       billingSyncStarted.current ||
       loading ||
       !isAdmin ||
-      current?.id !== "pro" ||
+      !entitlements?.billingPortalAvailable ||
       !entitlements?.enforced
     ) return;
     billingSyncStarted.current = true;
@@ -221,7 +195,7 @@ export default function SubscriptionPage() {
           error?.message || "The latest Stripe subscription status could not be loaded.",
         ),
       );
-  }, [current?.id, entitlements?.enforced, isAdmin, loading, refreshEntitlements]);
+  }, [entitlements?.billingPortalAvailable, entitlements?.enforced, isAdmin, loading, refreshEntitlements]);
 
   const handleManageBilling = async () => {
     setPortalOpening(true);
@@ -234,13 +208,13 @@ export default function SubscriptionPage() {
     }
   };
 
-  const handleUpgradeToPro = async () => {
+  const handleUpgrade = async (plan) => {
     setUpgradeOpening(true);
     try {
-      const { checkoutUrl } = await createPlanUpgrade("pro");
+      const { checkoutUrl } = await createPlanUpgrade(plan.id);
       window.location.assign(checkoutUrl);
     } catch (error) {
-      showToast(error?.message || "The Pro upgrade could not be started.");
+      showToast(error?.message || `The ${plan.name} upgrade could not be started.`);
       setUpgradeOpening(false);
     }
   };
@@ -264,7 +238,7 @@ export default function SubscriptionPage() {
           </div>
         )}
 
-        {!loading && isAuthenticated && !current && (
+        {!loading && isAuthenticated && !entitlements && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Your subscription could not be loaded. Refresh the page to try again.
           </div>
@@ -278,6 +252,10 @@ export default function SubscriptionPage() {
             <div>
               <h2 className="text-sm font-bold text-gray-900">Subscription status</h2>
               <p className="mt-1 text-xs text-gray-500">{subscription.detail}</p>
+              {billingPlan && <p className="mt-2 text-sm font-semibold text-gray-800">
+                {billingPlan.name} · {billingPlan.priceLabel}{billingPlan.amount > 0 ? ` / ${billingPlan.interval}` : ""}
+              </p>}
+              {started && <p className="mt-1 text-xs text-gray-500">Started {started}</p>}
               {billingDate && (
                 <p
                   aria-label={billingDate.label}
@@ -318,24 +296,22 @@ export default function SubscriptionPage() {
         )}
 
         {/* Tier Cards */}
-        <div className="grid grid-cols-3 gap-5">
+        {catalog.error && <p role="alert" className="text-sm text-amber-800">Plan pricing could not be loaded.</p>}
+        {catalog.loading && <p role="status" className="text-sm text-gray-500">Loading plans…</p>}
+        <div className="grid gap-5 md:grid-cols-3">
           {plans.map((plan) => {
-            const Icon = plan.icon;
-            const isCurrent = plan.id === current?.id;
-            const canUpgradeToPro =
-              plan.id === "pro" && current?.id === "basic" && isAdmin && entitlements?.enforced;
-            const isIncluded = plan.id === "basic" && current?.id === "pro";
+            const style = PLAN_STYLE[plan.id];
+            if (!style) return null;
+            const Icon = style.icon;
+            const isCurrent = plan.id === currentPlan;
+            const isIncluded = PLAN_RANK[plan.id] < PLAN_RANK[currentPlan];
+            const canUpgrade = plan.available && plan.checkout === "hosted" &&
+              PLAN_RANK[plan.id] > PLAN_RANK[currentPlan] && isAdmin && entitlements?.enforced;
             const buttonLabel = isCurrent
-              ? "✓ Current Plan"
-              : plan.id === "enterprise"
-                ? "Coming Soon"
-                : isIncluded
-                  ? "Included in Pro"
-                  : plan.id === "pro"
-                    ? upgradeOpening
-                      ? "Opening Stripe…"
-                      : "Upgrade to Pro"
-                    : "Basic Plan";
+              ? "Current Plan"
+              : isIncluded
+                ? `Included in ${entitlements.planName}`
+                : `Upgrade to ${plan.name}`;
             return (
               <div
                 key={plan.id}
@@ -346,13 +322,13 @@ export default function SubscriptionPage() {
                     Current Plan
                   </div>
                 )}
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${plan.iconBg}`}>
-                  <Icon size={18} className={plan.iconColor} />
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${style.iconBg}`}>
+                  <Icon size={18} className={style.iconColor} />
                 </div>
                 <h2 className="text-lg font-bold text-gray-900">{plan.name}</h2>
                 <div className="flex items-end gap-1 mt-1 mb-5">
-                  <span className="text-3xl font-bold text-gray-900">{plan.price}</span>
-                  <span className="text-sm text-gray-400 pb-0.5">{plan.period}</span>
+                  <span className="text-3xl font-bold text-gray-900">{plan.priceLabel}</span>
+                  <span className="text-sm text-gray-400 pb-0.5">{plan.amount > 0 ? `/ ${plan.interval}` : ""}</span>
                 </div>
 
                 <ul className="space-y-2.5 flex-1 mb-6">
@@ -366,23 +342,71 @@ export default function SubscriptionPage() {
 
                 <button
                   type="button"
-                  onClick={canUpgradeToPro ? handleUpgradeToPro : undefined}
-                  disabled={!canUpgradeToPro || upgradeOpening}
+                  onClick={canUpgrade ? () => handleUpgrade(plan) : undefined}
+                  disabled={!canUpgrade || upgradeOpening}
                   className={`w-full py-2.5 rounded-xl text-sm font-bold transition-colors ${isCurrent ? "bg-blue-600 text-white cursor-default" : plan.id === "enterprise" ? "border-2 border-purple-600 text-purple-600 hover:bg-purple-50" : "border-2 border-gray-200 text-gray-700 hover:border-gray-300"}`}
                 >
-                  {buttonLabel}
+                  {canUpgrade && upgradeOpening ? "Opening Stripe…" : buttonLabel}
                 </button>
               </div>
             );
           })}
         </div>
 
+        {entitlements?.features?.length > 0 && (
+          <section className="rounded-xl border border-gray-200 bg-white p-6">
+            <h2 className="text-sm font-bold text-gray-900">Enabled features</h2>
+            <ul className="mt-3 grid gap-2 text-sm text-gray-700 sm:grid-cols-2">
+              {entitlements.features.map((feature) => <li key={feature.id}>{feature.label}</li>)}
+            </ul>
+          </section>
+        )}
+
         {/* Payment */}
-        {current && <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        {entitlements && <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
           <div className="flex items-center gap-2 mb-4">
             <CreditCard size={16} className="text-gray-500" />
             <h2 className="text-sm font-bold text-gray-900">Billing management</h2>
           </div>
+          {canViewHistory && (
+            <div className="mb-4 space-y-3 text-sm">
+              {history.loading && <p role="status">Loading payment history...</p>}
+              {history.error && <p role="alert">Payment history could not be loaded.</p>}
+              {history.data && (
+                <>
+                  <p>
+                    <span className="font-semibold">Payment method:</span>{" "}
+                    {history.data.paymentMethod?.last4
+                      ? `${history.data.paymentMethod.brand} ending in ${history.data.paymentMethod.last4}`
+                      : history.data.paymentMethod?.type?.replaceAll("_", " ") ?? "No default method available"}
+                  </p>
+                  <h3 className="font-semibold">Recent invoices</h3>
+                  {history.data.invoices.length === 0 ? <p>No invoices yet.</p> : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left">
+                        <thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th><th>Download</th></tr></thead>
+                        <tbody>{history.data.invoices.map((invoice) => (
+                          <tr key={invoice.id} className="border-t border-gray-100">
+                            <td className="py-2 pr-4">{invoice.number ?? "Pending"}</td>
+                            <td className="py-2 pr-4">{formatBillingDate(invoice.created)}</td>
+                            <td className="py-2 pr-4">{new Intl.NumberFormat(undefined, {
+                              style: "currency", currency: invoice.currency,
+                            }).format(invoice.amount / 100)}</td>
+                            <td className="py-2 pr-4">{invoice.status ?? "Pending"}</td>
+                            <td className="py-2">{invoice.pdf ? (
+                              <a href={invoice.pdf} target="_blank" rel="noreferrer" className="font-semibold text-blue-700">
+                                Invoice PDF
+                              </a>
+                            ) : "Not available"}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-gray-900">Manage securely in Stripe</p>
@@ -390,7 +414,7 @@ export default function SubscriptionPage() {
                 Update payment methods, view invoices, and manage renewal or cancellation settings.
               </p>
             </div>
-            {isAdmin && current?.id === "pro" && entitlements?.subscriptionStatus ? (
+            {isAdmin && entitlements.billingPortalAvailable ? (
               <button
                 type="button"
                 onClick={handleManageBilling}
@@ -402,9 +426,7 @@ export default function SubscriptionPage() {
             ) : (
               <span className="shrink-0 text-xs font-semibold text-gray-500">
                 {isAdmin
-                  ? current?.id === "basic"
-                    ? "Upgrade to Pro to manage billing"
-                    : "No billing customer available"
+                  ? "No billing customer available"
                   : "Organization admins only"}
               </span>
             )}

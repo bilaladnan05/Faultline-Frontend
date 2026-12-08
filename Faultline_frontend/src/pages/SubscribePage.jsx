@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   AlertCircle,
@@ -28,7 +28,7 @@ import { createCheckout, createFreeAccount, listPlans } from "../api/endpoints";
  *
  * The tiers are whatever `/billing/plans` returns, in the order it returns them. Which
  * tier can be bought here is the API's answer too (`checkout`), not a rule restated in
- * the UI: Enterprise is priced by conversation, so its card offers a conversation.
+ * the UI.
  */
 
 /** Per-tier decoration. Purely presentational, so a new tier still renders sensibly. */
@@ -36,8 +36,9 @@ const TIER_ICONS = { basic: Zap, pro: Star, enterprise: Building2 };
 
 export default function SubscribePage() {
   const plans = useApiResource(({ signal }) => listPlans({ signal }), []);
+  const [searchParams] = useSearchParams();
   const [selected, setSelected] = useState(null);
-  const [form, setForm] = useState({ email: "", fullName: "", username: "" });
+  const [form, setForm] = useState({ email: "", fullName: "", username: "", organizationName: "" });
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -52,11 +53,12 @@ export default function SubscribePage() {
   // stored, so the default appears the moment the catalog arrives without a second
   // render to set it.
   const defaultPlanId = useMemo(() => {
-    const buyable = catalog.filter((entry) => entry.checkout !== "contact");
+    const buyable = catalog.filter((entry) => entry.checkout !== "contact" && entry.available !== false);
     return (buyable.find((entry) => entry.recommended) ?? buyable[0])?.id ?? null;
   }, [catalog]);
 
-  const selectedId = selected ?? defaultPlanId;
+  const requestedPlan = catalog.find((entry) => entry.id === searchParams.get("plan") && entry.available && entry.checkout !== "contact");
+  const selectedId = selected ?? requestedPlan?.id ?? defaultPlanId;
   const plan = catalog.find((entry) => entry.id === selectedId) ?? null;
   const free = plan?.id === "basic";
 
@@ -68,7 +70,9 @@ export default function SubscribePage() {
   const usernameLooksValid =
     !form.username.trim() ||
     /^[a-z0-9][a-z0-9._-]{2,31}$/.test(form.username.trim().toLowerCase());
-  const canSubmit = emailLooksValid && usernameLooksValid && accepted && !!plan;
+  const enterprise = plan?.id === "enterprise";
+  const canSubmit = emailLooksValid && usernameLooksValid && accepted && !!plan &&
+    (!enterprise || !!form.organizationName.trim());
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -89,6 +93,7 @@ export default function SubscribePage() {
       const { checkoutUrl } = await createCheckout({
         email: form.email.trim(),
         plan: plan.id,
+        ...(enterprise ? { organizationName: form.organizationName.trim() } : {}),
         fullName: form.fullName.trim() || undefined,
         username: form.username.trim().toLowerCase() || undefined,
       });
@@ -153,7 +158,6 @@ export default function SubscribePage() {
                 {catalog.map((entry) => {
                   const Icon = TIER_ICONS[entry.id] ?? Zap;
                   const contactOnly = entry.checkout === "contact";
-                  const comingSoon = entry.id === "enterprise";
                   const freeTier = entry.id === "basic";
                   const active = entry.id === selectedId;
                   return (
@@ -161,8 +165,7 @@ export default function SubscribePage() {
                       key={entry.id}
                       className={`tier${active ? " is-active" : ""}${
                         entry.recommended ? " is-recommended" : ""
-                      }${comingSoon ? " is-coming-soon" : ""}`}
-                      aria-disabled={comingSoon || undefined}
+                      }`}
                     >
                       <div className="tier-content">
                       {entry.recommended && (
@@ -190,7 +193,7 @@ export default function SubscribePage() {
                         ))}
                       </ul>
 
-                      {comingSoon ? null : contactOnly ? (
+                      {contactOnly ? (
                         salesContact ? (
                           <a
                             className="btn full tier-cta"
@@ -225,13 +228,6 @@ export default function SubscribePage() {
                         </button>
                       )}
                       </div>
-                      {comingSoon && (
-                        <div className="tier-coming-soon" aria-label="Enterprise coming soon">
-                          <Building2 size={22} aria-hidden="true" />
-                          <strong>Coming soon</strong>
-                          <span>Enterprise access is currently in development.</span>
-                        </div>
-                      )}
                     </li>
                   );
                 })}
@@ -322,6 +318,16 @@ export default function SubscribePage() {
                         Your credentials are sent here, so make sure you can read it.
                       </p>
                     </div>
+
+                    {enterprise && (
+                      <div className="field">
+                        <label htmlFor="sub-organization">Organization name</label>
+                        <input id="sub-organization" type="text" required maxLength={120}
+                          autoComplete="organization" value={form.organizationName}
+                          onChange={set("organizationName")} />
+                        <p className="hint">Already a customer? <Link to="/login">Sign in to upgrade</Link>.</p>
+                      </div>
+                    )}
 
                     <div className="field">
                       <label htmlFor="sub-name">Full name</label>
