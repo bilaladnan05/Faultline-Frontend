@@ -1,5 +1,9 @@
 # Frontend state
 
+## 2026-12-10 remediation request safety slice
+
+The Ansible panel now confirms a manual request before submission and sends a stable idempotency key across retries; changing the selected playbook or variables starts a new intent. The API still refuses approval/execution. Lint, build, tests and agentic gate passed. Live browser/cluster execution remains unverified, and the backend migration 0036 could not be applied while local PostgreSQL/Docker were unavailable.
+
 ## Enterprise billing slice
 
 The landing, checkout and billing dashboard consume the backend catalog. Admins can select Enterprise for upgrade, inspect Stripe-backed billing history, and use Stripe for payment and cancellation. UI acceptance for real test-mode checkout remains open; the panel continues to report that execution is unavailable.

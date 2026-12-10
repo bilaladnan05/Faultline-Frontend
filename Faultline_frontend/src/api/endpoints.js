@@ -511,7 +511,11 @@ export const validatePlaybook = (projectId, value, options) => apiPost(`${playbo
 export const updatePlaybook = (projectId, id, value, options) => apiPatch(`${playbookPath(projectId)}/definitions/${encodeURIComponent(id)}`, value, options);
 export const deletePlaybook = (projectId, id, options) => apiDelete(`${playbookPath(projectId)}/definitions/${encodeURIComponent(id)}`, options);
 export const setPlaybookMapping = (projectId, value, options) => apiPut(`${playbookPath(projectId)}/mappings`, value, options);
-export const requestPlaybookRun = (projectId, value, options) => apiPost(`${playbookPath(projectId)}/runs`, value, options);
+export const requestPlaybookRun = (projectId, value, options = {}) => {
+  if (!options.idempotencyKey) throw new Error("Playbook run request requires an idempotency key");
+  return apiPost(`${playbookPath(projectId)}/runs`, value,
+    { ...options, headers: { ...options.headers, "Idempotency-Key": options.idempotencyKey } });
+};
 export const approvePlaybookRun = (projectId, id, options) => apiPost(`${playbookPath(projectId)}/runs/${encodeURIComponent(id)}/approve`, undefined, options);
 export const TIMELINE_METRIC_NAMES = [
   "k8s.container.memory.usage",

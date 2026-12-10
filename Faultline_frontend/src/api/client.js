@@ -118,7 +118,7 @@ function errorMessage(body, response) {
   return `Request failed with status ${response.status}`;
 }
 
-async function request(method, path, { params, body, signal, auth = true } = {}) {
+async function request(method, path, { params, body, signal, auth = true, headers = {} } = {}) {
   const url = `${BASE_URL}${path}${buildQuery(params)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -133,6 +133,7 @@ async function request(method, path, { params, body, signal, auth = true } = {})
       credentials: "include",
       headers: {
         Accept: "application/json",
+        ...headers,
         ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
         ...(auth && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       },

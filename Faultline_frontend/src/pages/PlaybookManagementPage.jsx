@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useProject } from "../context/useProject";
 import { useApiResource } from "../hooks/useApiResource";
@@ -31,12 +31,13 @@ export default function PlaybookManagementPage() {
   const [variables, setVariables] = useState({});
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
+  const runKey = useRef(null);
   const data = overview.data ?? { incidentTypes: [], playbooks: [], mappings: [], runs: [], runnerAvailable: false, syntaxCheckAvailable: false };
   const activeBook = data.playbooks.find((item) => item.id === selectedBook) ?? data.playbooks[0];
 
-  const mutate = async (action, success) => {
+  const mutate = async (action, success, onSuccess) => {
     setBusy(true); setMessage(null);
-    try { await action(); await overview.refetch(); setMessage({ text: success }); }
+    try { await action(); await overview.refetch(); onSuccess?.(); setMessage({ text: success }); }
     catch (error) { setMessage({ error: true, text: error.message }); }
     finally { setBusy(false); }
   };
@@ -116,10 +117,10 @@ export default function PlaybookManagementPage() {
           <div className="grid gap-6 xl:grid-cols-2">
             <section className="rounded-xl border bg-white p-5 shadow-sm"><h2 className="font-bold text-gray-900">Manual execution request</h2>
               <p className="mt-1 text-xs text-gray-500">Configure the target and variables, then submit for approval. A runner must be configured before approval.</p>
-              {activeBook ? <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); mutate(() => requestPlaybookRun(projectId, { playbookId: activeBook.id, target: projectId, environment: activeBook.environment, variables }), "Run request created. Review it below before approval."); }}>
-                <label className="text-xs font-semibold">Playbook<select className={`${field} mt-1`} value={activeBook.id} onChange={(event) => { setSelectedBook(event.target.value); setVariables({}); }}>{data.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              {activeBook ? <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); if (!globalThis.confirm(`Request ${activeBook.name} for cluster ${projectId} in ${activeBook.environment}?`)) return; const idempotencyKey = runKey.current ??= globalThis.crypto.randomUUID(); mutate(() => requestPlaybookRun(projectId, { playbookId: activeBook.id, target: projectId, environment: activeBook.environment, variables, confirmed: true }, { idempotencyKey }), "Run request created. Review it below before approval.", () => { runKey.current = null; }); }}>
+                <label className="text-xs font-semibold">Playbook<select className={`${field} mt-1`} value={activeBook.id} onChange={(event) => { runKey.current = null; setSelectedBook(event.target.value); setVariables({}); }}>{data.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Target: {projectId} · Environment: {activeBook.environment}</div>
-                {activeBook.requiredVariables.map((name) => <label key={name} className="text-xs font-semibold">{name}<input className={`${field} mt-1`} required value={variables[name] ?? ""} onChange={(event) => setVariables({ ...variables, [name]: event.target.value })} /></label>)}
+                {activeBook.requiredVariables.map((name) => <label key={name} className="text-xs font-semibold">{name}<input className={`${field} mt-1`} required value={variables[name] ?? ""} onChange={(event) => { runKey.current = null; setVariables({ ...variables, [name]: event.target.value }); }} /></label>)}
                 <button className={button} disabled={busy || !activeBook.allowedTargets.includes(projectId)}>Request execution</button>
                 {!activeBook.allowedTargets.includes(projectId) && <p className="text-xs text-amber-700">This cluster is not in the playbook target allowlist.</p>}
               </form> : <p className="mt-4 text-sm text-gray-500">Add a playbook to request a run.</p>}
