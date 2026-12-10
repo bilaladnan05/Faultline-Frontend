@@ -48,3 +48,7 @@ Validation: frontend lint, build, 120 tests, agentic SDLC gate, and `git diff --
 ## 2026-12-10 remediation runner UI
 
 The Enterprise playbook panel now confirms human approval of the exact playbook snapshot, polls bounded task/state events, displays progress and terminal outcomes, supports cancellation, and lets an admin reconcile an unknown outcome with evidence. It continues to disable approval when the backend reports no healthy worker. The backend migration, worker, and disposable-cluster test evidence are recorded in the backend Phase 5 state. Authenticated browser acceptance remains open.
+
+## 2026-12-11 owner-directed remediation completion
+
+The owner marked the implemented remediation-runner feature complete and directed merge to frontend main and backend master. This is administrative completion; authenticated browser acceptance and production worker deployment remain unverified release follow-ups, not passing checks. The frontend API/UI contract remains paired with backend Phase 5.
