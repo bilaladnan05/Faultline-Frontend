@@ -1,5 +1,9 @@
 # Frontend state
 
+## 2026-12-10 playbook cluster selector
+
+The Ansible playbook page now displays the selected cluster name and ID and replaces manual allowed-target ID entry with a dropdown for that cluster. Existing playbook definitions and backend scope rules are unchanged: a project-scoped playbook can request runs only for its selected cluster. Frontend lint, build, 123 tests and agentic gate passed; authenticated browser interaction was unavailable because the local preview was not running.
+
 ## 2026-12-10 remediation request safety slice
 
 The Ansible panel now confirms a manual request before submission and sends a stable idempotency key across retries; changing the selected playbook or variables starts a new intent. The API still refuses approval/execution. Lint, build, tests and agentic gate passed. Live browser/cluster execution remains unverified, and the backend migration 0036 could not be applied while local PostgreSQL/Docker were unavailable.

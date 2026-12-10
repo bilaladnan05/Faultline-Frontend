@@ -34,6 +34,7 @@ export default function PlaybookManagementPage() {
   const runKey = useRef(null);
   const data = overview.data ?? { incidentTypes: [], playbooks: [], mappings: [], runs: [], runnerAvailable: false, syntaxCheckAvailable: false };
   const activeBook = data.playbooks.find((item) => item.id === selectedBook) ?? data.playbooks[0];
+  const currentAllowed = bookDraft.allowedTargets.split(",").map((value) => value.trim()).includes(projectId);
 
   const mutate = async (action, success, onSuccess) => {
     setBusy(true); setMessage(null);
@@ -48,7 +49,8 @@ export default function PlaybookManagementPage() {
     <TopBar breadcrumbs={["Ansible playbooks"]} />
     <main className="flex-1 space-y-6 overflow-y-auto p-6">
       <div><h1 className="text-xl font-bold text-gray-900">Ansible playbooks</h1>
-        <p className="mt-1 text-sm text-gray-500">Organize incident types, map remediation playbooks, and review execution requests for the selected cluster.</p></div>
+        <p className="mt-1 text-sm text-gray-500">Organize incident types, map remediation playbooks, and review execution requests for the selected cluster.</p>
+        {projectId && <p className="mt-1 text-xs text-gray-500">Selected cluster: {activeProject?.name ?? projectId} · ID: {projectId}</p>}</div>
       {!projectId ? <p className="rounded-xl border bg-white p-5 text-sm text-gray-600">Select a cluster to manage its playbooks.</p> : <>
         {message && <p role={message.error ? "alert" : "status"} className={`rounded-lg p-3 text-sm ${message.error ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>{message.text}</p>}
         <AsyncSection {...overview} data={overview.data} onRetry={overview.refetch}>
@@ -96,7 +98,9 @@ export default function PlaybookManagementPage() {
                 <input className={field} aria-label="Playbook description" placeholder="Description" maxLength={1000} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} />
                 <label className="text-xs font-semibold">Playbook YAML<textarea className={`${field} mt-1 min-h-48 font-mono`} value={bookDraft.content} onChange={(event) => setBookDraft({ ...bookDraft, content: event.target.value })} required /></label>
                 <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Required variables (comma separated)<input className={`${field} mt-1`} value={bookDraft.requiredVariables} onChange={(event) => setBookDraft({ ...bookDraft, requiredVariables: event.target.value })} /></label>
-                  <label className="text-xs font-semibold">Allowed target cluster IDs (comma separated)<input className={`${field} mt-1`} value={bookDraft.allowedTargets} onChange={(event) => setBookDraft({ ...bookDraft, allowedTargets: event.target.value })} placeholder={projectId} /></label></div>
+                  <label className="text-xs font-semibold">Allowed target cluster<select className={`${field} mt-1`} value={currentAllowed ? projectId : ""} onChange={(event) => setBookDraft({ ...bookDraft, allowedTargets: event.target.value })}>
+                    <option value="">No cluster selected</option><option value={projectId}>{activeProject?.name ?? projectId} ({projectId})</option>
+                  </select></label></div>
                 <label className="text-xs font-semibold">Environment<input className={`${field} mt-1`} value={bookDraft.environment} onChange={(event) => setBookDraft({ ...bookDraft, environment: event.target.value })} required /></label>
                 <div className="flex flex-wrap gap-2"><button className={button} disabled={busy}>{bookId ? "Save playbook" : "Add playbook"}</button>
                   <button type="button" className={secondary} disabled={busy || !data.syntaxCheckAvailable} onClick={() => mutate(() => validatePlaybook(projectId, { ...bookDraft, requiredVariables: bookDraft.requiredVariables.split(",").map((value) => value.trim()).filter(Boolean), allowedTargets: bookDraft.allowedTargets.split(",").map((value) => value.trim()).filter(Boolean) }), "Ansible syntax check passed.")}>Validate syntax</button>
