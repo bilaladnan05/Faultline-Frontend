@@ -1,5 +1,13 @@
 # Frontend state
 
+## 2026-12-10 playbook cluster selector
+
+The Ansible playbook page now displays the selected cluster name and ID and replaces manual allowed-target ID entry with a dropdown for that cluster. Existing playbook definitions and backend scope rules are unchanged: a project-scoped playbook can request runs only for its selected cluster. Frontend lint, build, 123 tests and agentic gate passed; authenticated browser interaction was unavailable because the local preview was not running.
+
+## 2026-12-10 remediation request safety slice
+
+The Ansible panel now confirms a manual request before submission and sends a stable idempotency key across retries; changing the selected playbook or variables starts a new intent. The API still refuses approval/execution. Lint, build, tests and agentic gate passed. Live browser/cluster execution remains unverified, and the backend migration 0036 could not be applied while local PostgreSQL/Docker were unavailable.
+
 ## Enterprise billing slice
 
 The landing, checkout and billing dashboard consume the backend catalog. Admins can select Enterprise for upgrade, inspect Stripe-backed billing history, and use Stripe for payment and cancellation. UI acceptance for real test-mode checkout remains open; the panel continues to report that execution is unavailable.
@@ -37,3 +45,10 @@ Active. Backend Phase 3 is implemented through Plan 03-07, while G2 remains bloc
 ## Validation evidence
 
 Validation: frontend lint, build, 120 tests, agentic SDLC gate, and `git diff --check` passed. Browser user-flow verification and backend changes were not run; runtime diagnosis remains blocked on the missing scope exposure.
+## 2026-12-10 remediation runner UI
+
+The Enterprise playbook panel now confirms human approval of the exact playbook snapshot, polls bounded task/state events, displays progress and terminal outcomes, supports cancellation, and lets an admin reconcile an unknown outcome with evidence. It continues to disable approval when the backend reports no healthy worker. The backend migration, worker, and disposable-cluster test evidence are recorded in the backend Phase 5 state. Authenticated browser acceptance remains open.
+
+## 2026-12-11 owner-directed remediation completion
+
+The owner marked the implemented remediation-runner feature complete and directed merge to frontend main and backend master. This is administrative completion; authenticated browser acceptance and production worker deployment remain unverified release follow-ups, not passing checks. The frontend API/UI contract remains paired with backend Phase 5.

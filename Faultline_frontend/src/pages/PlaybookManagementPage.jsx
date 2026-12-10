@@ -1,18 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useProject } from "../context/useProject";
 import { useApiResource } from "../hooks/useApiResource";
 import { AsyncSection } from "../components/ui/AsyncState";
 import TopBar from "../components/layout/TopBar";
 import {
-  approvePlaybookRun, createIncidentType, createPlaybook, deleteIncidentType, deletePlaybook,
-  getPlaybookOverview, requestPlaybookRun, setPlaybookMapping, updateIncidentType, updatePlaybook, validatePlaybook,
+  approvePlaybookRun, cancelPlaybookRun, createIncidentType, createPlaybook, deleteIncidentType, deletePlaybook,
+  getPlaybookOverview, getPlaybookRunEvents, reconcilePlaybookRun, requestPlaybookRun, setPlaybookMapping, updateIncidentType, updatePlaybook, validatePlaybook,
   INCIDENT_CLASSIFICATIONS,
 } from "../api/endpoints";
 
 const categories = ["networking", "resources", "storage", "application", "security", "infrastructure"];
 const emptyType = { name: "", description: "", category: "application", classification: "" };
-const emptyBook = { name: "", description: "", content: "- hosts: all\n  tasks:\n    - name: Describe remediation\n      ansible.builtin.debug:\n        msg: ready\n", requiredVariables: "", allowedTargets: "", environment: "production" };
+const emptyBook = { name: "", description: "", content: "- hosts: localhost\n  connection: local\n  gather_facts: false\n  tasks:\n    - name: Inspect namespace\n      kubernetes.core.k8s_info:\n        kind: Namespace\n        name: default\n", requiredVariables: "", allowedTargets: "", environment: "production" };
 const field = "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
 const button = "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 disabled:opacity-50";
@@ -31,12 +31,15 @@ export default function PlaybookManagementPage() {
   const [variables, setVariables] = useState({});
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [selectedRun, setSelectedRun] = useState("");
+  const runKey = useRef(null);
   const data = overview.data ?? { incidentTypes: [], playbooks: [], mappings: [], runs: [], runnerAvailable: false, syntaxCheckAvailable: false };
   const activeBook = data.playbooks.find((item) => item.id === selectedBook) ?? data.playbooks[0];
+  const currentAllowed = bookDraft.allowedTargets.split(",").map((value) => value.trim()).includes(projectId);
 
-  const mutate = async (action, success) => {
+  const mutate = async (action, success, onSuccess) => {
     setBusy(true); setMessage(null);
-    try { await action(); await overview.refetch(); setMessage({ text: success }); }
+    try { await action(); await overview.refetch(); onSuccess?.(); setMessage({ text: success }); }
     catch (error) { setMessage({ error: true, text: error.message }); }
     finally { setBusy(false); }
   };
@@ -47,7 +50,8 @@ export default function PlaybookManagementPage() {
     <TopBar breadcrumbs={["Ansible playbooks"]} />
     <main className="flex-1 space-y-6 overflow-y-auto p-6">
       <div><h1 className="text-xl font-bold text-gray-900">Ansible playbooks</h1>
-        <p className="mt-1 text-sm text-gray-500">Organize incident types, map remediation playbooks, and review execution requests for the selected cluster.</p></div>
+        <p className="mt-1 text-sm text-gray-500">Organize incident types, map remediation playbooks, and review execution requests for the selected cluster.</p>
+        {projectId && <p className="mt-1 text-xs text-gray-500">Selected cluster: {activeProject?.name ?? projectId} · ID: {projectId}</p>}</div>
       {!projectId ? <p className="rounded-xl border bg-white p-5 text-sm text-gray-600">Select a cluster to manage its playbooks.</p> : <>
         {message && <p role={message.error ? "alert" : "status"} className={`rounded-lg p-3 text-sm ${message.error ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>{message.text}</p>}
         <AsyncSection {...overview} data={overview.data} onRetry={overview.refetch}>
@@ -95,7 +99,9 @@ export default function PlaybookManagementPage() {
                 <input className={field} aria-label="Playbook description" placeholder="Description" maxLength={1000} value={bookDraft.description} onChange={(event) => setBookDraft({ ...bookDraft, description: event.target.value })} />
                 <label className="text-xs font-semibold">Playbook YAML<textarea className={`${field} mt-1 min-h-48 font-mono`} value={bookDraft.content} onChange={(event) => setBookDraft({ ...bookDraft, content: event.target.value })} required /></label>
                 <div className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Required variables (comma separated)<input className={`${field} mt-1`} value={bookDraft.requiredVariables} onChange={(event) => setBookDraft({ ...bookDraft, requiredVariables: event.target.value })} /></label>
-                  <label className="text-xs font-semibold">Allowed target cluster IDs (comma separated)<input className={`${field} mt-1`} value={bookDraft.allowedTargets} onChange={(event) => setBookDraft({ ...bookDraft, allowedTargets: event.target.value })} placeholder={projectId} /></label></div>
+                  <label className="text-xs font-semibold">Allowed target cluster<select className={`${field} mt-1`} value={currentAllowed ? projectId : ""} onChange={(event) => setBookDraft({ ...bookDraft, allowedTargets: event.target.value })}>
+                    <option value="">No cluster selected</option><option value={projectId}>{activeProject?.name ?? projectId} ({projectId})</option>
+                  </select></label></div>
                 <label className="text-xs font-semibold">Environment<input className={`${field} mt-1`} value={bookDraft.environment} onChange={(event) => setBookDraft({ ...bookDraft, environment: event.target.value })} required /></label>
                 <div className="flex flex-wrap gap-2"><button className={button} disabled={busy}>{bookId ? "Save playbook" : "Add playbook"}</button>
                   <button type="button" className={secondary} disabled={busy || !data.syntaxCheckAvailable} onClick={() => mutate(() => validatePlaybook(projectId, { ...bookDraft, requiredVariables: bookDraft.requiredVariables.split(",").map((value) => value.trim()).filter(Boolean), allowedTargets: bookDraft.allowedTargets.split(",").map((value) => value.trim()).filter(Boolean) }), "Ansible syntax check passed.")}>Validate syntax</button>
@@ -115,24 +121,28 @@ export default function PlaybookManagementPage() {
 
           <div className="grid gap-6 xl:grid-cols-2">
             <section className="rounded-xl border bg-white p-5 shadow-sm"><h2 className="font-bold text-gray-900">Manual execution request</h2>
-              <p className="mt-1 text-xs text-gray-500">Configure the target and variables, then submit for approval. A runner must be configured before approval.</p>
-              {activeBook ? <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); mutate(() => requestPlaybookRun(projectId, { playbookId: activeBook.id, target: projectId, environment: activeBook.environment, variables }), "Run request created. Review it below before approval."); }}>
-                <label className="text-xs font-semibold">Playbook<select className={`${field} mt-1`} value={activeBook.id} onChange={(event) => { setSelectedBook(event.target.value); setVariables({}); }}>{data.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <p className="mt-1 text-xs text-gray-500">Configure the target and variables, then submit for human approval.</p>
+              {activeBook ? <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); if (!globalThis.confirm(`Request ${activeBook.name} for cluster ${projectId} in ${activeBook.environment}?`)) return; const idempotencyKey = runKey.current ??= globalThis.crypto.randomUUID(); mutate(() => requestPlaybookRun(projectId, { playbookId: activeBook.id, target: projectId, environment: activeBook.environment, variables, confirmed: true }, { idempotencyKey }), "Run request created. Review it below before approval.", () => { runKey.current = null; }); }}>
+                <label className="text-xs font-semibold">Playbook<select className={`${field} mt-1`} value={activeBook.id} onChange={(event) => { runKey.current = null; setSelectedBook(event.target.value); setVariables({}); }}>{data.playbooks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">Target: {projectId} · Environment: {activeBook.environment}</div>
-                {activeBook.requiredVariables.map((name) => <label key={name} className="text-xs font-semibold">{name}<input className={`${field} mt-1`} required value={variables[name] ?? ""} onChange={(event) => setVariables({ ...variables, [name]: event.target.value })} /></label>)}
+                {activeBook.requiredVariables.map((name) => <label key={name} className="text-xs font-semibold">{name}<input className={`${field} mt-1`} required value={variables[name] ?? ""} onChange={(event) => { runKey.current = null; setVariables({ ...variables, [name]: event.target.value }); }} /></label>)}
                 <button className={button} disabled={busy || !activeBook.allowedTargets.includes(projectId)}>Request execution</button>
                 {!activeBook.allowedTargets.includes(projectId) && <p className="text-xs text-amber-700">This cluster is not in the playbook target allowlist.</p>}
               </form> : <p className="mt-4 text-sm text-gray-500">Add a playbook to request a run.</p>}
             </section>
             <section className="rounded-xl border bg-white p-5 shadow-sm"><h2 className="font-bold text-gray-900">Execution requests</h2>
-              <p className="mt-1 text-xs text-gray-500">{data.runnerAvailable ? "Runner configured." : "Runner unavailable. Approval and execution are disabled."}</p>
+              <p className="mt-1 text-xs text-gray-500">{data.runnerAvailable ? "Worker available for approved runs." : "Worker unavailable. Approval and execution are disabled."}</p>
               <ul className="mt-4 space-y-2">{data.runs.map((run) => <li key={run.id} className="rounded-lg border bg-gray-50 p-3 text-sm">
                 <div className="flex items-start justify-between gap-3"><span className="font-semibold">{run.playbookSnapshot.name}</span><span className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700">{run.status.replaceAll("_", " ")}</span></div>
                 <p className="mt-1 text-xs text-gray-500">{run.source} · {run.target} · {new Date(run.createdAt).toLocaleString()}</p>
                 {run.incidentId && <p className="mt-1 text-xs text-gray-500">Incident {run.incidentId}</p>}
                 {run.output && <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap rounded bg-gray-900 p-2 text-xs text-white">{run.output}</pre>}
-                {run.status === "pending_approval" && <button type="button" disabled={busy || !data.runnerAvailable} className={`${secondary} mt-2`} onClick={() => mutate(() => approvePlaybookRun(projectId, run.id), "Run approved and queued.")}>Approve run</button>}
+                <button type="button" className={`${secondary} mt-2`} onClick={() => setSelectedRun(run.id)}>View progress</button>
+                {run.status === "pending_approval" && <><details className="mt-2"><summary className="cursor-pointer text-xs font-semibold">Review exact playbook snapshot</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-900 p-2 text-xs text-white">{run.playbookSnapshot.content}</pre></details><button type="button" disabled={busy || !data.runnerAvailable} className={`${secondary} mt-2`} onClick={() => { if (globalThis.confirm(`Approve ${run.playbookSnapshot.name} for cluster ${run.target}? Review the exact YAML snapshot first.`)) mutate(() => approvePlaybookRun(projectId, run.id), "Run approved and queued."); }}>Approve run</button></>}
+                {["pending_approval", "queued", "running"].includes(run.status) && <button type="button" disabled={busy} className={`${secondary} ml-2 mt-2`} onClick={() => { if (globalThis.confirm(`Cancel ${run.playbookSnapshot.name}? An already-running change may have taken effect.`)) mutate(() => cancelPlaybookRun(projectId, run.id), "Cancellation requested."); }}>Cancel</button>}
+                {run.status === "unknown" && isAdmin && <div className="mt-2 flex gap-2">{["succeeded", "failed"].map((status) => <button key={status} type="button" disabled={busy} className={secondary} onClick={() => { const note = globalThis.prompt(`Evidence that this run ${status}:`); if (note?.trim().length >= 10) mutate(() => reconcilePlaybookRun(projectId, run.id, { status, note }), "Outcome reconciled."); }}>Mark {status}</button>)}</div>}
               </li>)}</ul>
+              {selectedRun && <RunProgress key={selectedRun} projectId={projectId} runId={selectedRun} />}
               {!data.runs.length && <p className="mt-4 text-sm text-gray-500">No execution requests yet.</p>}
             </section>
           </div>
@@ -140,4 +150,14 @@ export default function PlaybookManagementPage() {
       </>}
     </main>
   </div>;
+}
+
+function RunProgress({ projectId, runId }) {
+  const events = useApiResource(({ signal }) => getPlaybookRunEvents(projectId, runId, 0, { signal }),
+    [projectId, runId], { pollMs: 2000 });
+  return <section className="mt-4 rounded-lg border p-3"><h3 className="text-sm font-semibold">Execution progress</h3>
+    {events.error && <p className="text-xs text-red-700">{events.error.message}</p>}
+    <ol className="mt-2 max-h-64 space-y-1 overflow-auto text-xs">{events.data?.map((item) => <li key={item.sequence}>{new Date(item.createdAt).toLocaleTimeString()} · {item.message}</li>)}</ol>
+    {!events.data?.length && <p className="text-xs text-gray-500">No execution events yet.</p>}
+  </section>;
 }
