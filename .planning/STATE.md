@@ -45,3 +45,6 @@ Active. Backend Phase 3 is implemented through Plan 03-07, while G2 remains bloc
 ## Validation evidence
 
 Validation: frontend lint, build, 120 tests, agentic SDLC gate, and `git diff --check` passed. Browser user-flow verification and backend changes were not run; runtime diagnosis remains blocked on the missing scope exposure.
+## 2026-12-10 remediation runner UI
+
+The Enterprise playbook panel now confirms human approval of the exact playbook snapshot, polls bounded task/state events, displays progress and terminal outcomes, supports cancellation, and lets an admin reconcile an unknown outcome with evidence. It continues to disable approval when the backend reports no healthy worker. The backend migration, worker, and disposable-cluster test evidence are recorded in the backend Phase 5 state. Authenticated browser acceptance remains open.
