@@ -80,7 +80,7 @@ test("each role starts on its own menu and switches to a cluster menu on Manage"
   assert.deepEqual(menu(sidebar, "owner", "start"), ["clusters", "onboarding", "team", "audit", "subscription", "integrations", "security"]);
   // No separate incidents list: the Incident Ledger is the list.
   assert.deepEqual(menu(sidebar, "owner", "cluster"), [
-    "alerts", "integrations", "runtime", "ledger", "code", "playbooks", "reporting", "voiceAgent", "smsAgent", "team", "audit", "subscription", "security",
+    "alerts", "integrations", "runtime", "ledger", "code", "playbooks", "reporting", "voiceAgent", "whatsapp", "team", "audit", "subscription", "security",
   ]);
   assert.deepEqual(menu(sidebar, "engineer", "start"), ["clusters", "security"]);
   assert.deepEqual(menu(sidebar, "engineer", "cluster"), [

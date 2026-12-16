@@ -43,7 +43,6 @@ test("user management endpoints hit the admin users routes", async () => {
     role: "onsiteengineer",
     projectIds: ["booknest"],
     phoneNumber: "+923001234567",
-    smsEnabled: true,
   };
   await createUser(engineer);
   assert.equal(respond.last.url, "/api/admin/users");
@@ -152,7 +151,7 @@ test("an engineer always has a callable phone number with voice on", () => {
   // The form cannot be submitted without a valid E.164 number, when adding or editing.
   assert.match(card, /!passwordError &&\s*E164\.test\(phone\);/);
   // Voice is fixed on; the old "clear the number to stop calls" path is gone.
-  assert.match(card, /voiceEnabled: true, smsEnabled, enabled: true/);
+  assert.match(card, /voiceEnabled: true, enabled: true/);
   assert.match(card, /<input type="checkbox" checked readOnly disabled \/>/);
   assert.doesNotMatch(card, /enabled: false|set\("voiceEnabled"\)/);
 });
