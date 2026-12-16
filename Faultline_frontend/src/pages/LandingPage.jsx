@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "../styles/landing.css";
 import { listPlans } from "../api/endpoints";
 import { useApiResource } from "../hooks/useApiResource";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 
 // Marketing page shown at "/" before anyone signs in. Everything on it is scoped
 // under .fl-landing (see styles/landing.css) so its styles cannot leak into the
@@ -36,21 +37,6 @@ function Code({ children }) {
         ),
       )}
     </pre>
-  );
-}
-
-function Mark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      <path
-        d="M2 12.5L6 5.5L8.4 9.5L11.2 2.5L16 12.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path d="M2 15.5H16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.35" />
-    </svg>
   );
 }
 
@@ -207,7 +193,7 @@ export default function LandingPage() {
       <header className="nav">
         <div className="wrap nav-inner">
           <a className="brand" href="#top" aria-label="Faultline home">
-            <Mark />
+            <FaultlineMark size={20} />
             Faultline
           </a>
           <nav className="nav-links" aria-label="Primary">
@@ -493,7 +479,7 @@ export default function LandingPage() {
         <div className="wrap foot">
           <div>
             <a className="brand" href="#top">
-              <Mark />
+              <FaultlineMark size={20} />
               Faultline
             </a>
             <p className="foot-note">AI-assisted DevOps incident management · web dashboard</p>

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import "../styles/landing.css";
 import { useApiResource } from "../hooks/useApiResource";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 import { createCheckout, createFreeAccount, listPlans } from "../api/endpoints";
 
 /**
@@ -116,9 +117,7 @@ export default function SubscribePage() {
       <nav className="nav">
         <div className="wrap nav-inner">
           <Link className="brand" to="/">
-            <span className="brand-mark" aria-hidden="true">
-              <Zap size={14} fill="currentColor" />
-            </span>
+            <FaultlineMark size={20} />
             {appName}
           </Link>
           <div className="nav-actions">

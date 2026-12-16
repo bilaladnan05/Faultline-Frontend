@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Zap } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
 import { resetPassword } from "../api/endpoints";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../auth/passwordPolicy";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
@@ -38,7 +39,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-lg"><Zap size={20} className="text-white" fill="white" /></div><span className="text-2xl font-bold text-gray-900">Faultline</span></div>
+        <div className="mb-8 flex items-center justify-center gap-3"><FaultlineMark size={40} /><span className="text-2xl font-bold text-gray-900">Faultline</span></div>
         <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
           <div className="mb-6"><div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><KeyRound size={21} /></div><h1 className="text-xl font-bold text-gray-900">Choose a new password</h1><p className="mt-1 text-sm text-gray-500">Reset links expire and can only be used once.</p></div>
           {complete ? (

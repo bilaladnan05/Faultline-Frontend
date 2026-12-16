@@ -52,6 +52,30 @@ test("the public landing page reflects Faultline's scope and dashboard blue them
   assert.match(document, /<title>Faultline — AI-driven DevOps incident management<\/title>/);
 });
 
+test("the black and yellow Faultline mark is reused on every branded surface", () => {
+  const mark = read("src/components/branding/FaultlineMark.jsx");
+  const favicon = read("public/favicon.svg");
+
+  assert.match(mark, /stroke="#111111"/);
+  assert.match(mark, /stroke="#FACC15"/);
+  assert.match(favicon, /stroke="#111111"/);
+  assert.match(favicon, /stroke="#FACC15"/);
+
+  for (const surface of [
+    "src/components/layout/Sidebar.jsx",
+    "src/layouts/sidebar/sidebar.jsx",
+    "src/pages/LandingPage.jsx",
+    "src/pages/LoginPage.jsx",
+    "src/pages/MFAPage.jsx",
+    "src/pages/ChangePasswordPage.jsx",
+    "src/pages/ForgotPasswordPage.jsx",
+    "src/pages/ResetPasswordPage.jsx",
+    "src/pages/SubscribePage.jsx",
+    "src/pages/PaymentReturnPage.jsx",
+  ])
+    assert.match(read(surface), /<FaultlineMark\b/, `${surface} should render the shared logo`);
+});
+
 test("the payment success instructions render as three aligned steps", () => {
   const page = read("src/pages/PaymentReturnPage.jsx");
   const styles = read("src/styles/landing.css");

@@ -84,7 +84,7 @@
   font-size: var(--step-1);
   color: var(--fg);
 }
-.fl-landing .brand svg { display: block; color: var(--accent); }
+.fl-landing .brand svg { display: block; }
 .fl-landing .nav-links {
   display: flex;
   gap: 22px;
@@ -622,18 +622,6 @@
    Scoped under .fl-landing like everything else here, so they cannot leak into
    the authenticated console, which has its own Tailwind styling.
    --------------------------------------------------------------------------- */
-.fl-landing .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
-  margin-right: 8px;
-}
-
 .fl-landing .panel-body { padding: 18px 16px; }
 
 .fl-landing .field { margin-bottom: 14px; }

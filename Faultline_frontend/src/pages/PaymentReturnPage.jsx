@@ -1,8 +1,9 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, XCircle, Mail, Zap, Clock } from "lucide-react";
+import { CheckCircle2, XCircle, Mail, Clock } from "lucide-react";
 import "../styles/landing.css";
 import { useApiResource } from "../hooks/useApiResource";
 import { getCheckoutStatus } from "../api/endpoints";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 
 /**
  * Where the payment provider sends the browser back to.
@@ -40,9 +41,7 @@ export default function PaymentReturnPage({ outcome = "success" }) {
       <nav className="nav">
         <div className="wrap nav-inner">
           <Link className="brand" to="/">
-            <span className="brand-mark" aria-hidden="true">
-              <Zap size={14} fill="currentColor" />
-            </span>
+            <FaultlineMark size={20} />
             Faultline
           </Link>
           <div className="nav-actions">

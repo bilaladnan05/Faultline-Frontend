@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Mail, Zap } from "lucide-react";
+import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
 import { requestPasswordReset } from "../api/endpoints";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -56,7 +57,7 @@ export default function ForgotPasswordPage() {
 }
 
 function AuthFrame({ children }) {
-  return <div className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4"><div className="w-full max-w-md"><div className="mb-8 flex items-center justify-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-lg"><Zap size={20} className="text-white" fill="white" /></div><span className="text-2xl font-bold text-gray-900">Faultline</span></div><div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">{children}</div></div></div>;
+  return <div className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4"><div className="w-full max-w-md"><div className="mb-8 flex items-center justify-center gap-3"><FaultlineMark size={40} /><span className="text-2xl font-bold text-gray-900">Faultline</span></div><div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">{children}</div></div></div>;
 }
 
 const inputClass = "mt-1.5 w-full rounded-lg border border-gray-200 px-4 py-2.5 font-normal focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500";
