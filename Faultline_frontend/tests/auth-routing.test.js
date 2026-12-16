@@ -27,6 +27,31 @@ test("the landing and registration flow remain publicly routable", () => {
   assert.match(app, /path="\/payment\/cancel"/);
 });
 
+test("the public landing page reflects Faultline's scope and dashboard blue theme", () => {
+  const landing = read("src/pages/LandingPage.jsx");
+  const styles = read("src/styles/landing.css");
+  const document = read("index.html");
+
+  for (const capability of [
+    "User management and MFA",
+    "GitHub code intelligence",
+    "Production monitoring",
+    "HolmesGPT",
+    "Ansible playbooks",
+    "Immutable incident ledger",
+    "Reporting and communication",
+    "Subscription and tier management",
+    "Minikube",
+    "99.99% uptime",
+  ])
+    assert.ok(landing.includes(capability), `landing page should mention ${capability}`);
+
+  assert.match(styles, /--accent:\s*#2563eb;/);
+  assert.match(styles, /--btn-bg:\s*#2563eb;/);
+  assert.match(styles, /--btn-bg-hover:\s*#1d4ed8;/);
+  assert.match(document, /<title>Faultline — AI-driven DevOps incident management<\/title>/);
+});
+
 test("the payment success instructions render as three aligned steps", () => {
   const page = read("src/pages/PaymentReturnPage.jsx");
   const styles = read("src/styles/landing.css");

@@ -57,64 +57,44 @@ function Mark() {
 const CRACK_PATH =
   "M0 46 L318 46 L372 24 L438 62 L502 38 L560 50 L724 50 L790 18 L852 70 L916 44 L1010 44 L1078 60 L1136 30 L1200 46 L1440 46";
 
-const CLASSIFICATIONS = [
-  { name: "OOM_KILLED", hot: true },
-  { name: "CRASH_LOOP", hot: true },
-  { name: "HIGH_MEMORY_UTILIZATION" },
-  { name: "HIGH_CPU_UTILIZATION" },
-  { name: "POD_NOT_READY" },
-  { name: "DEPLOYMENT_DEGRADED" },
-  { name: "FAILED_SCHEDULING" },
-  { name: "IMAGE_PULL_FAILURE" },
-  { name: "FAILED_MOUNT" },
-  { name: "NODE_NOT_READY" },
-];
-
-const EVIDENCE_LADDER = [
-  { label: "High memory only", score: 0.45 },
-  { label: "OOMKilled only", score: 0.8 },
-  { label: "Both signals", score: 0.9 },
-  { label: "Both, plus correlated restarts", score: 0.98, full: true },
-];
-
 const PIPELINE = [
   {
-    kind: "Collector",
-    name: "OpenTelemetry",
-    desc: "DaemonSet for container logs plus one event collector. Read-only RBAC.",
-    port: "OTLP/HTTP JSON",
+    kind: "Code intelligence",
+    name: "GitHub Connector",
+    desc: "Synchronizes repositories for code-quality, vulnerability, and dependency analysis.",
+    port: "Source context",
   },
   {
-    kind: "Service",
-    name: "Ingestion",
-    desc: "Validates the envelope, authenticates the cluster, returns 202 with an event ID.",
-    port: ":3001",
+    kind: "Production monitoring",
+    name: "Kubernetes telemetry",
+    desc: "Collects and classifies application logs, container events, and infrastructure metrics.",
+    port: "Logs · events · metrics",
   },
   {
-    kind: "Broker",
-    name: "NATS JetStream",
-    desc: "At-least-once delivery, message-ID dedup, bounded retries, dead-letter subjects.",
-    port: "telemetry.raw",
+    kind: "AI investigation",
+    name: "HolmesGPT",
+    desc: "Correlates runtime evidence with code context to identify probable root causes.",
+    port: "Evidence-backed RCA",
   },
   {
-    kind: "Service",
-    name: "Processor",
-    desc: "Expiring Redis resource state, anomaly rules, incident correlation.",
-    port: ":3002",
+    kind: "Controlled remediation",
+    name: "Ansible playbooks",
+    desc: "Runs approved, validated procedures against connected Kubernetes environments.",
+    port: "Safeguarded execution",
   },
   {
-    kind: "Service",
-    name: "API",
-    desc: "Incident reads and filters, telemetry queries, resource timelines.",
-    port: ":3000",
+    kind: "Audit and reporting",
+    name: "Incident Ledger",
+    desc: "Records evidence, investigation findings, remediation activity, and state changes.",
+    port: "Traceable outcomes",
   },
 ];
 
 const EVIDENCE_TRAIL = [
   { at: "14:02:11", what: "HIGH_MEMORY_UTILIZATION · 94.2%", score: "+0.45" },
   { at: "14:03:47", what: "OOM_KILLED · exit 137", score: "+0.35" },
-  { at: "14:04:02", what: "restartCount 2 → 5 · BackOff", score: "+0.18" },
-  { at: "14:12:30", what: "anomalies RESOLVED · 120s clock", score: "—" },
+  { at: "14:04:02", what: "Root cause linked to service context", score: "RCA" },
+  { at: "14:12:30", what: "Approved playbook outcome recorded", score: "AUDIT" },
 ];
 
 const INCIDENT_JSON = `// GET /incidents/inc_7f31c0/evidence
@@ -129,94 +109,93 @@ const INCIDENT_JSON = `// GET /incidents/inc_7f31c0/evidence
   ],
   "anomalies": 3,
   "evidence": 41,
-  "timeline": 9
+  "timeline": 9,
+  "investigation": "probable memory exhaustion",
+  "remediation": "approved playbook"
 }
 
-// processor stdout
-event=incident_escalated
-severity=warning→critical
-reason=oom_killed_after_high_memory
-replicas_affected=3`;
-
-const TELEMETRY_QUERIES = `GET /telemetry/logs
-  ?cluster=booknest-prod
-  &namespace=checkout
-  &service=payment-api
-  &level=error
-  &from=2026-09-09T14:00:00Z
-  &to=2026-09-09T14:15:00Z
-
-GET /resources/pod%2Fpayment-api-7d9c-h2k4/timeline
-GET /incidents/inc_7f31c0/evidence
-GET /incidents?status=active&severity=critical`;
-
-const SEND_SIGNAL = `$headers = @{
-  "X-Faultline-Cluster-ID"  = "booknest-prod"
-  "X-Faultline-Agent-Token" = $token
-}
-
-Invoke-RestMethod $ingest/v1/telemetry/metrics \`
-  -Method Post -Headers $headers \`
-  -Body '{"timestamp":"2026-09-09T14:02:11Z",
-    "name":"k8s.container.memory.usage",
-    "value":0.942,"unit":"ratio"}'
-
-→ 202 { status: "accepted", eventId, ingestedAt }`;
-
-const ONBOARDING = `PS> npm run faultline:start
-
-ok  postgres     ready    5432
-ok  redis        ready    6379
-ok  jetstream    ready    4222
-ok  clickhouse   ready    8123
-ok  migrations   12 applied
-ok  api          :3000    /health/ready
-ok  ingestion    :3001    /health/ready
-ok  processor    :3002    /health/ready
-ok  storage      :3003    /health/ready
-
-PS> npm run cluster:onboard
-
-// collector/booknest-prod — 1,284 logs · 96 events
-// incident inc_7f31c0 opened · MEMORY_EXHAUSTION · 0.98`;
+// incident workflow
+event=investigation_completed
+playbook=approval_required
+ledger=outcome_recorded`;
 
 const STEPS = [
   {
-    title: "Install and configure",
+    title: "Connect a GitHub repository",
     body: (
       <>
-        <code>npm install</code>, then <code>npm run setup</code>. Configuration is validated once at
-        startup and injected as a frozen, typed object — a missing setting fails the boot instead of
-        the incident.
+        Synchronize source code so findings can include repository structure and relevant
+        dependencies.
       </>
     ),
   },
   {
-    title: "Bring up the pipeline",
+    title: "Monitor a Kubernetes environment",
     body: (
       <>
-        <code>npm run faultline:start</code> starts PostgreSQL, Redis, JetStream and ClickHouse, runs
-        migrations, and launches all four services.
+        Collect application logs, container events, and infrastructure metrics to detect abnormal
+        behavior.
       </>
     ),
   },
   {
-    title: "Point a cluster at it",
+    title: "Investigate with supporting evidence",
     body: (
       <>
-        <code>npm run cluster:onboard</code> applies the Collector DaemonSet with minimal RBAC and
-        Secret-based headers.
+        Review the incident timeline and AI-generated root-cause findings alongside operational and
+        code context.
       </>
     ),
   },
   {
-    title: "Verify with a real log",
+    title: "Approve, resolve, and learn",
     body: (
       <>
-        The onboarding check confirms a live Kubernetes stdout log reached ClickHouse and was
-        classified by the incident pipeline.
+        Run an authorized Ansible playbook when appropriate, then use the ledger and reports for
+        follow-up.
       </>
     ),
+  },
+];
+
+const FEATURES = [
+  {
+    title: "User management and MFA",
+    description: "Secure sign-in, role-based permissions, and auditable user actions.",
+  },
+  {
+    title: "GitHub code intelligence",
+    description:
+      "Analyze code quality, vulnerabilities, and dependencies while building a repository-specific Code Knowledge Graph.",
+  },
+  {
+    title: "Production monitoring",
+    description: "Collect and classify Kubernetes logs, container events, and infrastructure metrics.",
+  },
+  {
+    title: "AI-assisted root-cause analysis",
+    description: "Use HolmesGPT to correlate operational evidence and surface probable causes.",
+  },
+  {
+    title: "Incident playbook manager",
+    description: "Maintain incident-specific Ansible playbooks and configure targets and parameters.",
+  },
+  {
+    title: "Controlled remediation runner",
+    description: "Execute approved procedures with safeguards, progress, logs, and recorded outcomes.",
+  },
+  {
+    title: "Immutable incident ledger",
+    description: "Keep a timestamped history of detection, evidence, investigation, and resolution.",
+  },
+  {
+    title: "Reporting and communication",
+    description:
+      "Export PDF, JSON, or CSV reports; create Slack tickets and deliver incident summaries and recovery estimates by voice.",
+  },
+  {
+    title: "Subscription and tier management",
+    description: "Manage feature access, agent limits, usage quotas, and scan frequency by plan.",
   },
 ];
 
@@ -232,11 +211,11 @@ export default function LandingPage() {
             Faultline
           </a>
           <nav className="nav-links" aria-label="Primary">
-            <a href="#pipeline">Pipeline</a>
-            <a href="#detection">Detection</a>
-            <a href="#telemetry">Telemetry</a>
+            <a href="#pipeline">Workflow</a>
+            <a href="#detection">Capabilities</a>
+            <a href="#telemetry">Scope</a>
             <Link to="/subscription">Plans</Link>
-            <a href="#start">Docs</a>
+            <a href="#start">How it works</a>
           </nav>
           <div className="nav-actions">
             <Link className="btn ghost" to="/login">
@@ -262,22 +241,22 @@ export default function LandingPage() {
           <div className="wrap hero-inner">
             <span className="badge">
               <span className="dot" aria-hidden="true" />
-              Deterministic detection — no model in the critical path
+              Code intelligence · production monitoring · controlled response
             </span>
             <h1>
-              Kubernetes incidents, <span className="thin">explained by evidence.</span>
+              From code signals to <span className="thin">confident incident response.</span>
             </h1>
             <p className="lede">
-              Faultline reads container logs, resource metrics and Kubernetes events straight off
-              your cluster, applies deterministic anomaly rules, and correlates what fires into a
-              single incident with a confidence score you can audit line by line.
+              Faultline brings GitHub code analysis and Kubernetes production telemetry together.
+              Investigate incidents with AI-assisted root-cause analysis, run approved Ansible
+              playbooks with safeguards, and keep every finding and outcome in an auditable ledger.
             </p>
             <div className="hero-cta">
               <Link className="btn btn-primary btn-lg" to="/subscribe">
-                Subscribe now
+                Get started
               </Link>
               <a className="btn btn-lg" href="#pipeline">
-                See the pipeline
+                Explore the workflow
               </a>
             </div>
             {enterprise?.available && (
@@ -327,7 +306,7 @@ export default function LandingPage() {
                 </article>
 
                 <div className="stream">
-                  <span className="stream-label">Correlated telemetry</span>
+                  <span className="stream-label">Incident evidence and response</span>
                   <Code>{INCIDENT_JSON}</Code>
                 </div>
               </div>
@@ -339,24 +318,20 @@ export default function LandingPage() {
           <div className="wrap">
             <div className="strip-grid">
               <div className="strip-cell">
-                <div className="strip-num">10</div>
-                <div className="strip-cap">Deterministic anomaly rules</div>
+                <div className="strip-num">GitHub</div>
+                <div className="strip-cap">Code intelligence</div>
               </div>
               <div className="strip-cell">
-                <div className="strip-num">3</div>
-                <div className="strip-cap">Signals: logs, metrics, events</div>
+                <div className="strip-num">Kubernetes</div>
+                <div className="strip-cap">Production monitoring</div>
               </div>
               <div className="strip-cell">
-                <div className="strip-num">
-                  10<span className="unit">m</span>
-                </div>
-                <div className="strip-cap">Default correlation window</div>
+                <div className="strip-num">Approved</div>
+                <div className="strip-cap">Safeguarded remediation</div>
               </div>
               <div className="strip-cell">
-                <div className="strip-num">
-                  30<span className="unit">d</span>
-                </div>
-                <div className="strip-cap">Event history in ClickHouse</div>
+                <div className="strip-num">Auditable</div>
+                <div className="strip-cap">Incident history and outcomes</div>
               </div>
             </div>
           </div>
@@ -364,12 +339,11 @@ export default function LandingPage() {
 
         <section id="pipeline" className="band">
           <div className="wrap">
-            <span className="eyebrow">The path an event takes</span>
-            <h2>From a container's stdout to a correlated incident.</h2>
+            <span className="eyebrow">One connected workflow</span>
+            <h2>From source-code context to an auditable resolution.</h2>
             <p className="section-sub">
-              Four services, one durable stream. Ingestion never imports processor logic, and history
-              writes never sit in the detection path — a ClickHouse outage retries in storage while
-              incidents keep opening.
+              Faultline connects repository intelligence with production signals, then carries
+              investigation and approved remediation through to the incident record.
             </p>
 
             <div className="pipe-scroll">
@@ -391,178 +365,67 @@ export default function LandingPage() {
                 ))}
               </div>
             </div>
-
-            <p className="branch">
-              <span>Parallel consumer</span>
-              <span className="tag">storage :3003</span>
-              <span>→</span>
-              <span className="tag">ClickHouse</span>
-              <span>batches of 500 rows, or every 2s</span>
-            </p>
           </div>
         </section>
 
         <section id="detection" className="band">
           <div className="wrap">
-            <span className="eyebrow">Detection</span>
-            <h2>Rules you can read. Scores you can defend.</h2>
+            <span className="eyebrow">Project capabilities</span>
+            <h2>Every stage of incident management, in one place.</h2>
             <p className="section-sub">
-              Every classification comes from an independent rule with an explicit threshold and a
-              stated amount of evidence behind it. Nothing is a probability estimate; nothing is a
-              black box.
+              A web-based operations workspace for secure access, code and runtime insight,
+              evidence-led investigation, controlled response, and reporting.
             </p>
 
             <div className="bento">
-              <div className="card span-3">
-                <h3>Confidence is an evidence score</h3>
-                <p>
-                  Each signal contributes a fixed amount. The score says how complete the evidence
-                  for a memory-exhaustion incident is — not how likely it is.
-                </p>
-                <div className="chart">
-                  {EVIDENCE_LADDER.map((row) => (
-                    <div className="bar-row" key={row.label}>
-                      <div>
-                        <span className="bar-label">{row.label}</span>
-                        <div className="bar-track">
-                          <div
-                            className={row.full ? "bar-fill full" : "bar-fill"}
-                            style={{ width: `${row.score * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                      <span className="bar-val">{row.score.toFixed(2)}</span>
-                    </div>
-                  ))}
+              {FEATURES.map((feature) => (
+                <div className="card span-2" key={feature.title}>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
                 </div>
-                <div className="axis">
-                  <span>0.00</span>
-                  <span>0.50</span>
-                  <span>1.00</span>
-                </div>
-              </div>
-
-              <div className="card span-3">
-                <h3>Ten classifications, no switch statement</h3>
-                <p>
-                  Rules register as a list, so a new one ships without touching the ones already
-                  running in production.
-                </p>
-                <div className="chips">
-                  {CLASSIFICATIONS.map((item) => (
-                    <span className={item.hot ? "chip hot" : "chip"} key={item.name}>
-                      {item.name}
-                    </span>
-                  ))}
-                </div>
-                <p className="push">
-                  Utilization rules need two high samples. Crash-loop needs repeated restart
-                  increases <em>and</em> BackOff evidence. Native failure reasons open immediately.
-                </p>
-              </div>
-
-              <div className="card span-2">
-                <h3>Correlation, not a feed</h3>
-                <p>
-                  Cluster, namespace, Kubernetes ownership and classification relationships group
-                  anomalies into one incident. Pods resolve to their Deployment through metadata, the
-                  ReplicaSet owner, or a conservative name fallback.
-                </p>
-              </div>
-
-              <div className="card span-2">
-                <h3>A lifecycle, not an alert</h3>
-                <p>
-                  OPEN on first fire, ACTIVE on confirmation, RESOLVED once healthy telemetry clears
-                  it. Repeat anomalies update the same incident and can escalate its severity.
-                </p>
-                <dl className="kv">
-                  <div className="kv-row">
-                    <dt>correlation window</dt>
-                    <dd>10m</dd>
-                  </div>
-                  <div className="kv-row">
-                    <dt>stabilization</dt>
-                    <dd>2m</dd>
-                  </div>
-                  <div className="kv-row">
-                    <dt>memory warn / crit</dt>
-                    <dd>85% / 95%</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="card span-2">
-                <h3>Survives a restart</h3>
-                <p>
-                  Anomaly lifecycle and rule windows checkpoint to Redis. The incident aggregate and
-                  its affected resources, evidence and timeline commit to PostgreSQL in a single
-                  transaction.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </section>
 
         <section id="telemetry" className="band">
           <div className="wrap">
-            <span className="eyebrow">Telemetry history</span>
-            <h2>The raw evidence is still there when you ask.</h2>
+            <span className="eyebrow">Project scope</span>
+            <h2>Built for controlled, cloud-native environments.</h2>
             <p className="section-sub">
-              Incidents point back at the telemetry that produced them. Every query is scoped to a
-              cluster and a bounded time range, so a dashboard can't table-scan your retention.
+              The project focuses on a practical academic demonstration of incident detection,
+              investigation, and response—not an unrestricted enterprise operations platform.
             </p>
 
             <div className="split">
               <div className="panel">
                 <div className="panel-head">
-                  <span>Read the evidence behind an incident</span>
-                  <span>HTTP</span>
+                  <span>In scope</span>
+                  <span>Included</span>
                 </div>
-                <Code>{TELEMETRY_QUERIES}</Code>
+                <div className="panel-body">
+                  <ul className="scope-list">
+                    <li>Web dashboard for incident operations and reporting</li>
+                    <li>GitHub repository analysis and Kubernetes monitoring</li>
+                    <li>Controlled testing with local Kubernetes, including Minikube</li>
+                    <li>Supported Azure/AWS and GitHub integrations</li>
+                  </ul>
+                </div>
               </div>
 
               <div className="panel">
                 <div className="panel-head">
-                  <span>Send a signal</span>
-                  <span>PowerShell</span>
+                  <span>Out of scope</span>
+                  <span>Not included</span>
                 </div>
-                <Code>{SEND_SIGNAL}</Code>
-              </div>
-            </div>
-
-            <div className="bento tight">
-              <div className="card span-2">
-                <h3>Retention per signal</h3>
-                <dl className="kv">
-                  <div className="kv-row">
-                    <dt>logs</dt>
-                    <dd>7 days</dd>
-                  </div>
-                  <div className="kv-row">
-                    <dt>metrics</dt>
-                    <dd>14 days</dd>
-                  </div>
-                  <div className="kv-row">
-                    <dt>kubernetes events</dt>
-                    <dd>30 days</dd>
-                  </div>
-                </dl>
-              </div>
-              <div className="card span-2">
-                <h3>Swappable by design</h3>
-                <p>
-                  Application code depends on <code>TelemetryStore</code>,{" "}
-                  <code>IncidentRepository</code> and <code>Queue</code> — never on a ClickHouse or
-                  NATS client.
-                </p>
-              </div>
-              <div className="card span-2">
-                <h3>Degrades honestly</h3>
-                <p>
-                  ClickHouse is critical for storage but not for the API. With history down, the API
-                  reports <code className="accent">degraded</code> and keeps serving incidents.
-                </p>
+                <div className="panel-body">
+                  <ul className="scope-list">
+                    <li>GCP, IBM Cloud, and non-GitHub source-control providers</li>
+                    <li>Native iOS and Android applications</li>
+                    <li>Physical data-center hardware and facility monitoring</li>
+                    <li>99.99% uptime guarantees or extreme horizontal scaling</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
@@ -570,11 +433,11 @@ export default function LandingPage() {
 
         <section id="start" className="band">
           <div className="wrap">
-            <span className="eyebrow">Onboarding</span>
-            <h2>Four commands to the first real incident.</h2>
+            <span className="eyebrow">Incident lifecycle</span>
+            <h2>Move from signal to learning with safeguards at every step.</h2>
             <p className="section-sub">
-              Faultline runs on your machine or in your cluster. Collectors are read-only, and
-              telemetry never leaves infrastructure you control.
+              Keep engineers in control of remediation while preserving the evidence and decisions
+              needed for post-incident analysis.
             </p>
 
             <div className="split">
@@ -583,7 +446,7 @@ export default function LandingPage() {
                   <li className="step" key={step.title}>
                     <span className="step-n">{String(index + 1).padStart(2, "0")}</span>
                     <div>
-                      <h4>{step.title}</h4>
+                      <h4 className="step-title">{step.title}</h4>
                       <p>{step.body}</p>
                     </div>
                   </li>
@@ -592,10 +455,17 @@ export default function LandingPage() {
 
               <div className="panel">
                 <div className="panel-head">
-                  <span>faultline · onboarding</span>
-                  <span>PowerShell</span>
+                  <span>faultline · incident record</span>
+                  <span>Controlled response</span>
                 </div>
-                <Code>{ONBOARDING}</Code>
+                <div className="panel-body">
+                  <ol className="scope-list">
+                    <li>Review the probable cause and supporting evidence</li>
+                    <li>Confirm the playbook, parameters, and target environment</li>
+                    <li>Require the configured authorization before execution</li>
+                    <li>Record progress, logs, and the final outcome in the ledger</li>
+                  </ol>
+                </div>
               </div>
             </div>
           </div>
@@ -603,16 +473,16 @@ export default function LandingPage() {
 
         <section className="cta-band">
           <div className="wrap">
-            <h2>Stop reading logs. Start reading incidents.</h2>
+            <h2>Connect code, production signals, and incident response.</h2>
             <p className="section-sub">
-              Run the whole pipeline locally, then point a real cluster at it.
+              Start with Faultline’s web dashboard and choose the plan that fits your team.
             </p>
             <div className="hero-cta">
               <Link className="btn btn-primary btn-lg" to="/subscribe">
-                Subscribe now
+                Get started
               </Link>
               <a className="btn btn-lg" href="#pipeline">
-                Read the architecture
+                Explore the workflow
               </a>
             </div>
           </div>
@@ -626,28 +496,27 @@ export default function LandingPage() {
               <Mark />
               Faultline
             </a>
-            <p className="foot-note">Kubernetes production diagnostics · NestJS · Node 22</p>
+            <p className="foot-note">AI-assisted DevOps incident management · web dashboard</p>
           </div>
           <div className="foot-cols">
             <div className="foot-col">
               <strong>Product</strong>
-              <a href="#detection">Anomaly rules</a>
-              <a href="#detection">Incident correlation</a>
-              <a href="#telemetry">Telemetry history</a>
+              <a href="#detection">Code intelligence</a>
+              <a href="#detection">AI investigation</a>
+              <a href="#detection">Remediation</a>
             </div>
             <div className="foot-col">
-              <strong>Platform</strong>
-              <a href="#pipeline">Pipeline</a>
-              <a href="#telemetry">Storage guide</a>
-              <a href="#start">Kubernetes deploy</a>
+              <strong>Workflow</strong>
+              <a href="#pipeline">Incident workflow</a>
+              <a href="#detection">Incident ledger</a>
+              <a href="#telemetry">Project scope</a>
             </div>
             <div className="foot-col">
               <strong>Start</strong>
               <Link to="/subscription">Plans</Link>
               <Link to="/subscribe">Subscribe</Link>
               <Link to="/login">Sign in</Link>
-              <a href="#start">Onboarding</a>
-              <a href="#start">Configuration</a>
+              <a href="#start">Incident lifecycle</a>
             </div>
           </div>
         </div>
