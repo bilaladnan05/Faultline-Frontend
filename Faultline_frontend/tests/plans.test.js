@@ -141,6 +141,7 @@ test("the free plan creates an account without opening Stripe", async () => {
   assert.match(page, /if \(free\)/);
   assert.match(page, /await createFreeAccount\(/);
   assert.match(page, /No card or payment provider is required for the free plan/);
+  assert.match(page, /className="hint secure-hint"[\s\S]*?<Lock[\s\S]*?<span>/);
   assert.match(page, /disabled=\{!freeTier && entry\.available === false\}/);
 });
 

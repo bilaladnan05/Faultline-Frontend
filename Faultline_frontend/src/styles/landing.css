@@ -637,6 +637,16 @@
   color: var(--fg-muted);
   line-height: 1.45;
 }
+.fl-landing .secure-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+}
+.fl-landing .secure-hint svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+}
 
 .fl-landing input[type="text"],
 .fl-landing input[type="email"],

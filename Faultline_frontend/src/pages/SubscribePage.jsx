@@ -387,11 +387,13 @@ export default function SubscribePage() {
                       {!submitting && <ArrowRight size={15} aria-hidden="true" />}
                     </button>
 
-                    <p className="hint" style={{ marginTop: "10px" }}>
-                      <Lock size={11} aria-hidden="true" />{" "}
-                      {free
-                        ? "No card or payment provider is required for the free plan."
-                        : "Payment is handled by our payment provider. Card details never touch our servers."}
+                    <p className="hint secure-hint">
+                      <Lock size={11} aria-hidden="true" />
+                      <span>
+                        {free
+                          ? "No card or payment provider is required for the free plan."
+                          : "Payment is handled by our payment provider. Card details never touch our servers."}
+                      </span>
                     </p>
                   </form>}
                 </div>
