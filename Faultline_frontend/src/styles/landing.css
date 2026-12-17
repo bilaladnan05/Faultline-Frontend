@@ -638,10 +638,12 @@
   line-height: 1.45;
 }
 .fl-landing .secure-hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
   margin-top: 10px;
+  text-align: left;
 }
 .fl-landing .secure-hint svg {
   flex-shrink: 0;
@@ -669,12 +671,14 @@
 .fl-landing input[aria-invalid="true"] { border-color: #ef4444; }
 
 .fl-landing .check {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
   margin: 16px 0;
   font-size: 0.85rem;
   line-height: 1.45;
+  text-align: left;
 }
 .fl-landing .check input { margin-top: 3px; flex-shrink: 0; }
 

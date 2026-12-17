@@ -138,11 +138,14 @@ test("the free plan creates an account without opening Stripe", async () => {
   assert.equal(createFreeAccount.last.options.method, "POST");
 
   const page = read("src/pages/SubscribePage.jsx");
+  const styles = read("src/styles/landing.css");
   assert.match(page, /if \(free\)/);
   assert.match(page, /await createFreeAccount\(/);
   assert.match(page, /organizationName: form\.organizationName\.trim\(\) \|\| undefined/);
   assert.match(page, /No card or payment provider is required for the free plan/);
   assert.match(page, /className="hint secure-hint"[\s\S]*?<Lock[\s\S]*?<span>/);
+  assert.match(styles, /\.secure-hint\s*\{[\s\S]*?grid-template-columns:[\s\S]*?text-align: left/);
+  assert.match(styles, /\.check\s*\{[\s\S]*?grid-template-columns:[\s\S]*?text-align: left/);
   assert.match(page, /disabled=\{!freeTier && entry\.available === false\}/);
 });
 

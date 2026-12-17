@@ -55,4 +55,4 @@ The owner marked the implemented remediation-runner feature complete and directe
 
 ## 2026-12-17 subscription organization names
 
-The public Subscribe page displays Organization name for every plan. It is optional for Basic and Pro, required for Enterprise, and is forwarded through both free signup and hosted checkout.
+The public Subscribe page displays Organization name for every plan. It is optional for Basic and Pro, required for Enterprise, and is forwarded through both free signup and hosted checkout. The terms checkbox and payment-security lock use two-column rows aligned to the first line of left-aligned wrapping text.
