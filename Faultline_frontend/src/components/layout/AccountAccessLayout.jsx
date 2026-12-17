@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, CircleCheck, ScanLine } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, CircleCheck, LoaderCircle, ScanLine } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FaultlineMark } from "../branding/FaultlineMark";
 import "../../styles/account-access.css";
@@ -8,6 +8,20 @@ const incidentSteps = [
   { time: "14:09", title: "Memory limit identified", icon: ScanLine },
   { time: "14:12", title: "Service recovered", icon: CircleCheck },
 ];
+
+const restartSignal = [12, 19, 14, 23, 17, 21, 16, 32, 51, 78, 62, 94, 82, 64, 48, 34, 25, 18, 12, 15, 10, 8, 11, 8];
+
+export function AccountAccessSubmit({ busy, disabled, label, busyLabel }) {
+  return (
+    <button type="submit" disabled={busy || disabled} aria-busy={busy} className="account-access__submit">
+      {busy ? (
+        <LoaderCircle size={18} className="account-access__spinner" aria-hidden="true" />
+      ) : null}
+      <span>{busy ? busyLabel : label}</span>
+      {!busy && <ArrowRight size={17} className="account-access__submit-arrow" aria-hidden="true" />}
+    </button>
+  );
+}
 
 export function AccountAccessLayout({ children }) {
   return (
@@ -39,6 +53,11 @@ export function AccountAccessLayout({ children }) {
                 <p>production / payments-api</p>
               </div>
               <span className="account-access__incident-status"><CircleCheck size={14} aria-hidden="true" /> Resolved</span>
+            </div>
+            <div className="account-access__signal" aria-hidden="true">
+              {restartSignal.map((height, index) => (
+                <span key={index} style={{ "--signal-height": `${height}%`, "--signal-delay": `${index * 29}ms` }} />
+              ))}
             </div>
             <ol className="account-access__timeline">
               {incidentSteps.map(({ time, title, icon: Icon }) => (

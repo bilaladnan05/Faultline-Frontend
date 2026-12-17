@@ -4,6 +4,8 @@
 
 Sign-in and forgot password share a responsive account-access layout with a sample incident timeline on desktop. Form labels, password visibility, and recovery feedback are accessible. Authentication and recovery requests retain their existing payloads and routing. Frontend lint, build, 125 tests, the control-plane check, and desktop/mobile browser checks with mocked auth responses passed.
 
+The account pages now animate their entrance and sample incident signal, show motion while requests are pending, and animate the reset confirmation. Reduced-motion mode preserves the status messages without motion. Browser checks exercised both motion preferences and the existing mocked request flows.
+
 ## 2026-12-10 playbook cluster selector
 
 The Ansible playbook page now displays the selected cluster name and ID and replaces manual allowed-target ID entry with a dropdown for that cluster. Existing playbook definitions and backend scope rules are unchanged: a project-scoped playbook can request runs only for its selected cluster. Frontend lint, build, 123 tests and agentic gate passed; authenticated browser interaction was unavailable because the local preview was not running.

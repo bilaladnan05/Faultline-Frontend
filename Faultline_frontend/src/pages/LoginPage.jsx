@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import { AccountAccessLayout } from "../components/layout/AccountAccessLayout";
+import { AccountAccessLayout, AccountAccessSubmit } from "../components/layout/AccountAccessLayout";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -68,7 +68,7 @@ export default function LoginPage() {
 
   return (
     <AccountAccessLayout>
-      <span className="account-access__page-icon"><LogIn size={22} aria-hidden="true" /></span>
+      <span className="account-access__page-icon" data-busy={loading}><LogIn size={22} aria-hidden="true" /></span>
       <h1>Sign in to Faultline</h1>
       <p className="account-access__intro">Use your work email to access your incident workspace.</p>
 
@@ -121,12 +121,10 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <button type="submit" disabled={loading} className="account-access__submit">
-          {loading ? "Signing in…" : "Sign in"}
-          {!loading && <ArrowRight size={17} aria-hidden="true" />}
-        </button>
+        <AccountAccessSubmit busy={loading} label="Sign in" busyLabel="Signing in…" />
       </form>
 
+      <p role="status" className="sr-only">{loading ? "Signing in…" : ""}</p>
       <p className="account-access__note">Need access to an existing workspace? Contact your administrator.</p>
     </AccountAccessLayout>
   );

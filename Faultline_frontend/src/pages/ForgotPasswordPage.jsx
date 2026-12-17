@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Mail, MailCheck } from "lucide-react";
 import { requestPasswordReset } from "../api/endpoints";
-import { AccountAccessLayout } from "../components/layout/AccountAccessLayout";
+import { AccountAccessLayout, AccountAccessSubmit } from "../components/layout/AccountAccessLayout";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -31,8 +31,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <AccountAccessLayout>
-      <span className="account-access__page-icon">
-        {sent ? <Mail size={22} aria-hidden="true" /> : <KeyRound size={22} aria-hidden="true" />}
+      <span className="account-access__page-icon" data-busy={busy} data-confirmed={sent}>
+        {sent ? <MailCheck size={22} aria-hidden="true" /> : <KeyRound size={22} aria-hidden="true" />}
       </span>
       <h1>{sent ? "Check your email" : "Forgot your password?"}</h1>
       {!sent && <p className="account-access__intro">Enter your account email to request a single-use password reset link.</p>}
@@ -66,13 +66,12 @@ export default function ForgotPasswordPage() {
               />
             </div>
           </div>
-          <button type="submit" disabled={busy || !email.trim()} className="account-access__submit">
-            {busy ? "Sending…" : "Send reset link"}
-            {!busy && <ArrowRight size={17} aria-hidden="true" />}
-          </button>
+          <AccountAccessSubmit busy={busy} disabled={!email.trim()} label="Send reset link" busyLabel="Sending…" />
         </form>
       )}
-      <p role="status" className="sr-only">{sent ? "Password reset requested. Check your email." : ""}</p>
+      <p role="status" className="sr-only">
+        {busy ? "Sending reset request…" : sent ? "Password reset requested. Check your email." : ""}
+      </p>
       <Link to="/login" className="account-access__back account-access__link">
         <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
       </Link>

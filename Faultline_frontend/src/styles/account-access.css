@@ -39,6 +39,7 @@
 }
 
 .account-access__page-icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 48px;
@@ -109,6 +110,8 @@
 .account-access :is(a, button):focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; }
 
 .account-access__submit {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,11 +124,12 @@
   color: #fff;
   font-size: 15px;
   font-weight: 700;
-  transition: background-color 150ms ease;
 }
 
 .account-access__submit:hover:not(:disabled) { background: #1e40af; }
 .account-access__submit:disabled { opacity: 0.65; cursor: not-allowed; }
+.account-access__submit[aria-busy="true"] { opacity: 1; cursor: progress; }
+.account-access__page-icon[data-confirmed="true"] { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
 .account-access__note, .account-access__footer { color: #526179; font-size: 13px; line-height: 1.6; }
 .account-access__note, .account-access__back { margin-top: 24px; }
 .account-access__message {
@@ -215,6 +219,23 @@
   font-weight: 650;
 }
 
+.account-access__signal {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 48px;
+  margin-top: 16px;
+  border-bottom: 1px solid #b6d0ff24;
+}
+
+.account-access__signal span {
+  flex: 1;
+  height: var(--signal-height);
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(#86b5ff, #2753a0);
+  transform-origin: bottom;
+}
+
 .account-access__timeline { margin-top: 17px; }
 .account-access__timeline li {
   display: grid;
@@ -247,4 +268,79 @@
 @media (max-width: 480px) {
   .account-access__surface { padding: 22px 22px 18px; }
   .account-access__content { padding-block: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-access__content > :where(.account-access__page-icon, h1, .account-access__intro, .account-access__form, .account-access__note, .account-access__back),
+  .account-access__showcase-content > * {
+    animation: account-access-enter 460ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  .account-access__content > h1, .account-access__showcase-content > p { animation-delay: 65ms; }
+  .account-access__intro { animation-delay: 105ms; }
+  .account-access__form, .account-access__incident { animation-delay: 145ms; }
+  .account-access__note, .account-access__back { animation-delay: 205ms; }
+  .account-access__signal span { animation: account-access-signal 480ms ease-out calc(240ms + var(--signal-delay)) both; }
+  .account-access__timeline li { animation: account-access-enter 360ms ease-out 380ms both; }
+  .account-access__timeline li:nth-child(2) { animation-delay: 500ms; }
+  .account-access__timeline li:nth-child(3) { animation-delay: 620ms; }
+
+  .account-access__submit, .account-access__input {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .account-access__submit-arrow { transition: transform 180ms ease; }
+  .account-access__submit:hover:not(:disabled) .account-access__submit-arrow { transform: translateX(4px); }
+  .account-access__spinner { animation: account-access-spin 800ms linear infinite; }
+
+  .account-access__submit[aria-busy="true"]::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c7dfff, transparent);
+    content: "";
+    animation: account-access-sweep 1400ms ease-in-out infinite;
+  }
+
+  .account-access__page-icon:is([data-busy="true"], [data-confirmed="true"])::after {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+    content: "";
+    animation: account-access-ripple 1400ms ease-out infinite;
+  }
+
+  .account-access__page-icon[data-confirmed="true"]::after { animation-duration: 650ms; animation-iteration-count: 1; }
+  .account-access__page-icon[data-confirmed="true"] svg { animation: account-access-confirm 480ms cubic-bezier(0.25, 0.9, 0.4, 1.2) both; }
+  .account-access__message { animation: account-access-enter 260ms ease-out both; }
+  .account-access__content:focus-within > *, .account-access__form:focus-within { animation-delay: 0ms; }
+}
+
+@keyframes account-access-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes account-access-signal {
+  from { opacity: 0.25; transform: scaleY(0.08); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes account-access-spin { to { transform: rotate(1turn); } }
+
+@keyframes account-access-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes account-access-ripple {
+  from { opacity: 0.45; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.42); }
+}
+
+@keyframes account-access-confirm {
+  from { opacity: 0; transform: translateY(5px) scale(0.65); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
