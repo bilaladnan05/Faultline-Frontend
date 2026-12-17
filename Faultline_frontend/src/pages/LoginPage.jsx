@@ -40,19 +40,7 @@ export default function LoginPage() {
             email: result.user?.email || email,
           },
         });
-        return;
       }
-      const user = result;
-      // The onboarded-clusters list is the authenticated entry point. Onboarding
-      // remains available as a separate route for adding more clusters.
-      navigate(
-        user?.mustChangePassword
-          ? "/change-password"
-          : user?.mfaEnrollmentRequired
-            ? "/security/mfa"
-            : "/clusters",
-        { replace: true },
-      );
     } catch (caught) {
       setError(
         caught?.status === 401

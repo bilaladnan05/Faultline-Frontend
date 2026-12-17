@@ -40,6 +40,12 @@ export function RequireAuth({ children }) {
   );
 }
 
+export function RequireSignedOut({ children }) {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <Verifying />;
+  return isAuthenticated ? <Navigate to="/clusters" replace /> : children;
+}
+
 /**
  * Holds an account that still owes a password change on the change-password screen.
  *

@@ -52,6 +52,18 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [signOut]);
 
+  useEffect(() => {
+    function recheckRestoredSession(event) {
+      // Browser history can restore a whole document without rerunning the session check.
+      if (event.persisted && (user || window.location.pathname === "/login")) {
+        window.location.reload();
+      }
+    }
+
+    window.addEventListener("pageshow", recheckRestoredSession);
+    return () => window.removeEventListener("pageshow", recheckRestoredSession);
+  }, [user]);
+
   // The browser sends the HttpOnly cookie itself; `/auth/me` determines whether a
   // server-side session survived the reload and refreshes current role/assignment data.
   useEffect(() => {

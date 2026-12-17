@@ -10,7 +10,7 @@ test("the application mounts authentication and protects its operator routes", (
   const app = read("src/app/App.jsx");
 
   assert.match(app, /<AuthProvider>/);
-  assert.match(app, /path="\/login" element=\{<LoginPage \/>\}/);
+  assert.match(app, /path="\/login" element=\{<RequireSignedOut><LoginPage \/><\/RequireSignedOut>\}/);
   assert.match(app, /<RequireAuth>[\s\S]*<AppLayout \/>/);
   assert.doesNotMatch(app, /path="login" element=\{<Navigate/);
 });
@@ -88,13 +88,19 @@ test("the payment success instructions render as three aligned steps", () => {
   assert.match(styles, /\.step-title[\s\S]*display: flex/);
 });
 
-test("successful authentication enters the user-scoped clusters view", () => {
+test("the sign-in route replaces old login entries once a session is available", () => {
+  const auth = read("src/auth/AuthContext.jsx");
+  const guards = read("src/auth/guards.jsx");
+  const app = read("src/app/App.jsx");
   const login = read("src/pages/LoginPage.jsx");
   const deployments = read("src/pages/DeploymentsPage.jsx");
-  assert.match(login, /user\?\.mustChangePassword[\s\S]*"\/change-password"[\s\S]*user\?\.mfaEnrollmentRequired[\s\S]*"\/security\/mfa"[\s\S]*"\/clusters"/);
-  assert.match(login, /result\?\.mfaRequired/);
+  assert.match(guards, /function RequireSignedOut\([^\n]*\{\s+const \{ isAuthenticated, loading \} = useAuth\(\);\s+if \(loading\) return <Verifying \/>;\s+return isAuthenticated \? <Navigate to="\/clusters" replace \/> : children;/);
+  assert.match(app, /<RequireAuth>\s*<RequirePasswordChanged>\s*<RequireMfaEnrolled>\s*<AppLayout \/>/);
+  assert.match(login, /result\?\.mfaRequired[\s\S]*navigate\("\/mfa"/);
+  assert.match(auth, /event\.persisted[\s\S]*?window\.location\.reload\(\)/);
+  assert.match(auth, /addEventListener\("pageshow", recheckRestoredSession\)/);
   assert.doesNotMatch(login, /location\.state\?\.from/);
-  assert.match(read("src/app/App.jsx"), /path="clusters\/onboarding"/);
+  assert.match(app, /path="clusters\/onboarding"/);
   assert.doesNotMatch(deployments, /<ClusterOnboardingPage/);
   assert.doesNotMatch(deployments, /clusters\.length === 0 && isAdmin/);
 });
