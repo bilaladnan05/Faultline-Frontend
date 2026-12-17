@@ -65,15 +65,17 @@ test("the black and yellow Faultline mark is reused on every branded surface", (
     "src/components/layout/Sidebar.jsx",
     "src/layouts/sidebar/sidebar.jsx",
     "src/pages/LandingPage.jsx",
-    "src/pages/LoginPage.jsx",
+    "src/components/layout/AccountAccessLayout.jsx",
     "src/pages/MFAPage.jsx",
     "src/pages/ChangePasswordPage.jsx",
-    "src/pages/ForgotPasswordPage.jsx",
     "src/pages/ResetPasswordPage.jsx",
     "src/pages/SubscribePage.jsx",
     "src/pages/PaymentReturnPage.jsx",
   ])
     assert.match(read(surface), /<FaultlineMark\b/, `${surface} should render the shared logo`);
+
+  for (const page of ["LoginPage", "ForgotPasswordPage"])
+    assert.match(read(`src/pages/${page}.jsx`), /<AccountAccessLayout>/);
 });
 
 test("the payment success instructions render as three aligned steps", () => {

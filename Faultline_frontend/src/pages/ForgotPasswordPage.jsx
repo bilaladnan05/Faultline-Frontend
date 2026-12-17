@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail } from "lucide-react";
 import { requestPasswordReset } from "../api/endpoints";
-import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { AccountAccessLayout } from "../components/layout/AccountAccessLayout";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -30,35 +30,52 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthFrame>
-      <div className="mb-6">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Mail size={21} /></div>
-        <h1 className="text-xl font-bold text-gray-900">Forgot your password?</h1>
-        <p className="mt-1 text-sm text-gray-500">Enter your account email and we’ll send a single-use reset link.</p>
-      </div>
+    <AccountAccessLayout>
+      <span className="account-access__page-icon">
+        {sent ? <Mail size={22} aria-hidden="true" /> : <KeyRound size={22} aria-hidden="true" />}
+      </span>
+      <h1>{sent ? "Check your email" : "Forgot your password?"}</h1>
+      {!sent && <p className="account-access__intro">Enter your account email to request a single-use password reset link.</p>}
 
       {sent ? (
-        <div role="status" className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-3 text-sm text-green-800">
-          <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+        <div className="account-access__message account-access__message--success">
+          <CheckCircle2 size={17} aria-hidden="true" />
           <span>If an active account exists for that email, a reset link has been sent. Check your inbox and spam folder.</span>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
-          {error && <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle size={14} />{error}</div>}
-          <label className="block text-sm font-medium text-gray-700">Email address
-            <input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} placeholder="you@company.io" />
-          </label>
-          <button disabled={busy || !email.trim()} className={primaryClass}>{busy ? "Sending…" : "Send reset link"}</button>
+        <form onSubmit={submit} className="account-access__form">
+          {error && (
+            <div role="alert" className="account-access__message">
+              <AlertCircle size={17} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+          <div className="account-access__field">
+            <label htmlFor="recovery-email">Email address</label>
+            <div className="account-access__input-wrap">
+              <Mail size={17} className="account-access__input-icon" aria-hidden="true" />
+              <input
+                id="recovery-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="account-access__input"
+                placeholder="you@company.io"
+              />
+            </div>
+          </div>
+          <button type="submit" disabled={busy || !email.trim()} className="account-access__submit">
+            {busy ? "Sending…" : "Send reset link"}
+            {!busy && <ArrowRight size={17} aria-hidden="true" />}
+          </button>
         </form>
       )}
-      <div className="mt-5 border-t border-gray-100 pt-4 text-center"><Link to="/login" className="text-sm font-semibold text-blue-600 hover:underline">Back to sign in</Link></div>
-    </AuthFrame>
+      <p role="status" className="sr-only">{sent ? "Password reset requested. Check your email." : ""}</p>
+      <Link to="/login" className="account-access__back account-access__link">
+        <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
+      </Link>
+    </AccountAccessLayout>
   );
 }
-
-function AuthFrame({ children }) {
-  return <div className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4"><div className="w-full max-w-md"><div className="mb-8 flex items-center justify-center gap-3"><FaultlineMark size={40} /><span className="text-2xl font-bold text-gray-900">Faultline</span></div><div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">{children}</div></div></div>;
-}
-
-const inputClass = "mt-1.5 w-full rounded-lg border border-gray-200 px-4 py-2.5 font-normal focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500";
-const primaryClass = "w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60";

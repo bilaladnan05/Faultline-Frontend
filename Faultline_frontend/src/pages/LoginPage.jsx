@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { AccountAccessLayout } from "../components/layout/AccountAccessLayout";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -67,83 +67,67 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <FaultlineMark size={40} />
-          <span className="text-2xl font-bold text-gray-900">Faultline</span>
+    <AccountAccessLayout>
+      <span className="account-access__page-icon"><LogIn size={22} aria-hidden="true" /></span>
+      <h1>Sign in to Faultline</h1>
+      <p className="account-access__intro">Use your work email to access your incident workspace.</p>
+
+      <form onSubmit={handleSubmit} className="account-access__form">
+        {error && (
+          <div role="alert" className="account-access__message">
+            <AlertCircle size={17} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+        <div className="account-access__field">
+          <label htmlFor="sign-in-email">Email address</label>
+          <div className="account-access__input-wrap">
+            <Mail size={17} className="account-access__input-icon" aria-hidden="true" />
+            <input
+              id="sign-in-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.io"
+              className="account-access__input"
+            />
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-          <div className="mb-6">
-            <h1 className="text-xl font-bold text-gray-900">Sign in to your account</h1>
-            <p className="text-sm text-gray-500 mt-1">AI-driven DevOps Incident Management</p>
+        <div className="account-access__field">
+          <div className="account-access__field-row">
+            <label htmlFor="sign-in-password">Password</label>
+            <Link to="/forgot-password" className="account-access__link">Forgot password?</Link>
           </div>
-
-          {error && (
-            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg mb-4">
-              <AlertCircle size={14} className="flex-shrink-0" />
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email address</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.io"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-sm font-medium text-gray-700">Password</label>
-                <button type="button" onClick={() => navigate("/forgot-password")} className="text-xs text-blue-600 hover:underline font-medium">Forgot password?</button>
-              </div>
-              <div className="relative">
-                <input
-                  type={showPass ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
-            </div>
-
+          <div className="account-access__input-wrap">
+            <Lock size={17} className="account-access__input-icon" aria-hidden="true" />
+            <input
+              id="sign-in-password"
+              type={showPass ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="account-access__input account-access__input--password"
+            />
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              type="button"
+              aria-label={showPass ? "Hide password" : "Show password"}
+              onClick={() => setShowPass((v) => !v)}
+              className="account-access__toggle"
             >
-              {loading ? (
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : "Sign in"}
+              {showPass ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
             </button>
-          </form>
-
-          <div className="mt-4 pt-4 border-t border-gray-100 text-center">
-            <p className="text-xs text-gray-400">{"Use the account an administrator created for you."}</p>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <span className="w-2 h-2 bg-green-500 rounded-full" />
-          <span className="text-xs text-gray-500">Role-based access · Air University FYP</span>
-        </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} className="account-access__submit">
+          {loading ? "Signing in…" : "Sign in"}
+          {!loading && <ArrowRight size={17} aria-hidden="true" />}
+        </button>
+      </form>
+
+      <p className="account-access__note">Need access to an existing workspace? Contact your administrator.</p>
+    </AccountAccessLayout>
   );
 }
