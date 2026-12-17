@@ -52,3 +52,7 @@ The Enterprise playbook panel now confirms human approval of the exact playbook 
 ## 2026-12-11 owner-directed remediation completion
 
 The owner marked the implemented remediation-runner feature complete and directed merge to frontend main and backend master. This is administrative completion; authenticated browser acceptance and production worker deployment remain unverified release follow-ups, not passing checks. The frontend API/UI contract remains paired with backend Phase 5.
+
+## 2026-12-17 subscription organization names
+
+The public Subscribe page displays Organization name for every plan. It is optional for Basic and Pro, required for Enterprise, and is forwarded through both free signup and hosted checkout.

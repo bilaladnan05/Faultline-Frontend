@@ -140,14 +140,16 @@ test("the free plan creates an account without opening Stripe", async () => {
   const page = read("src/pages/SubscribePage.jsx");
   assert.match(page, /if \(free\)/);
   assert.match(page, /await createFreeAccount\(/);
+  assert.match(page, /organizationName: form\.organizationName\.trim\(\) \|\| undefined/);
   assert.match(page, /No card or payment provider is required for the free plan/);
   assert.match(page, /className="hint secure-hint"[\s\S]*?<Lock[\s\S]*?<span>/);
   assert.match(page, /disabled=\{!freeTier && entry\.available === false\}/);
 });
 
-test("Enterprise uses the hosted checkout flow and requires organization details", () => {
+test("every plan accepts organization details and Enterprise requires them", () => {
   const page = read("src/pages/SubscribePage.jsx");
-  assert.match(page, /organizationName: form\.organizationName\.trim\(\)/);
+  assert.match(page, /required=\{enterprise\}/);
+  assert.doesNotMatch(page, /\{enterprise && \([\s\S]*?sub-organization/);
   assert.match(page, /entry\.priceLabel/);
   assert.doesNotMatch(page, /Enterprise coming soon/);
 });

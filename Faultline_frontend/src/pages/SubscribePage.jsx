@@ -84,6 +84,7 @@ export default function SubscribePage() {
       if (free) {
         const result = await createFreeAccount({
           email: form.email.trim(),
+          organizationName: form.organizationName.trim() || undefined,
           fullName: form.fullName.trim() || undefined,
           username: form.username.trim().toLowerCase() || undefined,
         });
@@ -94,7 +95,7 @@ export default function SubscribePage() {
       const { checkoutUrl } = await createCheckout({
         email: form.email.trim(),
         plan: plan.id,
-        ...(enterprise ? { organizationName: form.organizationName.trim() } : {}),
+        organizationName: form.organizationName.trim() || undefined,
         fullName: form.fullName.trim() || undefined,
         username: form.username.trim().toLowerCase() || undefined,
       });
@@ -318,15 +319,16 @@ export default function SubscribePage() {
                       </p>
                     </div>
 
-                    {enterprise && (
-                      <div className="field">
-                        <label htmlFor="sub-organization">Organization name</label>
-                        <input id="sub-organization" type="text" required maxLength={120}
-                          autoComplete="organization" value={form.organizationName}
-                          onChange={set("organizationName")} />
-                        <p className="hint">Already a customer? <Link to="/login">Sign in to upgrade</Link>.</p>
-                      </div>
-                    )}
+                    <div className="field">
+                      <label htmlFor="sub-organization">Organization name</label>
+                      <input id="sub-organization" type="text" required={enterprise} maxLength={120}
+                        autoComplete="organization" value={form.organizationName}
+                        onChange={set("organizationName")} />
+                      <p className="hint">
+                        {enterprise ? "Required for Enterprise. " : "Optional. "}
+                        Already a customer? <Link to="/login">Sign in to upgrade</Link>.
+                      </p>
+                    </div>
 
                     <div className="field">
                       <label htmlFor="sub-name">Full name</label>
