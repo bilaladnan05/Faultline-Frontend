@@ -1,5 +1,9 @@
 # Frontend state
 
+## 2026-12-18 Runtime cluster selection
+
+Runtime uses the cluster opened through Manage or View Logs for logs, metrics, and Kubernetes events. The cluster picker is removed, and opening `/runtime` without an active cluster redirects to Onboarded Clusters. Frontend lint, build, 128 tests, and the agentic verification gate passed. A Chrome run with two mocked clusters verified both entry points, reload, severity filtering, and the redirect.
+
 ## 2026-12-18 Clusters setup reminders
 
 The Clusters bell opens a checklist for account MFA, first-cluster onboarding, Slack notifications, and the Calling Agent. The checklist reads existing session, cluster, and integration status. Admin-only checks follow the active plan. Failed or stale reads display an unavailable status and do not increase the missing count. WhatsApp is unavailable in this version. Frontend build, lint, 128 tests, and browser checks with mocked API responses passed.
