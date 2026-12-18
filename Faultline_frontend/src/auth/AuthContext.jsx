@@ -53,9 +53,11 @@ export function AuthProvider({ children }) {
   }, [signOut]);
 
   useEffect(() => {
+    if (!user) return;
+
     function recheckRestoredSession(event) {
       // Browser history can restore a whole document without rerunning the session check.
-      if (event.persisted && (user || window.location.pathname === "/login")) {
+      if (event.persisted) {
         window.location.reload();
       }
     }

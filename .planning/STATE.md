@@ -10,6 +10,8 @@ The shared layout fits sign-in and forgot password to the visible viewport, with
 
 The sign-in route waits for session verification and replaces its history entry with Onboarded Clusters for signed-in users. Existing password-change and MFA guards run at that destination. When the browser restores a cached signed-in page or login document, the frontend reloads it so the session check runs again. Edge checks with a mock API passed for old login history entries, profile sign-out, returning to a cached dashboard after sign-out, and the account setup flows.
 
+On 2026-12-18, Chrome reproduced a remaining Back path from `/clusters` to the public landing page. The landing, sign-in, and forgot-password routes now share the signed-out guard. Chrome confirmed that Back through the original landing entry ends at `/clusters`, including across restored browser documents. The profile sign-out flow and public access for signed-out users still passed with mocked auth.
+
 ## 2026-12-10 playbook cluster selector
 
 The Ansible playbook page now displays the selected cluster name and ID and replaces manual allowed-target ID entry with a dropdown for that cluster. Existing playbook definitions and backend scope rules are unchanged: a project-scoped playbook can request runs only for its selected cluster. Frontend lint, build, 123 tests and agentic gate passed; authenticated browser interaction was unavailable because the local preview was not running.

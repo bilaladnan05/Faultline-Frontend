@@ -38,9 +38,11 @@ export default function App() {
       <AuthProvider>
         <ProjectProvider>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<RequireSignedOut><LoginPage /></RequireSignedOut>} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route element={<RequireSignedOut />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            </Route>
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/mfa" element={<MFAPage />} />
             <Route path="/subscribe" element={<SubscribePage />} />

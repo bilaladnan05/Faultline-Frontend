@@ -10,7 +10,6 @@ test("the application mounts authentication and protects its operator routes", (
   const app = read("src/app/App.jsx");
 
   assert.match(app, /<AuthProvider>/);
-  assert.match(app, /path="\/login" element=\{<RequireSignedOut><LoginPage \/><\/RequireSignedOut>\}/);
   assert.match(app, /<RequireAuth>[\s\S]*<AppLayout \/>/);
   assert.doesNotMatch(app, /path="login" element=\{<Navigate/);
 });
@@ -88,13 +87,19 @@ test("the payment success instructions render as three aligned steps", () => {
   assert.match(styles, /\.step-title[\s\S]*display: flex/);
 });
 
-test("the sign-in route replaces old login entries once a session is available", () => {
+test("signed-in users return to clusters from older guest pages in history", () => {
   const auth = read("src/auth/AuthContext.jsx");
   const guards = read("src/auth/guards.jsx");
   const app = read("src/app/App.jsx");
   const login = read("src/pages/LoginPage.jsx");
   const deployments = read("src/pages/DeploymentsPage.jsx");
-  assert.match(guards, /function RequireSignedOut\([^\n]*\{\s+const \{ isAuthenticated, loading \} = useAuth\(\);\s+if \(loading\) return <Verifying \/>;\s+return isAuthenticated \? <Navigate to="\/clusters" replace \/> : children;/);
+  const guestRoutes = app.match(/<Route element=\{<RequireSignedOut \/>\}>([\s\S]*?)<\/Route>/)?.[1];
+  assert.ok(guestRoutes);
+  for (const path of ["/", "/login", "/forgot-password"])
+    assert.ok(guestRoutes.includes(`path="${path}"`), `${path} should redirect for signed-in users`);
+  assert.match(guards, /if \(loading\) return <Verifying \/>;\s+return isAuthenticated \? <Navigate to="\/clusters" replace \/> : <Outlet \/>;/);
+  assert.match(guards, /event\.persisted[\s\S]*?window\.location\.reload\(\)/);
+  assert.match(guards, /addEventListener\("pageshow", recheckCachedGuestPage\)/);
   assert.match(app, /<RequireAuth>\s*<RequirePasswordChanged>\s*<RequireMfaEnrolled>\s*<AppLayout \/>/);
   assert.match(login, /result\?\.mfaRequired[\s\S]*navigate\("\/mfa"/);
   assert.match(auth, /event\.persisted[\s\S]*?window\.location\.reload\(\)/);
