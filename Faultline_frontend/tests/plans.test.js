@@ -238,7 +238,7 @@ test("the ledger carries the list's search, filters and live refresh", () => {
   assert.match(ledger, /aria-label="Detected from"/);
   assert.match(ledger, /aria-label="Detected to"/);
   assert.match(ledger, /aria-label="Filter by resolution status"/);
-  assert.match(ledger, /aria-label="Search incidents"/);
+  assert.match(ledger, /<IncidentSearchField label="Search incidents"/);
   assert.match(ledger, /<StaleBanner error=\{query\.data \? query\.error : null\}/);
   // Newest first, and every row still opens the incident's details page.
   assert.match(ledger, /Date\.parse\(b\.firstSeen\) - Date\.parse\(a\.firstSeen\)/);
