@@ -18,19 +18,19 @@ const BREADCRUMB_ROUTES = {
   Settings: "/settings",
 };
 
-export default function TopBar({ breadcrumbs = [], action }) {
+export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = true, alertsControl }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [showHelp, setShowHelp] = useState(false);
 
   useEffect(() => {
-    if (!showHelp) return undefined;
+    if (!showSearchAndHelp || !showHelp) return undefined;
     const close = (event) => {
       if (event.key === "Escape") setShowHelp(false);
     };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, [showHelp]);
+  }, [showSearchAndHelp, showHelp]);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -61,32 +61,36 @@ export default function TopBar({ breadcrumbs = [], action }) {
           })}
         </nav>
 
-        <form onSubmit={submitSearch} role="search" className="relative hidden md:flex items-center">
-          <Search size={14} className="absolute left-3 text-gray-400" aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search incidents, assets or logs"
-            placeholder="Search incidents, assets or logs..."
-            className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-72 placeholder:text-gray-400"
-          />
-        </form>
+        {showSearchAndHelp && (
+          <form onSubmit={submitSearch} role="search" className="relative hidden md:flex items-center">
+            <Search size={14} className="absolute left-3 text-gray-400" aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search incidents, assets or logs"
+              placeholder="Search incidents, assets or logs..."
+              className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-72 placeholder:text-gray-400"
+            />
+          </form>
+        )}
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => navigate("/alerts")} aria-label="Open alerts" title="Open alerts" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 relative">
+          {alertsControl ?? <button type="button" onClick={() => navigate("/alerts")} aria-label="Open alerts" title="Open alerts" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 relative">
             <Bell size={15} aria-hidden="true" />
             <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => setShowHelp(true)} aria-label="Open help" title="Help" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">
-            <HelpCircle size={15} aria-hidden="true" />
-          </button>
+          </button>}
+          {showSearchAndHelp && (
+            <button type="button" onClick={() => setShowHelp(true)} aria-label="Open help" title="Help" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">
+              <HelpCircle size={15} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {action && <div className="flex-shrink-0">{action}</div>}
       </header>
 
-      {showHelp && (
+      {showSearchAndHelp && showHelp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowHelp(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="topbar-help-title" className="w-full max-w-md rounded-xl border border-gray-200 bg-white shadow-xl">
             <div className="flex items-start gap-3 border-b border-gray-100 px-5 py-4">

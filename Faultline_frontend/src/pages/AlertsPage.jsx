@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, RefreshCw } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
+import IncidentSearchField from "../components/incidents/IncidentSearchField";
 import StatusPill from "../components/ui/StatusPill";
 import { AsyncSection, StaleBanner } from "../components/ui/AsyncState";
 import { useApiResource, livePollMs } from "../hooks/useApiResource";
@@ -21,6 +22,16 @@ export default function AlertsPage() {
   const { activeProject } = useProject();
   const clusterId = activeProject?.clusterId;
   const [activeFilter, setActiveFilter] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") ?? "";
+  const searchTerm = search.trim().toLowerCase();
+
+  const updateSearch = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set("search", value);
+    else next.delete("search");
+    setSearchParams(next, { replace: true });
+  };
 
   const query = useApiResource(
     ({ signal }) => listIncidents({ cluster: clusterId }, { signal }),
@@ -40,7 +51,12 @@ export default function AlertsPage() {
     [query.data],
   );
 
-  const filtered = activeFilter === "all" ? alerts : alerts.filter((alert) => alert.severity === activeFilter);
+  const filtered = alerts.filter((alert) => {
+    if (activeFilter !== "all" && alert.severity !== activeFilter) return false;
+    if (!searchTerm) return true;
+    return [alert.id, alert.title, alert.classification, alert.classificationLabel, alert.service, alert.summary, alert.namespace]
+      .some((field) => field?.toLowerCase().includes(searchTerm));
+  });
 
   const counts = useMemo(
     () =>
@@ -88,10 +104,12 @@ export default function AlertsPage() {
         <StaleBanner error={query.data ? query.error : null} onRetry={query.refetch} />
 
         <div className="flex items-center gap-2 flex-wrap">
+          <IncidentSearchField label="Search alerts" value={search} onChange={updateSearch} />
           {FILTERS.map((filter) => (
             <button
               key={filter}
               type="button"
+              aria-pressed={activeFilter === filter}
               onClick={() => setActiveFilter(filter)}
               className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
                 activeFilter === filter ? "bg-blue-600 text-white" : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
@@ -100,7 +118,12 @@ export default function AlertsPage() {
               {filter === "all" ? "All Alerts" : filter.charAt(0) + filter.slice(1).toLowerCase()}
             </button>
           ))}
-          <span className="ml-auto text-sm text-gray-500">{filtered.length} alerts</span>
+          {search && (
+            <button type="button" onClick={() => updateSearch("")} className="text-xs font-semibold text-blue-600 hover:underline">
+              Clear search
+            </button>
+          )}
+          <span className="ml-auto text-sm text-gray-500">{filtered.length} alert{filtered.length === 1 ? "" : "s"}</span>
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -112,9 +135,9 @@ export default function AlertsPage() {
             loadingLabel="Loading alerts…"
             isEmpty={() => filtered.length === 0}
             emptyIcon={Bell}
-            emptyTitle={alerts.length ? "No alerts at this severity" : "No open alerts"}
+            emptyTitle={alerts.length ? (searchTerm ? "No alerts match your search" : "No alerts at this severity") : "No open alerts"}
             emptyHint={
-              alerts.length ? "Try another severity filter." : `Nothing is unresolved in ${clusterId} right now.`
+              alerts.length ? (searchTerm ? "Try another search or severity filter." : "Try another severity filter.") : `Nothing is unresolved in ${clusterId} right now.`
             }
           >
             <table className="w-full text-sm">

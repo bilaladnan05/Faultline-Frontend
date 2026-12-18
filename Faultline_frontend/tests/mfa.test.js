@@ -44,5 +44,5 @@ test("the real MFA pages are routed and never accept arbitrary six-digit input",
   assert.match(security, /QRCode\.toDataURL\(value/);
   assert.match(security, /alt="QR code for adding Faultline to an authenticator app"/);
   assert.match(security, /The QR code is generated locally in this browser/);
-  assert.match(security, /max-w-4xl space-y-6/);
+  assert.match(security, /<main className="space-y-6">/);
 });

@@ -1,5 +1,25 @@
 # Frontend state
 
+## 2026-12-18 Runtime cluster selection
+
+Runtime uses the cluster opened through Manage or View Logs for logs, metrics, and Kubernetes events. The cluster picker is removed, and opening `/runtime` without an active cluster redirects to Onboarded Clusters. Frontend lint, build, 128 tests, and the agentic verification gate passed. A Chrome run with two mocked clusters verified both entry points, reload, severity filtering, and the redirect.
+
+## 2026-12-18 Clusters setup reminders
+
+The Clusters bell opens a checklist for account MFA, first-cluster onboarding, Slack notifications, and the Calling Agent. The checklist reads existing session, cluster, and integration status. Admin-only checks follow the active plan. Failed or stale reads display an unavailable status and do not increase the missing count. WhatsApp is unavailable in this version. Frontend build, lint, 128 tests, and browser checks with mocked API responses passed.
+
+## 2026-12-17 sign-in and password recovery design
+
+Sign-in and forgot password share a responsive account-access layout with a sample incident timeline on desktop. Form labels, password visibility, and recovery feedback are accessible. Authentication and recovery requests retain their existing payloads and routing. Frontend lint, build, 125 tests, the control-plane check, and desktop/mobile browser checks with mocked auth responses passed.
+
+The account pages now animate their entrance and sample incident signal, show motion while requests are pending, and animate the reset confirmation. Reduced-motion mode preserves the status messages without motion. Browser checks exercised both motion preferences and the existing mocked request flows.
+
+The shared layout fits sign-in and forgot password to the visible viewport, with tighter spacing on shorter screens. The form panel can scroll internally when the viewport is unusually short so controls remain reachable. Edge layout checks passed across six viewport sizes, including a login validation error at 320 × 568.
+
+The sign-in route waits for session verification and replaces its history entry with Onboarded Clusters for signed-in users. Existing password-change and MFA guards run at that destination. When the browser restores a cached signed-in page or login document, the frontend reloads it so the session check runs again. Edge checks with a mock API passed for old login history entries, profile sign-out, returning to a cached dashboard after sign-out, and the account setup flows.
+
+On 2026-12-18, Chrome reproduced a remaining Back path from `/clusters` to the public landing page. The landing, sign-in, and forgot-password routes now share the signed-out guard. Chrome confirmed that Back through the original landing entry ends at `/clusters`, including across restored browser documents. The profile sign-out flow and public access for signed-out users still passed with mocked auth.
+
 ## 2026-12-10 playbook cluster selector
 
 The Ansible playbook page now displays the selected cluster name and ID and replaces manual allowed-target ID entry with a dropdown for that cluster. Existing playbook definitions and backend scope rules are unchanged: a project-scoped playbook can request runs only for its selected cluster. Frontend lint, build, 123 tests and agentic gate passed; authenticated browser interaction was unavailable because the local preview was not running.
@@ -52,3 +72,7 @@ The Enterprise playbook panel now confirms human approval of the exact playbook 
 ## 2026-12-11 owner-directed remediation completion
 
 The owner marked the implemented remediation-runner feature complete and directed merge to frontend main and backend master. This is administrative completion; authenticated browser acceptance and production worker deployment remain unverified release follow-ups, not passing checks. The frontend API/UI contract remains paired with backend Phase 5.
+
+## 2026-12-17 subscription organization names
+
+The public Subscribe page displays Organization name for every plan. It is optional for Basic and Pro, required for Enterprise, and is forwarded through both free signup and hosted checkout. The terms checkbox and payment-security lock use two-column rows aligned to the first line of left-aligned wrapping text.

@@ -4,7 +4,7 @@
  * Marketing landing page (route "/").
  * Every rule is scoped under .fl-landing so it cannot leak into the app shell,
  * and every token is declared on .fl-landing rather than :root for the same reason.
- * The page uses a single light treatment to match the app.
+ * The page uses the app's blue accent on a light, dashboard-style surface.
  */
 .fl-landing {
   --bg: #ffffff;
@@ -15,15 +15,15 @@
   --fg: #111113;
   --fg-muted: #5f5f67;
   --fg-faint: #85858d;
-  --accent: #b45309;
-  --accent-dim: rgba(180, 83, 9, 0.12);
+  --accent: #2563eb;
+  --accent-dim: rgba(37, 99, 235, 0.12);
   --critical: #d92d3a;
   --ok: #15803d;
-  --grid: rgba(0, 0, 0, 0.05);
-  --glow: rgba(245, 165, 36, 0.2);
+  --grid: rgba(37, 99, 235, 0.045);
+  --glow: rgba(37, 99, 235, 0.16);
   --btn-fg: #ffffff;
-  --btn-bg: #111113;
-  --btn-bg-hover: #34343a;
+  --btn-bg: #2563eb;
+  --btn-bg-hover: #1d4ed8;
   --nav-bg: rgba(255, 255, 255, 0.82);
   --console-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.18);
   --on-accent: #ffffff;
@@ -93,7 +93,7 @@
   margin-right: auto;
 }
 .fl-landing .nav-links a { transition: color 0.15s ease; }
-.fl-landing .nav-links a:hover { color: var(--fg); }
+.fl-landing .nav-links a:hover { color: var(--accent); }
 .fl-landing .nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 .fl-landing .btn {
@@ -181,7 +181,7 @@
   color: var(--fg);
   text-wrap: balance;
 }
-.fl-landing h1 .thin { color: var(--fg-muted); font-weight: 300; }
+.fl-landing h1 .thin { color: var(--accent); font-weight: 400; }
 .fl-landing .lede {
   margin: 22px auto 0;
   max-width: 62ch;
@@ -197,6 +197,7 @@
   font-size: var(--step--1);
   color: var(--fg-faint);
 }
+.fl-landing .hero-note a { color: var(--accent); }
 
 /* ---------- incident console ---------- */
 .fl-landing .console {
@@ -574,8 +575,11 @@
 .fl-landing .foot-col { display: grid; gap: 9px; font-size: var(--step--1); align-content: start; }
 .fl-landing .foot-col strong { font-weight: 500; font-size: 12px; color: var(--fg); }
 .fl-landing .foot-col a { color: var(--fg-muted); transition: color 0.15s ease; }
-.fl-landing .foot-col a:hover { color: var(--fg); }
+.fl-landing .foot-col a:hover { color: var(--accent); }
 .fl-landing .foot-note { margin: 14px 0 0; font-size: 12px; color: var(--fg-faint); font-family: var(--mono); }
+.fl-landing .scope-list { margin: 0; padding-left: 20px; color: var(--fg-muted); font-size: var(--step--1); }
+.fl-landing .scope-list li { margin-bottom: 8px; }
+.fl-landing .scope-list li:last-child { margin-bottom: 0; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
@@ -618,18 +622,6 @@
    Scoped under .fl-landing like everything else here, so they cannot leak into
    the authenticated console, which has its own Tailwind styling.
    --------------------------------------------------------------------------- */
-.fl-landing .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
-  margin-right: 8px;
-}
-
 .fl-landing .panel-body { padding: 18px 16px; }
 
 .fl-landing .field { margin-bottom: 14px; }
@@ -644,6 +636,18 @@
   font-size: 0.75rem;
   color: var(--fg-muted);
   line-height: 1.45;
+}
+.fl-landing .secure-hint {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+  margin-top: 10px;
+  text-align: left;
+}
+.fl-landing .secure-hint svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
 }
 
 .fl-landing input[type="text"],
@@ -667,12 +671,14 @@
 .fl-landing input[aria-invalid="true"] { border-color: #ef4444; }
 
 .fl-landing .check {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
   margin: 16px 0;
   font-size: 0.85rem;
   line-height: 1.45;
+  text-align: left;
 }
 .fl-landing .check input { margin-top: 3px; flex-shrink: 0; }
 

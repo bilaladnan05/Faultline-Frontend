@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../auth/AuthContext";
-import { RequireAuth, RequireFeature, RequireMfaEnrolled, RequirePasswordChanged, RequireRole } from "../auth/guards";
+import { RequireAuth, RequireFeature, RequireMfaEnrolled, RequirePasswordChanged, RequireRole, RequireSignedOut } from "../auth/guards";
 import { FEATURES } from "../auth/plans";
 import { ROLES } from "../auth/roles";
 import AppLayout from "../components/layout/AppLayout";
@@ -38,9 +38,11 @@ export default function App() {
       <AuthProvider>
         <ProjectProvider>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route element={<RequireSignedOut />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            </Route>
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/mfa" element={<MFAPage />} />
             <Route path="/subscribe" element={<SubscribePage />} />

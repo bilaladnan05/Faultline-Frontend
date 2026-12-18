@@ -1,4 +1,5 @@
-import { Navigate, useLocation, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
 import PlanLockedPage from "../pages/PlanLockedPage";
 import { useAuth } from "./AuthContext";
 import { hasProjectAccess, hasRole } from "./roles";
@@ -38,6 +39,24 @@ export function RequireAuth({ children }) {
   ) : (
     <Navigate to="/login" replace state={{ from: location }} />
   );
+}
+
+export function RequireSignedOut() {
+  const { isAuthenticated, loading } = useAuth();
+
+  useEffect(() => {
+    if (isAuthenticated) return;
+
+    function recheckCachedGuestPage(event) {
+      if (event.persisted) window.location.reload();
+    }
+
+    window.addEventListener("pageshow", recheckCachedGuestPage);
+    return () => window.removeEventListener("pageshow", recheckCachedGuestPage);
+  }, [isAuthenticated]);
+
+  if (loading) return <Verifying />;
+  return isAuthenticated ? <Navigate to="/clusters" replace /> : <Outlet />;
 }
 
 /**
