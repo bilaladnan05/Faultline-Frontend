@@ -175,7 +175,7 @@ export default function LedgerPage() {
                       (heading) => (
                         <th
                           key={heading}
-                          className="px-5 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider"
+                          className="px-5 py-3 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider"
                         >
                           {heading}
                         </th>
