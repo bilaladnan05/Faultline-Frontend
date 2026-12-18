@@ -1,5 +1,9 @@
 # Frontend state
 
+## 2026-12-18 Clusters setup reminders
+
+The Clusters bell opens a checklist for account MFA, first-cluster onboarding, Slack notifications, and the Calling Agent. The checklist reads existing session, cluster, and integration status. Admin-only checks follow the active plan. Failed or stale reads display an unavailable status and do not increase the missing count. WhatsApp is unavailable in this version. Frontend build, lint, 128 tests, and browser checks with mocked API responses passed.
+
 ## 2026-12-17 sign-in and password recovery design
 
 Sign-in and forgot password share a responsive account-access layout with a sample incident timeline on desktop. Form labels, password visibility, and recovery feedback are accessible. Authentication and recovery requests retain their existing payloads and routing. Frontend lint, build, 125 tests, the control-plane check, and desktop/mobile browser checks with mocked auth responses passed.

@@ -18,7 +18,7 @@ const BREADCRUMB_ROUTES = {
   Settings: "/settings",
 };
 
-export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = true }) {
+export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = true, alertsControl }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [showHelp, setShowHelp] = useState(false);
@@ -76,10 +76,10 @@ export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = t
         )}
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => navigate("/alerts")} aria-label="Open alerts" title="Open alerts" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 relative">
+          {alertsControl ?? <button type="button" onClick={() => navigate("/alerts")} aria-label="Open alerts" title="Open alerts" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 relative">
             <Bell size={15} aria-hidden="true" />
             <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" aria-hidden="true" />
-          </button>
+          </button>}
           {showSearchAndHelp && (
             <button type="button" onClick={() => setShowHelp(true)} aria-label="Open help" title="Help" className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">
               <HelpCircle size={15} aria-hidden="true" />

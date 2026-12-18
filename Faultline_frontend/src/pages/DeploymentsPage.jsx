@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RefreshCw, ShieldAlert, Boxes, LoaderCircle, Trash2 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
+import SetupReminders from "../components/layout/SetupReminders";
 import { AsyncSection, StaleBanner } from "../components/ui/AsyncState";
 import UninstallClusterDialog from "../components/clusters/UninstallClusterDialog";
 import { useApiResource } from "../hooks/useApiResource";
@@ -116,6 +117,7 @@ export default function DeploymentsPage() {
       <TopBar
         breadcrumbs={["Clusters"]}
         showSearchAndHelp={false}
+        alertsControl={<SetupReminders clusters={registered} />}
         action={
           <button
             type="button"
