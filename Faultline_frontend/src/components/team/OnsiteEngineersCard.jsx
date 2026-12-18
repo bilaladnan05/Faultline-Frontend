@@ -684,31 +684,35 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
         onClick={() => setOpen((value) => !value)}
         className="flex w-full min-w-48 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-left text-xs hover:bg-gray-50"
       >
-        <span className={`truncate ${chosen.length ? "font-medium text-gray-800" : "text-gray-400"}`}>{summary}</span>
+        <span className={`min-w-0 [overflow-wrap:anywhere] ${chosen.length ? "font-medium text-gray-800" : "text-gray-400"}`}>
+          {summary}
+        </span>
         <ChevronDown size={14} className={`shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <div className="absolute left-0 z-20 mt-1 w-full min-w-60 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+        <div className="absolute left-0 z-20 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
           {clusters.length === 0 ? (
             <p className="px-3 py-2 text-xs text-gray-400">{noClustersLabel}</p>
           ) : (
             clusters.map((cluster) => (
               <label
                 key={cluster.id}
-                className="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
+                className="flex cursor-pointer items-start gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
               >
                 <input
                   type="checkbox"
                   checked={selected.includes(cluster.id)}
                   disabled={disabled}
                   onChange={(event) => onChange(cluster.id, event.target.checked)}
-                  className="h-3.5 w-3.5"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
                 />
-                <span className="truncate">{cluster.name ?? cluster.id}</span>
-                {cluster.name && cluster.name !== cluster.id && (
-                  <span className="ml-auto font-mono text-[10px] text-gray-400">{cluster.id}</span>
-                )}
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="block">{cluster.name ?? cluster.id}</span>
+                  {cluster.name && cluster.name !== cluster.id && (
+                    <span className="block font-mono text-[10px] text-gray-400">{cluster.id}</span>
+                  )}
+                </span>
               </label>
             ))
           )}
