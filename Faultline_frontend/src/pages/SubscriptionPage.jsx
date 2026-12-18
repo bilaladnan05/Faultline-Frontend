@@ -11,6 +11,7 @@ import {
 } from "../api/endpoints";
 import { useApiResource } from "../hooks/useApiResource";
 import { useAuth } from "../auth/AuthContext";
+import EnabledFeatures from "../components/billing/EnabledFeatures";
 import TopBar from "../components/layout/TopBar";
 import { showToast } from "../utils/toast";
 
@@ -353,14 +354,10 @@ export default function SubscriptionPage() {
           })}
         </div>
 
-        {entitlements?.features?.length > 0 && (
-          <section className="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 className="text-sm font-bold text-gray-900">Enabled features</h2>
-            <ul className="mt-3 grid gap-2 text-sm text-gray-700 sm:grid-cols-2">
-              {entitlements.features.map((feature) => <li key={feature.id}>{feature.label}</li>)}
-            </ul>
-          </section>
-        )}
+        <EnabledFeatures
+          features={entitlements?.features}
+          planName={entitlements?.enforced ? entitlements.planName : undefined}
+        />
 
         {/* Payment */}
         {entitlements && <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
