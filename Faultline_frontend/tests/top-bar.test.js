@@ -21,3 +21,12 @@ test("global search is consumed by the incident ledger", () => {
   assert.match(ledger, /useSearchParams\(\)/);
   assert.match(ledger, /searchParams\.get\("search"\)/);
 });
+
+test("the clusters home header opts out of search and help", () => {
+  const topBar = read("src/components/layout/TopBar.jsx");
+  const clusters = read("src/pages/DeploymentsPage.jsx");
+  assert.match(topBar, /showSearchAndHelp = true/);
+  assert.match(topBar, /showSearchAndHelp && \(\s*<form onSubmit=\{submitSearch\}/);
+  assert.match(topBar, /showSearchAndHelp && \(\s*<button[^\n]*aria-label="Open help"/);
+  assert.match(clusters, /<TopBar\s+breadcrumbs=\{\["Clusters"\]\}\s+showSearchAndHelp=\{false\}/);
+});

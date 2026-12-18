@@ -115,6 +115,7 @@ export default function DeploymentsPage() {
     <div className="flex flex-col flex-1">
       <TopBar
         breadcrumbs={["Clusters"]}
+        showSearchAndHelp={false}
         action={
           <button
             type="button"
