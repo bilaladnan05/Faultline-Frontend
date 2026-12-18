@@ -359,55 +359,66 @@ export default function SubscriptionPage() {
           planName={entitlements?.enforced ? entitlements.planName : undefined}
         />
 
-        {/* Payment */}
-        {entitlements && <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <CreditCard size={16} className="text-gray-500" />
-            <h2 className="text-sm font-bold text-gray-900">Billing management</h2>
+        {entitlements && <section aria-labelledby="billing-management-title" className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex items-center gap-3 border-b border-gray-200 bg-gray-50/70 px-5 py-4 sm:px-6">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700">
+              <CreditCard size={19} aria-hidden="true" />
+            </span>
+            <h2 id="billing-management-title" className="text-lg font-bold text-gray-900">Billing management</h2>
           </div>
           {canViewHistory && (
-            <div className="mb-4 space-y-3 text-sm">
+            <div className="space-y-5 px-5 py-5 text-sm text-gray-700 sm:px-6">
               {history.loading && <p role="status">Loading payment history...</p>}
               {history.error && <p role="alert">Payment history could not be loaded.</p>}
               {history.data && (
                 <>
-                  <p>
-                    <span className="font-semibold">Payment method:</span>{" "}
-                    {history.data.paymentMethod?.last4
-                      ? `${history.data.paymentMethod.brand} ending in ${history.data.paymentMethod.last4}`
-                      : history.data.paymentMethod?.type?.replaceAll("_", " ") ?? "No default method available"}
-                  </p>
-                  <h3 className="font-semibold">Recent invoices</h3>
-                  {history.data.invoices.length === 0 ? <p>No invoices yet.</p> : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left">
-                        <thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th><th>Download</th></tr></thead>
-                        <tbody>{history.data.invoices.map((invoice) => (
-                          <tr key={invoice.id} className="border-t border-gray-100">
-                            <td className="py-2 pr-4">{invoice.number ?? "Pending"}</td>
-                            <td className="py-2 pr-4">{formatBillingDate(invoice.created)}</td>
-                            <td className="py-2 pr-4">{new Intl.NumberFormat(undefined, {
-                              style: "currency", currency: invoice.currency,
-                            }).format(invoice.amount / 100)}</td>
-                            <td className="py-2 pr-4">{invoice.status ?? "Pending"}</td>
-                            <td className="py-2">{invoice.pdf ? (
-                              <a href={invoice.pdf} target="_blank" rel="noreferrer" className="font-semibold text-blue-700">
-                                Invoice PDF
-                              </a>
-                            ) : "Not available"}</td>
-                          </tr>
-                        ))}</tbody>
-                      </table>
-                    </div>
-                  )}
+                  <div>
+                    <h3 className="font-bold text-gray-900">Payment method</h3>
+                    <p className="mt-1 leading-6">
+                      {history.data.paymentMethod?.last4
+                        ? `${history.data.paymentMethod.brand} ending in ${history.data.paymentMethod.last4}`
+                        : history.data.paymentMethod?.type?.replaceAll("_", " ") ?? "No default method available"}
+                    </p>
+                  </div>
+                  <div className="border-t border-gray-200 pt-4">
+                    <h3 className="font-bold text-gray-900">Recent invoices</h3>
+                    {history.data.invoices.length === 0 ? <p className="mt-2">No invoices yet.</p> : (
+                      <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
+                        <table className="w-full text-left" aria-label="Recent invoices">
+                          <thead className="border-b border-gray-200 bg-gray-50 text-gray-900">
+                            <tr>
+                              {["Invoice", "Date", "Amount", "Status", "Download"].map((label) => (
+                                <th key={label} scope="col" className="px-4 py-2.5 text-xs font-bold">{label}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200">{history.data.invoices.map((invoice) => (
+                            <tr key={invoice.id}>
+                              <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">{invoice.number ?? "Pending"}</td>
+                              <td className="whitespace-nowrap px-4 py-3">{formatBillingDate(invoice.created)}</td>
+                              <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Intl.NumberFormat(undefined, {
+                                style: "currency", currency: invoice.currency,
+                              }).format(invoice.amount / 100)}</td>
+                              <td className="whitespace-nowrap px-4 py-3">{invoice.status ?? "Pending"}</td>
+                              <td className="whitespace-nowrap px-4 py-3">{invoice.pdf ? (
+                                <a href={invoice.pdf} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 hover:underline">
+                                  Invoice PDF
+                                </a>
+                              ) : "Not available"}</td>
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </div>
           )}
-          <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className={`flex flex-col gap-4 bg-gray-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${canViewHistory ? "border-t border-gray-200" : ""}`}>
             <div>
-              <p className="text-sm font-semibold text-gray-900">Manage securely in Stripe</p>
-              <p className="mt-1 text-xs leading-5 text-gray-500">
+              <p className="text-sm font-bold text-gray-900">Manage securely in Stripe</p>
+              <p className="mt-1 text-sm leading-6 text-gray-600">
                 Update payment methods, view invoices, and manage renewal or cancellation settings.
               </p>
             </div>
@@ -428,7 +439,7 @@ export default function SubscriptionPage() {
               </span>
             )}
           </div>
-        </div>}
+        </section>}
       </div>
     </div>
   );
