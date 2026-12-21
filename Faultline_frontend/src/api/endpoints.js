@@ -185,7 +185,7 @@ export const listUsers = (options) => apiGet("/admin/users", undefined, options)
 
 /**
  * `projectIds` are granted in the same request, so a new engineer never sees nothing.
- * An onsite engineer also needs `phoneNumber` (E.164, optional `smsEnabled`): the API
+ * An onsite engineer also needs `phoneNumber` (E.164): the API
  * links the voice-enabled contact Retell calls, and refuses the account without it.
  */
 export const createUser = (user, options) => apiPost("/admin/users", user, options);
@@ -460,18 +460,18 @@ export const listVoiceAgentDeliveries = (options) =>
   apiGet("/voice-agent/deliveries", undefined, options);
 export const requestVoiceAgentTestCall = (phoneNumber, options) =>
   apiPost("/voice-agent/test-call", { phoneNumber }, options);
-export const getClusterSmsAgent = (clusterId, options) =>
-  apiGet(`/clusters/${encodeURIComponent(clusterId)}/sms-agent`, undefined, options);
+export const getClusterWhatsApp = (clusterId, options) =>
+  apiGet(`/clusters/${encodeURIComponent(clusterId)}/whatsapp`, undefined, options);
 export const importClusterEndUsers = (clusterId, file, consentConfirmed, options) => {
   const form = new FormData();
   form.append("file", file);
   form.append("consentConfirmed", String(consentConfirmed));
-  return apiPostForm(`/clusters/${encodeURIComponent(clusterId)}/sms-agent/contacts/import`, form, options);
+  return apiPostForm(`/clusters/${encodeURIComponent(clusterId)}/whatsapp/contacts/import`, form, options);
 };
 export const deleteClusterEndUser = (clusterId, contactId, options) =>
-  apiDelete(`/clusters/${encodeURIComponent(clusterId)}/sms-agent/contacts/${encodeURIComponent(contactId)}`, options);
-export const requestClusterSmsTest = (clusterId, options) =>
-  apiPost(`/clusters/${encodeURIComponent(clusterId)}/sms-agent/test`, undefined, options);
+  apiDelete(`/clusters/${encodeURIComponent(clusterId)}/whatsapp/contacts/${encodeURIComponent(contactId)}`, options);
+export const requestClusterWhatsAppTest = (clusterId, options) =>
+  apiPost(`/clusters/${encodeURIComponent(clusterId)}/whatsapp/test`, undefined, options);
 export const listNotificationGroups = (options) =>
   apiGet("/notification-groups", undefined, options);
 export const listOnCallSchedules = (options) =>

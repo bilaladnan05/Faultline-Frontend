@@ -25,7 +25,7 @@ const NAV = {
   playbooks: { to: "/playbooks", icon: Workflow, label: "Ansible Playbooks", feature: FEATURES.AUTO_REMEDIATION },
   reporting: { to: "/reporting", icon: BarChart2, label: "Reports", feature: FEATURES.REPORTING },
   voiceAgent: { to: "/voice-agent", icon: Phone, label: "Voice Agent", feature: FEATURES.VOICE_AGENT },
-  smsAgent: { to: "/sms-agent", icon: MessageSquareText, label: "SMS Agent", feature: FEATURES.VOICE_AGENT },
+  whatsapp: { to: "/whatsapp", icon: MessageSquareText, label: "WhatsApp", feature: FEATURES.VOICE_AGENT },
   team: { to: "/team", icon: Users, label: "Team & Roles", feature: FEATURES.TEAM_MANAGEMENT },
   audit: { to: "/admin/audit", icon: ScrollText, label: "Audit Log" },
   subscription: { to: "/admin/subscription", icon: CreditCard, label: "Subscription" },
@@ -42,7 +42,7 @@ const MENUS = {
     start: [NAV.clusters, NAV.onboarding, NAV.team, NAV.audit, NAV.subscription, NAV.integrations, NAV.security],
     cluster: [
       NAV.alerts, NAV.integrations, NAV.runtime,
-      NAV.ledger, NAV.code, NAV.playbooks, NAV.reporting, NAV.voiceAgent, NAV.smsAgent, NAV.team, NAV.audit, NAV.subscription, NAV.security,
+      NAV.ledger, NAV.code, NAV.playbooks, NAV.reporting, NAV.voiceAgent, NAV.whatsapp, NAV.team, NAV.audit, NAV.subscription, NAV.security,
     ],
   },
   /** Onsite engineer: pick a cluster, then only its operational pages. */

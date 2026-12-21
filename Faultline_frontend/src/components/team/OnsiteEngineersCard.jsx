@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ChevronDown, LoaderCircle, MessageSquareText, Pencil, PhoneCall, PhoneOff, Plus,
+  ChevronDown, LoaderCircle, Pencil, PhoneCall, PhoneOff, Plus,
   RefreshCw, UserCheck, UserX, Users, X,
 } from "lucide-react";
 import {
@@ -132,8 +132,8 @@ export default function OnsiteEngineersCard({ clusters }) {
    * Saves the engineer's linked notification contact, creating it for an engineer added
    * before phone numbers were required. Voice is always on so Retell can call them.
    */
-  const savePhone = async (userId, name, contact, { phone, smsEnabled }) => {
-    const fields = { name, phoneNumber: phone, voiceEnabled: true, smsEnabled, enabled: true };
+  const savePhone = async (userId, name, contact, { phone }) => {
+    const fields = { name, phoneNumber: phone, voiceEnabled: true, enabled: true };
     if (contact) await updateContact(contact.id, fields);
     else await createContact({ ...fields, organizationId, userId, role: "ENGINEER" });
   };
@@ -148,7 +148,6 @@ export default function OnsiteEngineersCard({ clusters }) {
           role: ROLES.ONSITE_ENGINEER,
           projectIds: values.projectIds,
           phoneNumber: values.phone,
-          smsEnabled: values.smsEnabled,
         });
         await Promise.all(
           values.incidentClusterIds.map((clusterId) => assignClusterSre(clusterId, created.id)),
@@ -379,7 +378,6 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
               ) : (
                 <span className="text-[10px] font-semibold text-amber-700">Voice off, cannot be called</span>
               )}
-              {phone.smsEnabled && <Channel icon={MessageSquareText} label="SMS" />}
             </div>
           </>
         ) : (
@@ -457,7 +455,6 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
     email: engineer?.email ?? "",
     password: "",
     phone: contact?.phoneNumber ?? "",
-    smsEnabled: contact ? contact.smsEnabled : true,
     projectIds: [],
     incidentClusterIds: [],
   }));
@@ -503,7 +500,6 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
       email: form.email.trim(),
       password: form.password,
       phone,
-      smsEnabled: form.smsEnabled,
       projectIds: form.projectIds,
       incidentClusterIds: form.incidentClusterIds,
     });
@@ -583,10 +579,6 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
             <label className="flex items-center gap-2 text-xs text-gray-500" title="Required so Retell can call them">
               <input type="checkbox" checked readOnly disabled />
               Voice calls (always on)
-            </label>
-            <label className="flex items-center gap-2 text-xs text-gray-700">
-              <input type="checkbox" checked={form.smsEnabled} onChange={set("smsEnabled")} disabled={!phone} />
-              SMS
             </label>
           </div>
         </Field>
