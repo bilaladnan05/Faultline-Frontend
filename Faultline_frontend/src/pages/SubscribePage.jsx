@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import "../styles/landing.css";
 import { useApiResource } from "../hooks/useApiResource";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 import { createCheckout, createFreeAccount, listPlans } from "../api/endpoints";
 
 /**
@@ -83,6 +84,7 @@ export default function SubscribePage() {
       if (free) {
         const result = await createFreeAccount({
           email: form.email.trim(),
+          organizationName: form.organizationName.trim() || undefined,
           fullName: form.fullName.trim() || undefined,
           username: form.username.trim().toLowerCase() || undefined,
         });
@@ -93,7 +95,7 @@ export default function SubscribePage() {
       const { checkoutUrl } = await createCheckout({
         email: form.email.trim(),
         plan: plan.id,
-        ...(enterprise ? { organizationName: form.organizationName.trim() } : {}),
+        organizationName: form.organizationName.trim() || undefined,
         fullName: form.fullName.trim() || undefined,
         username: form.username.trim().toLowerCase() || undefined,
       });
@@ -116,9 +118,7 @@ export default function SubscribePage() {
       <nav className="nav">
         <div className="wrap nav-inner">
           <Link className="brand" to="/">
-            <span className="brand-mark" aria-hidden="true">
-              <Zap size={14} fill="currentColor" />
-            </span>
+            <FaultlineMark size={20} />
             {appName}
           </Link>
           <div className="nav-actions">
@@ -319,15 +319,16 @@ export default function SubscribePage() {
                       </p>
                     </div>
 
-                    {enterprise && (
-                      <div className="field">
-                        <label htmlFor="sub-organization">Organization name</label>
-                        <input id="sub-organization" type="text" required maxLength={120}
-                          autoComplete="organization" value={form.organizationName}
-                          onChange={set("organizationName")} />
-                        <p className="hint">Already a customer? <Link to="/login">Sign in to upgrade</Link>.</p>
-                      </div>
-                    )}
+                    <div className="field">
+                      <label htmlFor="sub-organization">Organization name</label>
+                      <input id="sub-organization" type="text" required={enterprise} maxLength={120}
+                        autoComplete="organization" value={form.organizationName}
+                        onChange={set("organizationName")} />
+                      <p className="hint">
+                        {enterprise ? "Required for Enterprise. " : "Optional. "}
+                        Already a customer? <Link to="/login">Sign in to upgrade</Link>.
+                      </p>
+                    </div>
 
                     <div className="field">
                       <label htmlFor="sub-name">Full name</label>
@@ -388,11 +389,13 @@ export default function SubscribePage() {
                       {!submitting && <ArrowRight size={15} aria-hidden="true" />}
                     </button>
 
-                    <p className="hint" style={{ marginTop: "10px" }}>
-                      <Lock size={11} aria-hidden="true" />{" "}
-                      {free
-                        ? "No card or payment provider is required for the free plan."
-                        : "Payment is handled by our payment provider. Card details never touch our servers."}
+                    <p className="hint secure-hint">
+                      <Lock size={11} aria-hidden="true" />
+                      <span>
+                        {free
+                          ? "No card or payment provider is required for the free plan."
+                          : "Payment is handled by our payment provider. Card details never touch our servers."}
+                      </span>
                     </p>
                   </form>}
                 </div>

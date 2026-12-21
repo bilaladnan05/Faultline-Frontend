@@ -21,16 +21,6 @@
   border-bottom: 1px solid #e8eaed;
 }
 
-.logo-icon {
-  width: 32px;
-  height: 32px;
-  background: linear-gradient(180deg, #3476f7 0%, #215fee 100%);
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .logo-text {
   font-size: 16px;
   font-weight: 700;

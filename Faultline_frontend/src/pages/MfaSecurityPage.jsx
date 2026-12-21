@@ -122,7 +122,7 @@ export default function MfaSecurityPage() {
     <div className="flex flex-1 flex-col">
       <TopBar breadcrumbs={["Account Security", "MFA"]} />
       <div className="flex-1 overflow-y-auto bg-[#F5F6F8] p-6">
-      <main className="mx-auto max-w-4xl space-y-6">
+      <main className="space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-gray-900">Multi-factor authentication</h1>

@@ -39,7 +39,8 @@ test("forgot and reset pages are public routes connected from sign in", () => {
   const reset = read("src/pages/ResetPasswordPage.jsx");
   assert.match(app, /path="\/forgot-password" element=\{<ForgotPasswordPage \/>\}/);
   assert.match(app, /path="\/reset-password" element=\{<ResetPasswordPage \/>\}/);
-  assert.match(login, /navigate\("\/forgot-password"\)/);
+  assert.match(login, /<Link to="\/forgot-password"/);
+  assert.match(forgot, /<Link to="\/login"/);
   assert.match(forgot, /requestPasswordReset\(email\.trim\(\)\)/);
   assert.match(forgot, /If an active account exists/);
   assert.match(reset, /resetPassword\(token, password\)/);

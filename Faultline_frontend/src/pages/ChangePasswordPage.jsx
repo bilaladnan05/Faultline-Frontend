@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Zap, ShieldAlert, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
+import { ShieldAlert, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../auth/passwordPolicy";
+import { FaultlineMark } from "../components/branding/FaultlineMark";
 
 /**
  * Where a newly provisioned admin lands, and the only screen they can reach.
@@ -67,9 +68,7 @@ export default function ChangePasswordPage() {
     <div className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-            <Zap size={20} className="text-white" fill="white" />
-          </div>
+          <FaultlineMark size={40} />
           <span className="text-2xl font-bold text-gray-900">Faultline</span>
         </div>
 

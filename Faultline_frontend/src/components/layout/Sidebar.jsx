@@ -2,10 +2,11 @@ import { useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight, Bell, Monitor, BookOpen, MessageSquareText,
-  BarChart2, Lock, LogOut, Phone, Users, Server, Zap, Plug, Network, ShieldCheck,
+  BarChart2, Lock, LogOut, Phone, Users, Server, Plug, Network, ShieldCheck,
   ScrollText, CreditCard, GitBranch, Workflow,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
+import { FaultlineMark } from "../branding/FaultlineMark";
 import { FEATURES, lockFor } from "../../auth/plans";
 import { roleLabel } from "../../auth/roles";
 import { useProject } from "../../context/useProject";
@@ -98,9 +99,7 @@ export default function Sidebar() {
     <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col fixed left-0 top-0 z-20">
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
-        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-          <Zap size={16} className="text-white" fill="white" />
-        </div>
+        <FaultlineMark size={32} className="flex-shrink-0" />
         <span className="font-bold text-gray-900 text-[15px] tracking-tight">Faultline</span>
       </div>
 

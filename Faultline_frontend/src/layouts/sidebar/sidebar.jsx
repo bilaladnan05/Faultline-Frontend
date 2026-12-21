@@ -1,4 +1,5 @@
 import "./sidebar.css";
+import { FaultlineMark } from "../../components/branding/FaultlineMark";
 
 const navItems = [
   {
@@ -91,11 +92,7 @@ export default function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <div className="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5">
-            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-          </svg>
-        </div>
+        <FaultlineMark size={32} />
         <span className="logo-text">Faultline</span>
       </div>
 

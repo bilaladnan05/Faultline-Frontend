@@ -1,8 +1,8 @@
 import { Pause, Play, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { adaptKubernetesEvent, adaptLogRecord } from "../api/adapters";
 import {
-  listClusters,
   LOG_SEVERITIES,
   queryMetrics,
   searchKubernetesEvents,
@@ -18,6 +18,7 @@ import {
   splitRuntimeTelemetry,
 } from "../components/runtime/runtimeTelemetry";
 import { StaleBanner } from "../components/ui/AsyncState";
+import { useProject } from "../context/useProject";
 import { livePollMs, useApiResource } from "../hooks/useApiResource";
 
 const WINDOW_MS = 60 * 60 * 1000;
@@ -32,23 +33,28 @@ function runtimeWindow() {
 }
 
 export default function RuntimeMonitoringPage() {
+  const { activeProject } = useProject();
+  const clusterId = activeProject?.clusterId;
+  if (!clusterId) return <Navigate to="/clusters" replace />;
+
+  return <RuntimeTelemetry key={clusterId} clusterId={clusterId} />;
+}
+
+function RuntimeTelemetry({ clusterId }) {
   const [paused, setPaused] = useState(false);
   const [search, setSearch] = useState("");
   const [severity, setSeverity] = useState("");
-  const [selectedCluster, setSelectedCluster] = useState("");
   const [requestedApplication, setRequestedApplication] = useState("");
-  const clusters = useApiResource(({ signal }) => listClusters({ signal }), []);
-  const clusterId = selectedCluster || clusters.data?.[0]?.id || "";
 
   const logsQuery = useApiResource(
     ({ signal }) => searchLogs({ clusterId, ...runtimeWindow(), severity, limit: 500 }, { signal }),
     [clusterId, severity],
-    { enabled: Boolean(clusterId), pollMs: livePollMs, paused },
+    { pollMs: livePollMs, paused },
   );
   const eventsQuery = useApiResource(
     ({ signal }) => searchKubernetesEvents({ clusterId, ...runtimeWindow(), limit: 250 }, { signal }),
     [clusterId],
-    { enabled: Boolean(clusterId), pollMs: livePollMs, paused },
+    { pollMs: livePollMs, paused },
   );
   const metricsQuery = useApiResource(
     async ({ signal }) => {
@@ -71,7 +77,7 @@ export default function RuntimeMonitoringPage() {
       );
     },
     [clusterId],
-    { enabled: Boolean(clusterId), pollMs: livePollMs, paused },
+    { pollMs: livePollMs, paused },
   );
 
   const logs = useMemo(
@@ -125,13 +131,6 @@ export default function RuntimeMonitoringPage() {
         </div>
 
         <div className="flex gap-3 flex-wrap bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-          <label className="flex flex-col gap-1 min-w-48">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Cluster</span>
-            <select aria-label="Cluster" value={clusterId} onChange={(event) => { setSelectedCluster(event.target.value); setRequestedApplication(""); }} className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
-              <option value="" disabled>Select cluster</option>
-              {(clusters.data ?? []).map((cluster) => <option key={cluster.id} value={cluster.id}>{cluster.name ?? cluster.id}</option>)}
-            </select>
-          </label>
           <label className="flex flex-col gap-1 min-w-52">
             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Application</span>
             <select aria-label="Application workload" value={selectedApplication} onChange={(event) => setRequestedApplication(event.target.value)} className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">

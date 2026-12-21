@@ -10,7 +10,6 @@ test("the application mounts authentication and protects its operator routes", (
   const app = read("src/app/App.jsx");
 
   assert.match(app, /<AuthProvider>/);
-  assert.match(app, /path="\/login" element=\{<LoginPage \/>\}/);
   assert.match(app, /<RequireAuth>[\s\S]*<AppLayout \/>/);
   assert.doesNotMatch(app, /path="login" element=\{<Navigate/);
 });
@@ -27,6 +26,57 @@ test("the landing and registration flow remain publicly routable", () => {
   assert.match(app, /path="\/payment\/cancel"/);
 });
 
+test("the public landing page reflects Faultline's scope and dashboard blue theme", () => {
+  const landing = read("src/pages/LandingPage.jsx");
+  const styles = read("src/styles/landing.css");
+  const document = read("index.html");
+
+  for (const capability of [
+    "User management and MFA",
+    "GitHub code intelligence",
+    "Production monitoring",
+    "HolmesGPT",
+    "Ansible playbooks",
+    "Immutable incident ledger",
+    "Reporting and communication",
+    "Subscription and tier management",
+    "Minikube",
+    "99.99% uptime",
+  ])
+    assert.ok(landing.includes(capability), `landing page should mention ${capability}`);
+
+  assert.match(styles, /--accent:\s*#2563eb;/);
+  assert.match(styles, /--btn-bg:\s*#2563eb;/);
+  assert.match(styles, /--btn-bg-hover:\s*#1d4ed8;/);
+  assert.match(document, /<title>Faultline — AI-driven DevOps incident management<\/title>/);
+});
+
+test("the black and yellow Faultline mark is reused on every branded surface", () => {
+  const mark = read("src/components/branding/FaultlineMark.jsx");
+  const favicon = read("public/favicon.svg");
+
+  assert.match(mark, /stroke="#111111"/);
+  assert.match(mark, /stroke="#FACC15"/);
+  assert.match(favicon, /stroke="#111111"/);
+  assert.match(favicon, /stroke="#FACC15"/);
+
+  for (const surface of [
+    "src/components/layout/Sidebar.jsx",
+    "src/layouts/sidebar/sidebar.jsx",
+    "src/pages/LandingPage.jsx",
+    "src/components/layout/AccountAccessLayout.jsx",
+    "src/pages/MFAPage.jsx",
+    "src/pages/ChangePasswordPage.jsx",
+    "src/pages/ResetPasswordPage.jsx",
+    "src/pages/SubscribePage.jsx",
+    "src/pages/PaymentReturnPage.jsx",
+  ])
+    assert.match(read(surface), /<FaultlineMark\b/, `${surface} should render the shared logo`);
+
+  for (const page of ["LoginPage", "ForgotPasswordPage"])
+    assert.match(read(`src/pages/${page}.jsx`), /<AccountAccessLayout>/);
+});
+
 test("the payment success instructions render as three aligned steps", () => {
   const page = read("src/pages/PaymentReturnPage.jsx");
   const styles = read("src/styles/landing.css");
@@ -37,13 +87,25 @@ test("the payment success instructions render as three aligned steps", () => {
   assert.match(styles, /\.step-title[\s\S]*display: flex/);
 });
 
-test("successful authentication enters the user-scoped clusters view", () => {
+test("signed-in users return to clusters from older guest pages in history", () => {
+  const auth = read("src/auth/AuthContext.jsx");
+  const guards = read("src/auth/guards.jsx");
+  const app = read("src/app/App.jsx");
   const login = read("src/pages/LoginPage.jsx");
   const deployments = read("src/pages/DeploymentsPage.jsx");
-  assert.match(login, /user\?\.mustChangePassword[\s\S]*"\/change-password"[\s\S]*user\?\.mfaEnrollmentRequired[\s\S]*"\/security\/mfa"[\s\S]*"\/clusters"/);
-  assert.match(login, /result\?\.mfaRequired/);
+  const guestRoutes = app.match(/<Route element=\{<RequireSignedOut \/>\}>([\s\S]*?)<\/Route>/)?.[1];
+  assert.ok(guestRoutes);
+  for (const path of ["/", "/login", "/forgot-password"])
+    assert.ok(guestRoutes.includes(`path="${path}"`), `${path} should redirect for signed-in users`);
+  assert.match(guards, /if \(loading\) return <Verifying \/>;\s+return isAuthenticated \? <Navigate to="\/clusters" replace \/> : <Outlet \/>;/);
+  assert.match(guards, /event\.persisted[\s\S]*?window\.location\.reload\(\)/);
+  assert.match(guards, /addEventListener\("pageshow", recheckCachedGuestPage\)/);
+  assert.match(app, /<RequireAuth>\s*<RequirePasswordChanged>\s*<RequireMfaEnrolled>\s*<AppLayout \/>/);
+  assert.match(login, /result\?\.mfaRequired[\s\S]*navigate\("\/mfa"/);
+  assert.match(auth, /event\.persisted[\s\S]*?window\.location\.reload\(\)/);
+  assert.match(auth, /addEventListener\("pageshow", recheckRestoredSession\)/);
   assert.doesNotMatch(login, /location\.state\?\.from/);
-  assert.match(read("src/app/App.jsx"), /path="clusters\/onboarding"/);
+  assert.match(app, /path="clusters\/onboarding"/);
   assert.doesNotMatch(deployments, /<ClusterOnboardingPage/);
   assert.doesNotMatch(deployments, /clusters\.length === 0 && isAdmin/);
 });

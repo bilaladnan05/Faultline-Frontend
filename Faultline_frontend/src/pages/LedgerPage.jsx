@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { useDeferredValue, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { adaptIncident, classificationLabel, formatTimestamp } from "../api/adapters";
@@ -9,6 +8,7 @@ import {
   listIncidents,
 } from "../api/endpoints";
 import TopBar from "../components/layout/TopBar";
+import IncidentSearchField from "../components/incidents/IncidentSearchField";
 import { AsyncSection, StaleBanner } from "../components/ui/AsyncState";
 import StatusPill from "../components/ui/StatusPill";
 import { livePollMs, useApiResource } from "../hooks/useApiResource";
@@ -81,16 +81,7 @@ export default function LedgerPage() {
         </div>
 
         <div className="flex gap-3 flex-wrap items-center">
-          <label className="relative">
-            <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
-            <input
-              value={search}
-              onChange={(event) => setFilter("search", event.target.value)}
-              placeholder="Search ID, title, type, service…"
-              aria-label="Search incidents"
-              className="pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg w-64"
-            />
-          </label>
+          <IncidentSearchField label="Search incidents" value={search} onChange={(value) => setFilter("search", value)} />
           <select
             aria-label="Filter by incident type"
             value={classification}
@@ -184,7 +175,7 @@ export default function LedgerPage() {
                       (heading) => (
                         <th
                           key={heading}
-                          className="px-5 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider"
+                          className="px-5 py-3 text-left text-xs font-extrabold text-gray-700 uppercase tracking-wider"
                         >
                           {heading}
                         </th>
