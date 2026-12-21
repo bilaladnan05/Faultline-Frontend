@@ -118,10 +118,17 @@ function errorMessage(body, response) {
   return `Request failed with status ${response.status}`;
 }
 
-async function request(method, path, { params, body, signal, auth = true, headers = {} } = {}) {
+async function request(method, path, {
+  params,
+  body,
+  signal,
+  auth = true,
+  headers = {},
+  timeoutMs = TIMEOUT_MS,
+} = {}) {
   const url = `${BASE_URL}${path}${buildQuery(params)}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
   signal?.addEventListener("abort", onAbort);
 
@@ -145,7 +152,7 @@ async function request(method, path, { params, body, signal, auth = true, header
     if (signal?.aborted) throw cause;
     throw new ApiError(
       controller.signal.aborted
-        ? `Request to ${url} timed out after ${TIMEOUT_MS}ms`
+        ? `Request to ${url} timed out after ${timeoutMs}ms`
         : `Cannot reach the Faultline API at ${url}`,
       { url, cause },
     );

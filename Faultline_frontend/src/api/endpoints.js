@@ -292,7 +292,7 @@ export const investigateIncident = (scope, options) =>
   apiPost(
     `${diagnosticScopePath(scope)}/diagnostics`,
     undefined,
-    options,
+    { ...options, timeoutMs: options?.timeoutMs ?? 60_000 },
   );
 
 /** Runs one reviewed, read-only diagnostic test against the exact evidence snapshot. */
