@@ -28,15 +28,16 @@ function rangeIsValid(filters = {}, required = false) {
 export const reportingKeys = {
   incident: (incidentId) => ["reporting", "incident", incidentId ?? null],
   slackTicket: (incidentId) => ["reporting", "incident", incidentId ?? null, "slack-ticket"],
-  analytics: (filters = {}) => ["analytics", "incidents", dateKey(filters.from), dateKey(filters.to)],
+  analytics: (filters = {}) => ["analytics", "incidents", dateKey(filters.from), dateKey(filters.to), ...(filters.clusterId ? [filters.clusterId] : [])],
   trends: (filters = {}) => [
     "analytics",
     "incident-trends",
     dateKey(filters.from),
     dateKey(filters.to),
     filters.bucket ?? null,
+    ...(filters.clusterId ? [filters.clusterId] : []),
   ],
-  systemSummary: (filters = {}) => ["reporting", "system-summary", dateKey(filters.from), dateKey(filters.to)],
+  systemSummary: (filters = {}) => ["reporting", "system-summary", dateKey(filters.from), dateKey(filters.to), ...(filters.clusterId ? [filters.clusterId] : [])],
 };
 
 /** Query descriptors are exported so enablement and keys remain testable without a hook renderer. */

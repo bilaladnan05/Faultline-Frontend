@@ -132,3 +132,19 @@ test("reporting failures preserve the existing ApiError path", async () => {
     return true;
   });
 });
+
+test("the selected cluster scopes analytics, trends, summary and PDF export", async () => {
+  const filters = { from: "2026-09-01", to: "2026-09-21", bucket: "day" };
+  for (const clusterId of ["cluster-a", "cluster-b", "cluster-c"]) {
+    for (const query of [getIncidentAnalytics, getIncidentTrends, getSystemSummary, exportSystemSummary]) {
+      if (query === exportSystemSummary) {
+        respond("%PDF-test", { headers: { "content-type": "application/pdf" } });
+      } else {
+        respond({});
+      }
+      await query({ ...filters, clusterId });
+      const url = new URL(respond.last.url, "http://frontend.test");
+      assert.equal(url.searchParams.get("clusterId"), clusterId);
+    }
+  }
+});

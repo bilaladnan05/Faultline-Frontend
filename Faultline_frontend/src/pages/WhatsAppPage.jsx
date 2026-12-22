@@ -25,7 +25,7 @@ import {
 
 export default function WhatsAppPage() {
   const { activeProject } = useProject(),
-    clusterId = activeProject?.id;
+    clusterId = activeProject?.clusterId;
   const resource = useApiResource(
     ({ signal }) => getClusterWhatsApp(clusterId, { signal }),
     [clusterId],

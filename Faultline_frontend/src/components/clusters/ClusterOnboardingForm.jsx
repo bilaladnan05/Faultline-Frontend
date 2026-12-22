@@ -71,7 +71,7 @@ export default function ClusterOnboardingForm({ onSuccess }) {
     setSuccessMessage("");
     if (!clusterName.trim()) return setError("Enter a name for this cluster.");
     if (!ingestionEndpoint.trim()) return setError("Enter the Faultline ingestion address reachable from the cluster.");
-    if (!kubeconfig) return setError("Select the kubeconfig exported by the BookNest machine.");
+    if (!kubeconfig) return setError("Select the kubeconfig exported by the cluster you want to connect.");
     setSubmitting(true);
     try {
       setJob(await startClusterOnboarding(clusterName.trim(), controlPlaneIp.trim(), ingestionEndpoint.trim(), kubeconfig));
@@ -143,7 +143,7 @@ export default function ClusterOnboardingForm({ onSuccess }) {
                 }}
                 className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:bg-gray-50"
               />
-              <span className="mt-1.5 block text-xs text-gray-400">Select <span className="font-mono">booknest-faultline-kubeconfig.yaml</span>{kubeconfigName ? ` (${kubeconfigName})` : ""}. It is sent only to your authenticated Faultline API and stored privately.</span>
+              <span className="mt-1.5 block text-xs text-gray-400">Select the kubeconfig exported by this cluster{kubeconfigName ? ` (${kubeconfigName})` : ""}. It is sent only to your authenticated Faultline API and stored privately.</span>
             </label>
           </div>
 

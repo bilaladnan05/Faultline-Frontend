@@ -17,7 +17,7 @@ import { useApiResource } from "../hooks/useApiResource";
 export default function CodeIntelligencePage() {
   const { activeProject } = useProject();
   const { isAdmin } = useAuth();
-  const projectId = activeProject?.id;
+  const projectId = activeProject?.clusterId;
   const [urlParams] = useSearchParams();
   const grantId = urlParams.get("grant") ?? "";
   const [selectedId, setSelectedId] = useState(urlParams.get("repositoryId") ?? "");

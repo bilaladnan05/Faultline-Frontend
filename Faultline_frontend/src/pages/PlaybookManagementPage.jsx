@@ -20,7 +20,7 @@ const secondary = "rounded-lg border border-gray-300 px-3 py-2 text-sm font-medi
 export default function PlaybookManagementPage() {
   const { activeProject } = useProject();
   const { isAdmin } = useAuth();
-  const projectId = activeProject?.id;
+  const projectId = activeProject?.clusterId;
   const overview = useApiResource(({ signal }) => getPlaybookOverview(projectId, { signal }), [projectId],
     { enabled: Boolean(projectId), pollMs: 10000 });
   const [typeDraft, setTypeDraft] = useState(emptyType);
