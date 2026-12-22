@@ -80,7 +80,6 @@ export default function DeploymentsPage() {
   const open = useCallback(
     (cluster, path) => {
       setActiveProject({
-        id: cluster.clusterId,
         clusterId: cluster.clusterId,
         name: cluster.name,
         env: cluster.env,

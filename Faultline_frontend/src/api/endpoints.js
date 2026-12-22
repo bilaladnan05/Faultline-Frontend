@@ -252,8 +252,8 @@ export const listIncidents = (filter = {}, options) =>
     options,
   );
 
-export const getIncident = (id, options) =>
-  apiGet(`/incidents/${encodeURIComponent(id)}`, undefined, options);
+export const getIncident = (id, { clusterId, ...options } = {}) =>
+  apiGet(`/incidents/${encodeURIComponent(id)}`, { cluster: clusterId }, options);
 export const updateIncidentEta = (id, estimatedRestorationAt, options) =>
   apiPatch(`/incidents/${encodeURIComponent(id)}/eta`, { estimatedRestorationAt }, options);
 

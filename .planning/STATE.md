@@ -1,5 +1,9 @@
 # Frontend state
 
+## 2026-12-22 cluster isolation
+
+Ledger now sends the selected cluster with every query. Reports send it for analytics, trends, system summary, and export. Incident details assert the same cluster before loading evidence and actions. The workspace clears scoped page state and polling when the cluster changes and restores selection for the same signed-in user on reload. Web onboarding requires the target cluster's exported kubeconfig. Lint, build, all 129 tests, and the agentic SDLC gate passed. Chrome verified two populated clusters and one empty cluster with mocked API data, including refresh, navigation, and a delayed poll during switching.
+
 ## 2026-12-18 Runtime cluster selection
 
 Runtime uses the cluster opened through Manage or View Logs for logs, metrics, and Kubernetes events. The cluster picker is removed, and opening `/runtime` without an active cluster redirects to Onboarded Clusters. Frontend lint, build, 128 tests, and the agentic verification gate passed. A Chrome run with two mocked clusters verified both entry points, reload, severity filtering, and the redirect.

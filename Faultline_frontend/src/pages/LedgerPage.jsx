@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { adaptIncident, classificationLabel, formatTimestamp } from "../api/adapters";
 import {
   INCIDENT_CLASSIFICATIONS,
@@ -12,15 +12,22 @@ import IncidentSearchField from "../components/incidents/IncidentSearchField";
 import { AsyncSection, StaleBanner } from "../components/ui/AsyncState";
 import StatusPill from "../components/ui/StatusPill";
 import { livePollMs, useApiResource } from "../hooks/useApiResource";
+import { useProject } from "../context/useProject";
 
 /**
- * Every incident the backend has recorded, newest first, and the console's one incidents
- * list: each row opens the incident's details page.
+ * The selected cluster's incidents, newest first. Each row opens its incident.
  *
  * Every filter is applied by the API to the persisted ledger. Filter state lives in the
  * URL so a view survives refresh and can be shared with another operator.
  */
 export default function LedgerPage() {
+  const { activeProject } = useProject();
+  if (!activeProject?.clusterId) return <Navigate to="/clusters" replace />;
+  return <ClusterLedger cluster={activeProject} />;
+}
+
+function ClusterLedger({ cluster }) {
+  const clusterId = cluster.clusterId;
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") ?? "";
@@ -42,6 +49,7 @@ export default function LedgerPage() {
     ({ signal }) =>
       listIncidents(
         {
+          cluster: clusterId,
           search: deferredSearch,
           classification,
           severity,
@@ -52,7 +60,7 @@ export default function LedgerPage() {
         },
         { signal },
       ),
-    [deferredSearch, classification, severity, deferredService, from, to, status],
+    [clusterId, deferredSearch, classification, severity, deferredService, from, to, status],
     { pollMs: livePollMs },
   );
 
@@ -71,12 +79,12 @@ export default function LedgerPage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <TopBar breadcrumbs={["Incident Ledger"]} />
+      <TopBar breadcrumbs={["Clusters", cluster.name, "Incident Ledger"]} />
       <main className="flex-1 overflow-y-auto p-6 space-y-5">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Incident Ledger</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Every incident persisted by the backend, newest first. Select one to open its details.
+            Incidents for {cluster.name}, newest first. Select one to open its details.
           </p>
         </div>
 

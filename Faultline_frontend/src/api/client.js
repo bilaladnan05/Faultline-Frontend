@@ -127,6 +127,7 @@ async function request(method, path, {
   timeoutMs = TIMEOUT_MS,
 } = {}) {
   const url = `${BASE_URL}${path}${buildQuery(params)}`;
+  signal?.throwIfAborted();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
@@ -162,6 +163,7 @@ async function request(method, path, {
   }
 
   const payload = await readBody(response);
+  signal?.throwIfAborted();
   if (!response.ok) {
     // A 401 means this session no longer opens anything, wherever it happened. The
     // handler ends it once, centrally, instead of every screen having to notice.

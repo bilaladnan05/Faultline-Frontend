@@ -1,6 +1,7 @@
 import { ArrowLeft, BrainCircuit, FileText, GitBranch, Radio } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useProject } from "../context/useProject";
 import { adaptIncident } from "../api/adapters";
 import { getIncident, getIncidentCodeCandidates, getIncidentDiagnosisContext, getIncidentEvidence, updateIncidentEta } from "../api/endpoints";
 import IncidentEvidencePanel from "../components/incidents/IncidentEvidencePanel";
@@ -16,14 +17,20 @@ import { useIncidentReport, useIncidentSlackTicket } from "../hooks/useReporting
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
+  const { activeProject } = useProject();
+  return <IncidentDetails key={id} id={id} clusterId={activeProject?.clusterId} />;
+}
+
+function IncidentDetails({ id, clusterId }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState("evidence");
-  const incidentQuery = useApiResource(({ signal }) => getIncident(id, { signal }), [id], { enabled: Boolean(id) });
-  const evidenceQuery = useApiResource(({ signal }) => getIncidentEvidence(id, {}, { signal }), [id], { enabled: Boolean(id) });
+  const incidentQuery = useApiResource(({ signal }) => getIncident(id, { signal, clusterId }), [id], { enabled: Boolean(id) });
+  const verifiedId = incidentQuery.data ? id : undefined;
+  const evidenceQuery = useApiResource(({ signal }) => getIncidentEvidence(verifiedId, {}, { signal }), [verifiedId], { enabled: Boolean(verifiedId) });
   const diagnosisContextQuery = useApiResource(({ signal }) => getIncidentDiagnosisContext(incidentQuery.data?.clusterId, id, { signal }), [incidentQuery.data?.clusterId, id], { enabled: Boolean(incidentQuery.data?.clusterId && id) });
   const codeQuery = useApiResource(({ signal }) => getIncidentCodeCandidates(incidentQuery.data?.clusterId, id, { signal }), [incidentQuery.data?.clusterId, id], { enabled: Boolean(incidentQuery.data?.clusterId && id) });
-  const reportQuery = useIncidentReport(id);
-  const slackQuery = useIncidentSlackTicket(id);
+  const reportQuery = useIncidentReport(verifiedId);
+  const slackQuery = useIncidentSlackTicket(verifiedId);
   const incident = adaptIncident(incidentQuery.data);
   const diagnosisContext = diagnosisContextQuery.data;
 

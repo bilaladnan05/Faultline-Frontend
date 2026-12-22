@@ -33,7 +33,7 @@ test("the real MFA pages are routed and never accept arbitrary six-digit input",
   assert.match(app, /path="\/mfa" element=\{<MFAPage \/>\}/);
   assert.match(app, /path="\/security\/mfa"/);
   assert.match(app, /path="\/security\/mfa"[\s\S]*<AppLayout>[\s\S]*<MfaSecurityPage \/>/);
-  assert.match(layout, /children \?\? <Outlet \/>/);
+  assert.match(layout, /children \?\? <Outlet\b/);
   assert.match(security, /<TopBar breadcrumbs=\{\["Account Security", "MFA"\]\} \/>/);
   assert.match(login, /completeMfaSignIn\(challengeToken, normalized, rememberDevice\)/);
   assert.match(login, /Trust this device for \{trustedDeviceTtlDays\} days/);

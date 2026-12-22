@@ -49,9 +49,13 @@ export const createIncidentSlackTicket = (incidentId, options) => {
   );
 };
 
+function reportFilters(filters, options) {
+  return { ...serializeReportRange(filters, options), clusterId: filters?.clusterId };
+}
+
 /** @returns {Promise<import("./reporting.types").IncidentAnalytics>} */
 export const getIncidentAnalytics = (filters = {}, options) =>
-  apiGet("/analytics/incidents", serializeReportRange(filters), options);
+  apiGet("/analytics/incidents", reportFilters(filters), options);
 
 /** @returns {Promise<import("./reporting.types").IncidentTrendResponse>} */
 export const getIncidentTrends = (filters, options) => {
@@ -59,20 +63,20 @@ export const getIncidentTrends = (filters, options) => {
   if (!INCIDENT_TREND_BUCKETS.includes(bucket)) throw new RangeError("Invalid incident trend bucket");
   return apiGet(
     "/analytics/incidents/trends",
-    { ...serializeReportRange(filters, { required: true }), bucket },
+    { ...reportFilters(filters, { required: true }), bucket },
     options,
   );
 };
 
 /** @returns {Promise<import("./reporting.types").SystemSummaryReport>} */
 export const getSystemSummary = (filters, options) =>
-  apiGet("/reports/system-summary", serializeReportRange(filters, { required: true }), options);
+  apiGet("/reports/system-summary", reportFilters(filters, { required: true }), options);
 
 /** Downloads the backend-generated PDF for the bounded reporting window. */
 export async function exportSystemSummary(filters, options) {
   const result = await apiGetBlob(
     "/reports/system-summary/export",
-    serializeReportRange(filters, { required: true }),
+    reportFilters(filters, { required: true }),
     { ...options, accept: "application/pdf" },
   );
   if (!matchesExportContentType("pdf", result.contentType)) {
