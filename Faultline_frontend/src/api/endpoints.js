@@ -314,6 +314,10 @@ export const getCodeConfig = (projectId, options) =>
   apiGet(`${codeBase(projectId)}/config`, undefined, options);
 export const startCodeAuthorization = (projectId, options) =>
   apiPost(`${codeBase(projectId)}/oauth/start`, undefined, options);
+export const getCodeConnection = (projectId, options) =>
+  apiGet(`${codeBase(projectId)}/oauth/connection`, undefined, options);
+export const disconnectCodeConnection = (projectId, options) =>
+  apiDelete(`${codeBase(projectId)}/oauth/connection`, options);
 export const getCodeGrant = (projectId, grantId, options) =>
   apiGet(`${codeBase(projectId)}/oauth/grant/${encodeURIComponent(grantId)}`, undefined, options);
 export const getAvailableCodeRepositories = (projectId, installationId, grantId, options) =>

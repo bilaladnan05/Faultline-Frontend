@@ -5,7 +5,8 @@ import { useAuth } from "../auth/AuthContext";
 import { useProject } from "../context/useProject";
 import { incidentWorkloadOptions } from "../api/adapters";
 import {
-  connectCodeRepository, getAvailableCodeRepositories, getCodeActivity, getCodeConfig,
+  connectCodeRepository, disconnectCodeConnection, getAvailableCodeRepositories, getCodeActivity, getCodeConfig,
+  getCodeConnection,
   getCodeGrant, getCodeGraph, getCodeRepositories, listIncidents, removeCodeRepository,
   startCodeAuthorization, syncCodeRepository,
 } from "../api/endpoints";
@@ -19,7 +20,6 @@ export default function CodeIntelligencePage() {
   const { isAdmin } = useAuth();
   const projectId = activeProject?.clusterId;
   const [urlParams] = useSearchParams();
-  const grantId = urlParams.get("grant") ?? "";
   const [selectedId, setSelectedId] = useState(urlParams.get("repositoryId") ?? "");
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
@@ -47,7 +47,7 @@ export default function CodeIntelligencePage() {
     <main className="flex-1 overflow-y-auto p-6 space-y-5">
       <div><h1 className="text-xl font-bold text-gray-900">Code intelligence</h1><p className="text-sm text-gray-500 mt-1">Explore source dependencies and actual delivery activity for the selected cluster.</p></div>
       {!projectId ? <p className="rounded-xl bg-white border p-5 text-sm text-gray-600">Select a cluster to view its repositories.</p> : <>
-        {isAdmin && <RepositoryConnection key={projectId} projectId={projectId} grantId={grantId} config={config} workloadOptions={incidentWorkloadOptions(incidents.data ?? [])} workloadError={incidents.error} busy={busy} onConnect={(input) => mutate(async () => {
+        {isAdmin && <RepositoryConnection key={projectId} projectId={projectId} config={config} workloadOptions={incidentWorkloadOptions(incidents.data ?? [])} workloadError={incidents.error} busy={busy} onConnect={(input) => mutate(async () => {
           const connected = await connectCodeRepository(projectId, input);
           setMessage(connected.syncStatus === "failed"
             ? { error: true, text: `Repository connected, but initial sync failed: ${connected.syncError}` }
@@ -93,13 +93,17 @@ export default function CodeIntelligencePage() {
   </div>;
 }
 
-function RepositoryConnection({ projectId, grantId, config, workloadOptions, workloadError, busy, onConnect }) {
+function RepositoryConnection({ projectId, config, workloadOptions, workloadError, busy, onConnect }) {
   const [installationId, setInstallationId] = useState("");
   const [repositoryId, setRepositoryId] = useState("");
   const [authorizationError, setAuthorizationError] = useState("");
   const [workload, setWorkload] = useState("");
   const [manualWorkload, setManualWorkload] = useState(false);
   const [environment, setEnvironment] = useState("production");
+  const [disconnecting, setDisconnecting] = useState(false);
+  const connection = useApiResource(({ signal }) => getCodeConnection(projectId, { signal }),
+    [projectId], { enabled: Boolean(projectId) });
+  const grantId = connection.data?.grantId ?? "";
   const grant = useApiResource(({ signal }) => getCodeGrant(projectId, grantId, { signal }),
     [projectId, grantId], { enabled: Boolean(projectId && grantId) });
   const available = useApiResource(({ signal }) => getAvailableCodeRepositories(projectId, installationId, grantId, { signal }),
@@ -111,19 +115,35 @@ function RepositoryConnection({ projectId, grantId, config, workloadOptions, wor
       window.location.assign(result.authorizeUrl);
     } catch (error) { setAuthorizationError(error.message); }
   };
+  const disconnect = async () => {
+    setAuthorizationError("");
+    setDisconnecting(true);
+    try {
+      await disconnectCodeConnection(projectId);
+      setInstallationId("");
+      setRepositoryId("");
+      await connection.refetch();
+    } catch (error) { setAuthorizationError(error.message); }
+    finally { setDisconnecting(false); }
+  };
   return <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
     <h2 className="flex items-center gap-2 font-bold text-gray-900"><GitBranch size={17} />Connect GitHub repository</h2>
     {config.data?.configured ? <a href={config.data.installUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Install the Faultline GitHub App</a> : <p className="text-sm text-amber-700">GitHub App configuration is unavailable on the API.</p>}
-    <p className="text-xs text-gray-500">Install the App, then authorize your GitHub account to select repositories you can access. Choose the incident workload that actually runs this repository's code.</p>
-    <button type="button" disabled={busy || !config.data?.configured} onClick={() => void authorize()} className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-700 disabled:text-gray-400">Authorize GitHub repositories</button>
+    <p className="text-xs text-gray-500">Install the App, then connect your GitHub account to select repositories you can access. Your connection is saved for this cluster. Choose the incident workload that actually runs this repository's code.</p>
+    <div className="flex flex-wrap items-center gap-2">
+      {grantId && !grant.error && <span className="text-sm font-semibold text-green-700">GitHub account connected</span>}
+      <button type="button" disabled={busy || disconnecting || connection.loading || !config.data?.configured} onClick={() => void authorize()} className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-700 disabled:text-gray-400">{grantId ? "Reconnect GitHub" : "Connect GitHub account"}</button>
+      {grantId && <button type="button" disabled={busy || disconnecting} onClick={() => void disconnect()} className="rounded-lg border px-3 py-2 text-sm font-semibold text-gray-700 disabled:text-gray-400">Disconnect</button>}
+    </div>
+    {connection.error && <p role="alert" className="text-xs text-red-700">{connection.error.message}</p>}
     {authorizationError && <p role="alert" className="text-xs text-red-700">{authorizationError}</p>}
-    {grant.error && <p role="alert" className="text-xs text-red-700">{grant.error.message}</p>}
+    {grantId && grant.error && <p role="alert" className="text-xs text-red-700">{grant.error.message}</p>}
     <div className="grid gap-2 sm:grid-cols-4">
       <select aria-label="GitHub installation" value={installationId} onChange={(event) => { setInstallationId(event.target.value); setRepositoryId(""); }} className="rounded-lg border px-3 py-2 text-sm">
-        <option value="">Select installation</option>{(grant.data ?? []).map((item) => <option key={item.installationId} value={item.installationId}>{item.installationId}</option>)}
+        <option value="">Select installation</option>{(grantId ? grant.data ?? [] : []).map((item) => <option key={item.installationId} value={item.installationId}>{item.installationId}</option>)}
       </select>
       <select aria-label="GitHub repository" value={repositoryId} onChange={(event) => setRepositoryId(event.target.value)} className="rounded-lg border px-3 py-2 text-sm">
-        <option value="">Select repository</option>{(available.data ?? []).map((repo) => <option key={repo.id} value={repo.id}>{repo.fullName}</option>)}
+        <option value="">Select repository</option>{(grantId && installationId ? available.data ?? [] : []).map((repo) => <option key={repo.id} value={repo.id}>{repo.fullName}</option>)}
       </select>
       <div>
         <select aria-label="Mapped workload" value={manualWorkload ? "$manual" : workload} onChange={(event) => {
