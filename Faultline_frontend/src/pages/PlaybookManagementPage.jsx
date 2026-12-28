@@ -10,6 +10,7 @@ import PlaybookEditor from "../components/playbooks/PlaybookEditor";
 import PlaybookLibrary from "../components/playbooks/PlaybookLibrary";
 import RunRequest from "../components/playbooks/RunRequest";
 import RunsPanel from "../components/playbooks/RunsPanel";
+import TriggerEditor from "../components/playbooks/TriggerEditor";
 import { IncidentTypeEditor, TriggersPanel } from "../components/playbooks/TriggersPanel";
 import { filterRuns } from "../components/playbooks/playbookView";
 import { cardClass, dangerButton, primaryButton } from "../components/ui/styles";
@@ -82,12 +83,13 @@ export default function PlaybookManagementPage() {
                   </button>
                 ))}
               </nav>
-              {tab === "playbooks" && <PlaybookLibrary {...{ data, clusterId, canEdit, canRun }} onCreate={() => open("playbook")()} onEdit={open("playbook")} onRun={open("run")} onDelete={open("deletePlaybook")} onOpenRun={openRun} />}
+              {tab === "playbooks" && <PlaybookLibrary {...{ data, clusterId, canEdit, canRun }} onCreate={() => open("playbook")()} onEdit={open("playbook")} onRun={open("run")} onDelete={open("deletePlaybook")} onOpenRun={openRun} onTriggers={open("triggers")} />}
               {tab === "runs" && <RunsPanel {...shared} {...{ data, canEdit, canRun }} userId={user?.id} selectedId={params.get("run")} onSelect={(id) => setParams({ tab: "runs", run: id }, { replace: true })} />}
-              {tab === "triggers" && <TriggersPanel {...{ data, clusterId, canEdit, refetch }} onCreate={() => open("type")()} onEdit={open("type")} onDelete={open("deleteType")} />}
+              {tab === "triggers" && <TriggersPanel {...{ data, clusterId, canEdit, refetch }} onCreate={() => open("type")()} onEdit={open("type")} onDelete={open("deleteType")} onTriggers={() => open("triggers")()} onCreatePlaybook={() => open("playbook")()} />}
 
               {panel?.kind === "playbook" && <PlaybookEditor {...shared} playbook={panel.item} syntaxCheckAvailable={data.syntaxCheckAvailable} onClose={close} />}
               {panel?.kind === "run" && <RunRequest {...shared} playbook={panel.item} onClose={close} onRequested={openRun} />}
+              {panel?.kind === "triggers" && <TriggerEditor {...{ data, clusterId, refetch }} playbook={panel.item} onClose={close} />}
               {panel?.kind === "type" && <IncidentTypeEditor {...{ clusterId, refetch }} type={panel.item} onClose={close} />}
               {panel?.kind === "deletePlaybook" && <DeleteDialog item={panel.item} refetch={refetch} onClose={close} remove={() => deletePlaybook(clusterId, panel.item.id)} detail="It will also be unlinked from any incident types." />}
               {panel?.kind === "deleteType" && <DeleteDialog item={panel.item} refetch={refetch} onClose={close} remove={() => deleteIncidentType(clusterId, panel.item.id)} detail="Its playbooks stay, but matching incidents will no longer request them through this type." />}

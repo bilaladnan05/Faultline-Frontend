@@ -98,3 +98,41 @@ export function linkedTo(data, { typeId, playbookId }) {
   const ids = new Set(data.mappings.filter((item) => item.playbookId === playbookId).map((item) => item.incidentTypeId));
   return data.incidentTypes.filter((item) => ids.has(item.id));
 }
+
+/** What Faultline can detect, in the words an operator would use, with the category a new incident type gets. */
+export const DETECTIONS = [
+  { id: "MEMORY_EXHAUSTION", label: "Out of memory", hint: "A container hits its memory limit or is killed for it.", category: "resources" },
+  { id: "RESOURCE_SATURATION", label: "Resources running out", hint: "A resource is under pressure. Also covers incidents that fit nothing else here.", category: "resources" },
+  { id: "WORKLOAD_CRASHING", label: "Workload keeps crashing", hint: "Containers restart repeatedly or pods never become ready.", category: "application" },
+  { id: "DEPLOYMENT_DEGRADATION", label: "Deployment is unhealthy", hint: "Fewer replicas are available than requested.", category: "application" },
+  { id: "NODE_FAILURE", label: "Node failure", hint: "A cluster node stops working properly.", category: "infrastructure" },
+  { id: "WORKLOAD_CONFIGURATION_FAILURE", label: "Bad workload configuration", hint: "A workload can’t start because of a bad setting, missing image or missing volume.", category: "application" },
+  { id: "SCHEDULING_FAILURE", label: "Pods can’t be scheduled", hint: "No node can take the pod.", category: "infrastructure" },
+  { id: "APPLICATION_DEGRADATION", label: "Application is slow or failing", hint: "It still runs, but serves worse than usual.", category: "application" },
+  { id: "APPLICATION_DEPENDENCY_FAILURE", label: "A dependency is failing", hint: "Something the application relies on isn’t responding.", category: "application" },
+];
+
+export const detectionLabel = (id) => DETECTIONS.find((item) => item.id === id)?.label ?? humanize(id);
+
+export const triggersOf = (data, playbookId) =>
+  new Set(linkedTo(data, { playbookId }).map((type) => type.classification).filter(Boolean));
+
+/**
+ * The changes that make a playbook respond to exactly `wanted` detections.
+ *
+ * The API links playbooks to incident types rather than detections, so a detection without
+ * a type yet needs one (`create`), and turning one off unlinks every type that uses it.
+ */
+export function triggerChanges(data, playbookId, wanted) {
+  const linked = linkedTo(data, { playbookId });
+  const names = new Set(data.incidentTypes.map((type) => type.name.toLowerCase()));
+  const unlink = linked.filter((type) => type.classification && !wanted.has(type.classification)).map((type) => type.id);
+  const link = [], create = [];
+  for (const { id, label, category } of DETECTIONS) {
+    if (!wanted.has(id) || linked.some((type) => type.classification === id)) continue;
+    const existing = data.incidentTypes.find((type) => type.classification === id);
+    if (existing) link.push(existing.id);
+    else create.push({ name: names.has(label.toLowerCase()) ? `${label} (detected)` : label, description: "", category, classification: id });
+  }
+  return { link, unlink, create };
+}
