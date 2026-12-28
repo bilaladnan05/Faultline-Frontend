@@ -2,10 +2,10 @@ import { useState } from "react";
 import { AlertTriangle, ArrowRight, Pencil, Plus, Trash2, X, Zap } from "lucide-react";
 import { createIncidentType, INCIDENT_CLASSIFICATIONS, setPlaybookMapping, updateIncidentType } from "../../api/endpoints";
 import { EmptyState } from "../ui/AsyncState";
-import { Drawer, ErrorNote, Field } from "./Overlay";
+import { Drawer, ErrorNote, Field } from "../ui/Overlay";
 import { CATEGORIES, EMPTY_TYPE, humanize, linkedTo, triggerBlocker } from "./playbookView";
-import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "./styles";
-import { useAction } from "./useAction";
+import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { useAction } from "../../hooks/useAction";
 
 export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onEdit, onDelete }) {
   const { busy, error, run } = useAction(refetch);

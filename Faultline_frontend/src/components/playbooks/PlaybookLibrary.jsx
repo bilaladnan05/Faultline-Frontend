@@ -3,7 +3,7 @@ import { BookOpen, Pencil, Play, Plus, Search, Trash2, Zap } from "lucide-react"
 import { EmptyState } from "../ui/AsyncState";
 import RunBadge from "./RunBadge";
 import { linkedTo } from "./playbookView";
-import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "./styles";
+import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
 
 export default function PlaybookLibrary({ data, clusterId, canEdit, canRun, onCreate, onEdit, onRun, onDelete, onOpenRun }) {
   const [query, setQuery] = useState("");

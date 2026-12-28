@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { CheckCircle2, Plus } from "lucide-react";
 import { createPlaybook, updatePlaybook, validatePlaybook } from "../../api/endpoints";
-import { Drawer, ErrorNote, Field } from "./Overlay";
+import { Drawer, ErrorNote, Field } from "../ui/Overlay";
 import { invalidVariables, parseNames, toPlaybookDraft, toPlaybookPayload, undeclaredVariables } from "./playbookView";
-import { dangerButton, inputClass, primaryButton, secondaryButton } from "./styles";
-import { useAction } from "./useAction";
+import { dangerButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { useAction } from "../../hooks/useAction";
 
 export default function PlaybookEditor({ playbook, clusterId, clusterName, syntaxCheckAvailable, refetch, onClose }) {
   const [initial] = useState(() => toPlaybookDraft(playbook, clusterId));

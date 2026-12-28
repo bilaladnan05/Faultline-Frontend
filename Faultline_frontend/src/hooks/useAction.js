@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { showToast } from "../../utils/toast";
+import { showToast } from "../utils/toast";
 
 /** Runs one mutation, then refreshes the page data. Resolves to whether it succeeded. */
 export function useAction(refetch) {
