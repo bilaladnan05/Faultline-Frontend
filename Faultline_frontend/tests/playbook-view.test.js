@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  approvalBlocker, filterRuns, invalidVariables, linkedTo, parseNames, toPlaybookDraft, toPlaybookPayload, triggerBlocker, undeclaredVariables,
+  approvalBlocker, filterRuns, invalidVariables, linkedTo, parseNames, toPlaybookDraft, toPlaybookPayload, triggerBlocker, triggerChanges, triggersOf, DETECTIONS, undeclaredVariables,
 } from "../src/components/playbooks/playbookView.js";
+import { INCIDENT_CLASSIFICATIONS } from "../src/api/endpoints.js";
 
 const playbook = {
   id: "p1", name: "Restart", description: "", content: "- hosts: localhost", requiredVariables: ["namespace"],
@@ -48,4 +49,23 @@ test("runs that need a person are grouped together and links resolve both ways",
   assert.deepEqual(linkedTo(data, { typeId: "t1" }), [playbook]);
   assert.deepEqual(linkedTo(data, { typeId: "t2" }), []);
   assert.deepEqual(linkedTo(data, { playbookId: "p1" }), [{ id: "t1" }]);
+});
+
+test("every detection the API reports can be chosen as a trigger", () => {
+  assert.deepEqual(DETECTIONS.map(({ id }) => id).sort(), [...INCIDENT_CLASSIFICATIONS].sort());
+});
+
+test("choosing triggers reuses incident types, creates missing ones and leaves manual links alone", () => {
+  const type = (id, name, classification) => ({ id, name, classification });
+  const data = {
+    playbooks: [playbook],
+    incidentTypes: [type("t1", "OOM", "MEMORY_EXHAUSTION"), type("t2", "Crashes", "WORKLOAD_CRASHING"), type("t3", "Node failure", null)],
+    mappings: ["t1", "t3"].map((incidentTypeId) => ({ incidentTypeId, playbookId: "p1" })),
+  };
+  assert.deepEqual([...triggersOf(data, "p1")], ["MEMORY_EXHAUSTION"]);
+  assert.deepEqual(triggerChanges(data, "p1", triggersOf(data, "p1")), { link: [], unlink: [], create: [] });
+  const changes = triggerChanges(data, "p1", new Set(["WORKLOAD_CRASHING", "NODE_FAILURE"]));
+  assert.deepEqual(changes.unlink, ["t1"]);
+  assert.deepEqual(changes.link, ["t2"]);
+  assert.deepEqual(changes.create, [{ name: "Node failure (detected)", description: "", category: "infrastructure", classification: "NODE_FAILURE" }]);
 });

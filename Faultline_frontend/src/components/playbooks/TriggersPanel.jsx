@@ -3,11 +3,11 @@ import { AlertTriangle, ArrowRight, Pencil, Plus, Trash2, X, Zap } from "lucide-
 import { createIncidentType, INCIDENT_CLASSIFICATIONS, setPlaybookMapping, updateIncidentType } from "../../api/endpoints";
 import { EmptyState } from "../ui/AsyncState";
 import { Drawer, ErrorNote, Field } from "../ui/Overlay";
-import { CATEGORIES, EMPTY_TYPE, humanize, linkedTo, triggerBlocker } from "./playbookView";
+import { CATEGORIES, detectionLabel, EMPTY_TYPE, humanize, linkedTo, triggerBlocker } from "./playbookView";
 import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
 import { useAction } from "../../hooks/useAction";
 
-export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onEdit, onDelete }) {
+export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onEdit, onDelete, onTriggers, onCreatePlaybook }) {
   const { busy, error, run } = useAction(refetch);
   const link = (type, playbook, enabled) => run(
     () => setPlaybookMapping(clusterId, { incidentTypeId: type.id, playbookId: playbook.id, enabled }),
@@ -17,14 +17,19 @@ export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onE
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm leading-6 text-gray-600">When Faultline detects a matching incident, it requests a run of each linked playbook. Someone still has to approve it.</p>
-        {canEdit && data.incidentTypes.length > 0 && <button type="button" className={secondaryButton} onClick={onCreate}><Plus size={16} /> New incident type</button>}
+        <p className="max-w-2xl text-sm leading-6 text-gray-600">When Faultline detects a matching incident, it requests a run of each linked playbook. Someone still has to approve it.{canEdit ? "" : " Only admins can change triggers."}</p>
+        {canEdit && data.incidentTypes.length > 0 && <div className="flex flex-wrap gap-2">
+          <button type="button" className={secondaryButton} onClick={onCreate}><Plus size={16} /> New incident type</button>
+          {data.playbooks.length > 0 && <button type="button" className={secondaryButton} onClick={onTriggers}><Zap size={15} /> Set triggers</button>}
+        </div>}
       </div>
       <ErrorNote message={error} />
       {!data.incidentTypes.length ? (
         <div className={`${cardClass} pb-12`}>
-          <EmptyState icon={Zap} title="No incident types yet" hint="Add an incident type, then link the playbooks that should respond to it." className="pb-5" />
-          {canEdit && <div className="flex justify-center"><button type="button" className={primaryButton} onClick={onCreate}><Plus size={16} /> New incident type</button></div>}
+          <EmptyState icon={Zap} title="No triggers yet" hint={data.playbooks.length ? "Choose what Faultline should watch for and which playbook should respond." : "Create a playbook first, then choose what sets it off."} className="pb-5" />
+          {canEdit && <div className="flex justify-center">{data.playbooks.length
+            ? <button type="button" className={primaryButton} onClick={onTriggers}><Zap size={15} /> Set triggers</button>
+            : <button type="button" className={primaryButton} onClick={onCreatePlaybook}><Plus size={16} /> New playbook</button>}</div>}
         </div>
       ) : (
         <ul className={`${cardClass} divide-y divide-gray-100`}>
@@ -35,7 +40,7 @@ export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onE
               <li key={type.id} className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)_auto] lg:items-start">
                 <div className="min-w-0">
                   <h2 className="break-words text-sm font-bold text-gray-900">{type.name}</h2>
-                  <p className="mt-1 text-xs text-gray-600">{type.classification ? `When detected: ${humanize(type.classification)}` : "Manual only"} · {humanize(type.category)}</p>
+                  <p className="mt-1 text-xs text-gray-600">{type.classification ? `When detected: ${detectionLabel(type.classification)}` : "Manual only"} · {humanize(type.category)}</p>
                   {type.description && <p className="mt-1.5 break-words text-sm text-gray-500">{type.description}</p>}
                 </div>
                 <ArrowRight size={16} className="mt-1 hidden text-gray-300 lg:block" aria-hidden="true" />
@@ -110,7 +115,7 @@ export function IncidentTypeEditor({ type, clusterId, refetch, onClose }) {
         <select className={inputClass} value={draft.classification} onChange={(event) => change({ classification: event.target.value })}>
           <option value="">Manual only</option>
           {draft.classification && !INCIDENT_CLASSIFICATIONS.includes(draft.classification) && <option value={draft.classification}>{humanize(draft.classification)}</option>}
-          {INCIDENT_CLASSIFICATIONS.map((name) => <option key={name} value={name}>{humanize(name)}</option>)}
+          {INCIDENT_CLASSIFICATIONS.map((name) => <option key={name} value={name}>{detectionLabel(name)}</option>)}
         </select>
       </Field>
       <Field label="Category">
