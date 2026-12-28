@@ -4,12 +4,12 @@ import { AlertTriangle, History } from "lucide-react";
 import { approvePlaybookRun, cancelPlaybookRun, getPlaybookRunEvents, reconcilePlaybookRun } from "../../api/endpoints";
 import { useApiResource } from "../../hooks/useApiResource";
 import { EmptyState } from "../ui/AsyncState";
-import { ConfirmDialog, Field } from "./Overlay";
+import { ConfirmDialog, Field } from "../ui/Overlay";
 import RunBadge from "./RunBadge";
 import YamlBlock from "./YamlBlock";
 import { approvalBlocker, filterRuns, RUN_FILTERS, runStatus } from "./playbookView";
-import { cardClass, dangerButton, inputClass, primaryButton, secondaryButton } from "./styles";
-import { useAction } from "./useAction";
+import { cardClass, dangerButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { useAction } from "../../hooks/useAction";
 
 export default function RunsPanel({ data, clusterId, clusterName, userId, canEdit, canRun, selectedId, onSelect, refetch }) {
   const [filter, setFilter] = useState("all");

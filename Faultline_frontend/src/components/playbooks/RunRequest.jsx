@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { requestPlaybookRun } from "../../api/endpoints";
-import { Drawer, ErrorNote, Field } from "./Overlay";
+import { Drawer, ErrorNote, Field } from "../ui/Overlay";
 import YamlBlock from "./YamlBlock";
-import { inputClass, primaryButton, secondaryButton } from "./styles";
-import { useAction } from "./useAction";
+import { inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { useAction } from "../../hooks/useAction";
 
 export default function RunRequest({ playbook, clusterId, clusterName, refetch, onClose, onRequested }) {
   const [variables, setVariables] = useState({});

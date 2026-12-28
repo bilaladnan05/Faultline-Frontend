@@ -5,15 +5,15 @@ import { deleteIncidentType, deletePlaybook, getPlaybookOverview } from "../api/
 import { useAuth } from "../auth/AuthContext";
 import { PERMISSIONS } from "../auth/roles";
 import TopBar from "../components/layout/TopBar";
-import { ConfirmDialog } from "../components/playbooks/Overlay";
+import { ConfirmDialog } from "../components/ui/Overlay";
 import PlaybookEditor from "../components/playbooks/PlaybookEditor";
 import PlaybookLibrary from "../components/playbooks/PlaybookLibrary";
 import RunRequest from "../components/playbooks/RunRequest";
 import RunsPanel from "../components/playbooks/RunsPanel";
 import { IncidentTypeEditor, TriggersPanel } from "../components/playbooks/TriggersPanel";
 import { filterRuns } from "../components/playbooks/playbookView";
-import { cardClass, dangerButton, primaryButton } from "../components/playbooks/styles";
-import { useAction } from "../components/playbooks/useAction";
+import { cardClass, dangerButton, primaryButton } from "../components/ui/styles";
+import { useAction } from "../hooks/useAction";
 import { AsyncSection, StaleBanner } from "../components/ui/AsyncState";
 import { useProject } from "../context/useProject";
 import { useApiResource } from "../hooks/useApiResource";
