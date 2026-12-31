@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
@@ -21,6 +23,9 @@ jobs:
           cache-dependency-path: Faultline_frontend/package-lock.json
       - working-directory: Faultline_frontend
         run: npm ci
+      - name: Block known vulnerable dependencies
+        working-directory: Faultline_frontend
+        run: npm audit --omit=dev --audit-level=high
       - working-directory: Faultline_frontend
         run: npm run lint
       - working-directory: Faultline_frontend
@@ -28,9 +33,37 @@ jobs:
       - working-directory: Faultline_frontend
         run: npm run build
 
+  code-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan source code
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.190.0 semgrep scan --metrics=off --error --severity ERROR \
+            --config p/javascript --config p/react --config p/secrets \
+            --exclude tests .
+
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Faultline_frontend/Dockerfile.production -t faultline-frontend:scan Faultline_frontend
+      - name: Check security headers
+        run: |
+          docker run -d --name web -p 8080:8080 faultline-frontend:scan
+          curl -s --retry 10 --retry-all-errors --retry-delay 1 -D headers.txt -o /dev/null http://127.0.0.1:8080/
+          cat headers.txt
+          for header in Content-Security-Policy Strict-Transport-Security X-Content-Type-Options X-Frame-Options Referrer-Policy; do
+            grep -qi "^$header:" headers.txt || { echo "Missing $header"; exit 1; }
+          done
+      - name: Block fixable critical vulnerabilities in the image
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            anchore/grype:v0.100.0 docker:faultline-frontend:scan --only-fixed --fail-on critical
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, code-scan, image-scan]
     runs-on: ubuntu-24.04-arm
     environment: production
     permissions:

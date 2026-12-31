@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  ChevronDown, LoaderCircle, Pencil, PhoneCall, PhoneOff, Plus,
+  ChevronDown, Eraser, LoaderCircle, Pencil, PhoneCall, PhoneOff, Plus,
   RefreshCw, UserCheck, UserX, Users,
 } from "lucide-react";
 import {
@@ -8,6 +8,7 @@ import {
   assignProject,
   createContact,
   createUser,
+  eraseUserData,
   getClusterSres,
   listContacts,
   listUsers,
@@ -28,6 +29,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Mirrors `normalizePhoneNumber` in @faultline/notifications, so a bad number is caught
 // before the account exists rather than after.
 const E164 = /^\+[1-9]\d{7,14}$/;
+// The address the API gives an account whose personal data was erased.
+const isErased = (user) => user.email.endsWith("@erased.invalid");
 const normalizePhone = (value) => value.trim().replace(/[\s()-]/g, "");
 
 /**
@@ -188,6 +191,18 @@ export default function OnsiteEngineersCard({ clusters }) {
       save,
     });
   };
+
+  const eraseData = (engineer) =>
+    setConfirming({
+      title: `Erase ${engineer.name}'s personal data?`,
+      body: "Their name, email, phone number and sign-in details are deleted for good, and the account can never be enabled again. Audit log entries and past incident records are kept and may still show their name or email.",
+      label: "Erase data",
+      save: () => run(
+        engineer.id,
+        () => eraseUserData(engineer.id),
+        "The engineer's personal data was erased.",
+      ),
+    });
 
   const grant = (engineer, projectId) =>
     run(
@@ -352,6 +367,7 @@ export default function OnsiteEngineersCard({ clusters }) {
                       setMessage(null);
                     }}
                     onToggle={() => toggleStatus(engineer)}
+                    onErase={() => eraseData(engineer)}
                     onAccessChange={(projectId, granted) =>
                       granted ? grant(engineer, projectId) : revoke(engineer, projectId)
                     }
@@ -385,19 +401,20 @@ export default function OnsiteEngineersCard({ clusters }) {
   );
 }
 
-function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, locked, onEdit, onToggle, onAccessChange, onIncidentChange }) {
+function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, locked, onEdit, onToggle, onErase, onAccessChange, onIncidentChange }) {
   const active = engineer.status === "active";
+  const erased = isErased(engineer);
   const phone = contact?.enabled ? contact : null;
 
   return (
     <tr className="block border-t border-gray-100 py-2 align-top first:border-t-0 xl:table-row xl:py-0 xl:first:border-t">
       <td className="block px-4 py-2 xl:table-cell xl:py-3">
         <p className="font-semibold text-gray-900">{engineer.name}</p>
-        <p className="text-xs text-gray-500">{engineer.email}</p>
+        {!erased && <p className="text-xs text-gray-500">{engineer.email}</p>}
       </td>
 
       <td className="block px-4 py-2 xl:table-cell xl:py-3">
-        {phone ? (
+        {erased ? null : phone ? (
           <>
             <p className="font-mono text-xs text-gray-700">{phone.phoneNumber}</p>
             <div className="mt-1 flex flex-wrap gap-1">
@@ -422,7 +439,7 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
           label={`Cluster access for ${engineer.name}`}
           clusters={clusters}
           selected={engineer.projectIds ?? []}
-          disabled={locked}
+          disabled={locked || erased}
           onChange={onAccessChange}
         />
       </td>
@@ -446,12 +463,12 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
             active ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-100 text-gray-500"
           }`}
         >
-          {engineer.status}
+          {erased ? "erased" : engineer.status}
         </span>
       </td>
 
       <td className="block px-4 py-2 xl:table-cell xl:py-3">
-        <div className="flex items-center gap-3 whitespace-nowrap xl:justify-end">
+        <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 xl:justify-end [&>button]:whitespace-nowrap ${erased ? "hidden" : ""}`}>
           {busy && <LoaderCircle size={13} className="animate-spin text-gray-500" />}
           <button
             type="button"
@@ -471,6 +488,16 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
           >
             {active ? <><UserX size={13} /> Disable</> : <><UserCheck size={13} /> Enable</>}
           </button>
+          {!active && (
+            <button
+              type="button"
+              disabled={locked}
+              onClick={onErase}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 disabled:opacity-40"
+            >
+              <Eraser size={13} /> Erase data
+            </button>
+          )}
         </div>
       </td>
     </tr>

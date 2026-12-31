@@ -198,6 +198,10 @@ export const createUser = (user, options) => apiPost("/admin/users", user, optio
 export const updateUser = (userId, changes, options) =>
   apiPatch(`/admin/users/${encodeURIComponent(userId)}`, changes, options);
 
+/** Permanently removes a disabled user's name, email, phone contact and credentials. */
+export const eraseUserData = (userId, options) =>
+  apiPost(`/admin/users/${encodeURIComponent(userId)}/erase-personal-data`, undefined, options);
+
 /** Project assignment is the only thing that lets an engineer see a cluster. */
 export const assignProject = (userId, projectId, options) =>
   apiPut(
