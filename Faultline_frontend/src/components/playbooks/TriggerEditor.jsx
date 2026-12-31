@@ -43,11 +43,13 @@ export default function TriggerEditor({ playbook, data, clusterId, refetch, onCl
     <Drawer
       title={playbook ? `Triggers for ${playbook.name}` : "Set triggers"}
       subtitle="Faultline requests a run when it detects one of these. Someone still approves it."
+      dirty={Boolean(edited)}
+      busy={busy}
       onClose={onClose}
       onSubmit={save}
-      footer={(
+      footer={(close) => (
         <div className="flex justify-end gap-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Cancel</button>
+          <button type="button" className={secondaryButton} disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" className={primaryButton} disabled={busy || !selected || !edited}>{busy ? "Saving…" : "Save triggers"}</button>
         </div>
       )}

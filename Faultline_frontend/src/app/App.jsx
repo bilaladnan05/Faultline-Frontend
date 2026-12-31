@@ -25,7 +25,7 @@ import SubscribePage from "../pages/SubscribePage";
 import SubscriptionPage from "../pages/SubscriptionPage";
 import ClusterOnboardingPage from "../pages/ClusterOnboardingPage";
 import MFAPage from "../pages/MFAPage";
-import MfaSecurityPage from "../pages/MfaSecurityPage";
+import AccountSecurityPage from "../pages/AccountSecurityPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
 import AdminAuditPage from "../pages/admin/AdminAuditPage";
@@ -55,6 +55,7 @@ export default function App() {
               path="/payment/cancel"
               element={<PaymentReturnPage outcome="cancel" />}
             />
+            <Route path="/security/mfa" element={<Navigate to="/security" replace />} />
             <Route
               path="/change-password"
               element={
@@ -64,12 +65,12 @@ export default function App() {
               }
             />
             <Route
-              path="/security/mfa"
+              path="/security"
               element={
                 <RequireAuth>
                   <RequirePasswordChanged>
                     <AppLayout>
-                      <MfaSecurityPage />
+                      <AccountSecurityPage />
                     </AppLayout>
                   </RequirePasswordChanged>
                 </RequireAuth>

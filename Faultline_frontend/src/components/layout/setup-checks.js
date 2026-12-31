@@ -10,7 +10,7 @@ export function getSetupChecks({ mfaEnabled, clusters, slack, voice }) {
   const checks = [{
     label: "Account security",
     description: "Enable multi-factor authentication for your account.",
-    to: "/security/mfa",
+    to: "/security",
     state: mfaEnabled == null ? "unavailable" : mfaEnabled ? "ready" : "missing",
   }];
 

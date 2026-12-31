@@ -78,12 +78,12 @@ export function RequirePasswordChanged({ children }) {
   return children;
 }
 
-/** Holds accounts subject to mandatory MFA on the enrollment page. */
+/** Holds accounts subject to mandatory MFA on Account Security, where they set it up. */
 export function RequireMfaEnrolled({ children }) {
   const { isAuthenticated, mfaEnrollmentRequired, loading } = useAuth();
   if (loading) return <Verifying />;
   if (isAuthenticated && mfaEnrollmentRequired)
-    return <Navigate to="/security/mfa" replace />;
+    return <Navigate to="/security" replace />;
   return children;
 }
 

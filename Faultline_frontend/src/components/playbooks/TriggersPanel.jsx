@@ -82,9 +82,10 @@ export function TriggersPanel({ data, clusterId, canEdit, refetch, onCreate, onE
 }
 
 export function IncidentTypeEditor({ type, clusterId, refetch, onClose }) {
-  const [draft, setDraft] = useState(() => (type
+  const [initial] = useState(() => (type
     ? { name: type.name, description: type.description, category: type.category, classification: type.classification ?? "" }
     : EMPTY_TYPE));
+  const [draft, setDraft] = useState(initial);
   const { busy, error, run } = useAction(refetch);
   const change = (patch) => setDraft((current) => ({ ...current, ...patch }));
   const save = async () => {
@@ -99,11 +100,13 @@ export function IncidentTypeEditor({ type, clusterId, refetch, onClose }) {
   return (
     <Drawer
       title={type ? `Edit ${type.name}` : "New incident type"}
+      dirty={JSON.stringify(draft) !== JSON.stringify(initial)}
+      busy={busy}
       onClose={onClose}
       onSubmit={save}
-      footer={(
+      footer={(close) => (
         <div className="flex justify-end gap-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Cancel</button>
+          <button type="button" className={secondaryButton} disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Saving…" : type ? "Save changes" : "Create incident type"}</button>
         </div>
       )}

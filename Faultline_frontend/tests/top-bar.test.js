@@ -40,7 +40,7 @@ test("the home bell links confirmed setup gaps to the relevant settings", () => 
     voice: { data: { stale: false, configured: false } },
   });
   assert.deepEqual(checks.filter((check) => check.state === "missing").map((check) => check.to), [
-    "/security/mfa", "/clusters/onboarding", "/integrations", "/voice-agent",
+    "/security", "/clusters/onboarding", "/integrations", "/voice-agent",
   ]);
   assert.match(read("src/pages/DeploymentsPage.jsx"), /alertsControl=\{<SetupReminders clusters=\{registered\} \/>\}/);
 });

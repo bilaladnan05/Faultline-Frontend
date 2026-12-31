@@ -26,11 +26,13 @@ export default function RunRequest({ playbook, clusterId, clusterName, refetch, 
     <Drawer
       title={`Run ${playbook.name}`}
       subtitle="Nothing runs until the request is approved."
+      dirty={Object.values(variables).some(Boolean)}
+      busy={busy}
       onClose={onClose}
       onSubmit={submit}
-      footer={(
+      footer={(close) => (
         <div className="flex justify-end gap-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Cancel</button>
+          <button type="button" className={secondaryButton} disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Requesting…" : "Request run"}</button>
         </div>
       )}

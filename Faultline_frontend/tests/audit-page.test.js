@@ -36,7 +36,7 @@ test("audit filters are server-backed and records have a read-only detail dialog
   assert.match(page, /type="datetime-local"/);
   assert.match(page, /setSelected\(entry\)/);
   assert.match(page, /function AuditDetailDialog/);
-  assert.match(page, /labelledBy="audit-detail-title"/);
+  assert.match(page, /<Drawer title=\{entry\.action\} subtitle="Audit record"/);
   assert.match(page, /entry\.userAgent/);
   assert.match(page, /JSON\.stringify\(entry\.metadata \?\? \{\}, null, 2\)/);
   assert.doesNotMatch(page, /Save|Delete record|Edit record/);
