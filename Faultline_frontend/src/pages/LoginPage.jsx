@@ -96,6 +96,7 @@ export default function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
               className="account-access__input account-access__input--password"
             />
             <button
