@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ChevronDown, LoaderCircle, Pencil, PhoneCall, PhoneOff, Plus,
   RefreshCw, UserCheck, UserX, Users, X,
@@ -20,6 +20,8 @@ import { useAuth } from "../../auth/AuthContext";
 import { ROLES } from "../../auth/roles";
 import { useApiResource } from "../../hooks/useApiResource";
 import { AsyncSection } from "../ui/AsyncState";
+import { ConfirmDialog } from "../ui/Overlay";
+import { dangerButton } from "../ui/styles";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../../auth/passwordPolicy";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -67,6 +69,7 @@ export default function OnsiteEngineersCard({ clusters }) {
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState(null);
+  const [confirming, setConfirming] = useState(null);
 
   const engineers = useMemo(
     () =>
@@ -172,18 +175,18 @@ export default function OnsiteEngineersCard({ clusters }) {
 
   const toggleStatus = (engineer) => {
     const disabling = engineer.status === "active";
-    if (
-      disabling &&
-      !window.confirm(
-        `Disable ${engineer.name}?\n\nThey will no longer be able to sign in, and they are removed as an assigned SRE from every cluster. Enabling them again does not restore those SRE assignments.`,
-      )
-    )
-      return;
-    run(
+    const save = () => run(
       engineer.id,
       () => updateUser(engineer.id, { status: disabling ? "disabled" : "active" }),
       `${engineer.email} is now ${disabling ? "disabled" : "active"}.`,
     );
+    if (!disabling) return save();
+    return setConfirming({
+      title: `Disable ${engineer.name}?`,
+      body: "They will no longer be able to sign in, and they are removed as an assigned SRE from every cluster. Enabling them again does not restore those SRE assignments.",
+      label: "Disable engineer",
+      save,
+    });
   };
 
   const grant = (engineer, projectId) =>
@@ -194,6 +197,14 @@ export default function OnsiteEngineersCard({ clusters }) {
     );
 
   const revoke = (engineer, projectId) =>
+    setConfirming({
+      title: `Remove ${engineer.name} from ${clusterName(projectId)}?`,
+      body: "They will no longer see this cluster or receive its incident calls.",
+      label: "Remove access",
+      save: () => revokeAccess(engineer, projectId),
+    });
+
+  const revokeAccess = (engineer, projectId) =>
     run(
       engineer.id,
       async () => {
@@ -318,7 +329,7 @@ export default function OnsiteEngineersCard({ clusters }) {
                   {["Engineer", "Phone", "Cluster access", "Incident calls", "Status", ""].map((heading) => (
                     <th
                       key={heading}
-                      className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-400"
+                      className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500"
                     >
                       {heading}
                     </th>
@@ -353,6 +364,22 @@ export default function OnsiteEngineersCard({ clusters }) {
           </div>
         </AsyncSection>
       </div>
+
+      {confirming && (
+        <ConfirmDialog
+          title={confirming.title}
+          confirmLabel={confirming.label}
+          confirmClass={dangerButton}
+          busy={Boolean(busy)}
+          onConfirm={async () => {
+            await confirming.save();
+            setConfirming(null);
+          }}
+          onClose={() => { if (!busy) setConfirming(null); }}
+        >
+          {confirming.body}
+        </ConfirmDialog>
+      )}
     </section>
   );
 }
@@ -422,7 +449,7 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
 
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-3 whitespace-nowrap">
-          {busy && <LoaderCircle size={13} className="animate-spin text-gray-400" />}
+          {busy && <LoaderCircle size={13} className="animate-spin text-gray-500" />}
           <button
             type="button"
             disabled={locked}
@@ -450,6 +477,7 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
 /** One form for both create and edit; `engineer` present means edit. */
 function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit }) {
   const editing = Boolean(engineer);
+  const fieldId = useId();
   const [form, setForm] = useState(() => ({
     name: engineer?.name ?? "",
     email: engineer?.email ?? "",
@@ -511,14 +539,14 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
         <h3 className="text-sm font-bold text-gray-900">
           {editing ? `Edit ${engineer.name}` : "New onsite engineer"}
         </h3>
-        <button type="button" onClick={onCancel} aria-label="Close" className="text-gray-400 hover:text-gray-600">
+        <button type="button" onClick={onCancel} aria-label="Close" className="text-gray-500 hover:text-gray-600">
           <X size={16} />
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Full name">
-          <input value={form.name} onChange={set("name")} placeholder="Ahmed Khan" className={inputClass} />
+        <Field label="Full name" id={`${fieldId}-name`}>
+          <input id={`${fieldId}-name`} value={form.name} onChange={set("name")} placeholder="Ahmed Khan" className={inputClass} />
         </Field>
 
         {editing ? (
@@ -526,8 +554,9 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
             <p className="py-2 text-sm text-gray-700">{engineer.email}</p>
           </Field>
         ) : (
-          <Field label="Email address" error={emailError} hint="They sign in with this address.">
+          <Field label="Email address" id={`${fieldId}-email`} error={emailError} hint="They sign in with this address.">
             <input
+              id={`${fieldId}-email`}
               type="email"
               value={form.email}
               onChange={set("email")}
@@ -541,10 +570,12 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
         {editing && (
           <Field
             label="New password"
+            id={`${fieldId}-password`}
             error={passwordError}
             hint={`Leave blank to keep the current password. ${PASSWORD_POLICY_HINT}`}
           >
             <input
+              id={`${fieldId}-password`}
               type="password"
               value={form.password}
               onChange={set("password")}
@@ -563,10 +594,12 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
 
         <Field
           label="Phone number"
+          id={`${fieldId}-phone`}
           error={phoneError}
           hint="Required. Retell calls this number about incidents, so include the country code."
         >
           <input
+            id={`${fieldId}-phone`}
             type="tel"
             value={form.phone}
             onChange={set("phone")}
@@ -646,7 +679,7 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
   useEffect(() => {
     if (!open) return undefined;
     const close = (event) => {
-      const outside = event.type === "mousedown" && !rootRef.current?.contains(event.target);
+      const outside = event.type === "mousedown" && !rootRef.current?.contains(event.target) && !event.target.closest?.("dialog");
       if (outside || (event.type === "keydown" && event.key === "Escape")) setOpen(false);
     };
     document.addEventListener("mousedown", close);
@@ -676,16 +709,16 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
         onClick={() => setOpen((value) => !value)}
         className="flex w-full min-w-48 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-left text-xs hover:bg-gray-50"
       >
-        <span className={`min-w-0 [overflow-wrap:anywhere] ${chosen.length ? "font-medium text-gray-800" : "text-gray-400"}`}>
+        <span className={`min-w-0 [overflow-wrap:anywhere] ${chosen.length ? "font-medium text-gray-800" : "text-gray-500"}`}>
           {summary}
         </span>
-        <ChevronDown size={14} className={`shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={14} className={`shrink-0 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
         <div className="absolute left-0 z-20 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
           {clusters.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-gray-400">{noClustersLabel}</p>
+            <p className="px-3 py-2 text-xs text-gray-500">{noClustersLabel}</p>
           ) : (
             clusters.map((cluster) => (
               <label
@@ -702,7 +735,7 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
                 <span className="min-w-0 [overflow-wrap:anywhere]">
                   <span className="block">{cluster.name ?? cluster.id}</span>
                   {cluster.name && cluster.name !== cluster.id && (
-                    <span className="block font-mono text-[10px] text-gray-400">{cluster.id}</span>
+                    <span className="block font-mono text-[10px] text-gray-500">{cluster.id}</span>
                   )}
                 </span>
               </label>
@@ -714,15 +747,16 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
   );
 }
 
-function Field({ label, hint, error, children }) {
+function Field({ label, id, hint, error, children }) {
+  const Label = id ? "label" : "p";
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold text-gray-700">{label}</label>
+      <Label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-gray-700">{label}</Label>
       {children}
       {error ? (
         <p className="mt-1 text-xs text-red-600">{error}</p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-gray-400">{hint}</p>
+        <p className="mt-1 text-xs text-gray-500">{hint}</p>
       ) : null}
     </div>
   );
@@ -738,4 +772,4 @@ function Channel({ icon: Icon, label }) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm placeholder:text-gray-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500";

@@ -188,8 +188,7 @@ test("admins can start a confirmed cluster uninstall and follow its job", () => 
   assert.doesNotMatch(deployments, /window\.confirm/);
   assert.match(deployments, /onClick=\{\(\) => setConfirmingUninstall\(cluster\)\}/);
   assert.match(deployments, /<UninstallClusterDialog[\s\S]*onConfirm=\{uninstall\}/);
-  assert.match(dialog, /role="dialog"/);
-  assert.match(dialog, /aria-modal="true"/);
+  assert.match(dialog, /<Modal onClose=\{onCancel\} labelledBy=\{titleId\}/);
   assert.match(dialog, /const matches = typed\.trim\(\) === name/);
   assert.match(dialog, /disabled=\{!matches\}/);
   assert.match(dialog, /if \(matches\) onConfirm\(cluster\)/);

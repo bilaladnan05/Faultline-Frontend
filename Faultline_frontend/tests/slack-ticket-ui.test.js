@@ -76,9 +76,10 @@ test("Slack ticket lookup failure remains scoped and retryable", () => {
 });
 
 test("Slack not configured warning is an accessible popup", () => {
-  const html = renderToStaticMarkup(React.createElement(SlackNotConfiguredDialog, { onClose() {} }));
-  assert.match(html, /role="dialog"/);
-  assert.match(html, /aria-modal="true"/);
-  assert.match(html, /Slack is not configured/);
+  // The shared modal needs a browser, so inspect the element it is given.
+  const dialog = SlackNotConfiguredDialog({ onClose() {} });
+  assert.equal(dialog.type.name, "Modal");
+  const html = renderToStaticMarkup(React.createElement("div", null, dialog.props.children));
+  assert.match(html, new RegExp(`id="${dialog.props.labelledBy}"[^>]*>Slack is not configured`));
   assert.match(html, /Configure and enable Slack/);
 });

@@ -95,7 +95,7 @@ export default function AlertsPage() {
             {INCIDENT_SEVERITIES.map((severity) => (
               <div key={severity} className="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-3 py-1.5">
                 <span className="text-sm font-bold text-gray-900">{counts[severity] ?? 0}</span>
-                <span className="text-[11px] font-medium text-gray-400">{severity}</span>
+                <span className="text-[11px] font-medium text-gray-500">{severity}</span>
               </div>
             ))}
           </div>
@@ -147,7 +147,7 @@ export default function AlertsPage() {
                     (header) => (
                       <th
                         key={header}
-                        className="px-5 py-3 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap"
+                        className="px-5 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap"
                       >
                         {header}
                       </th>
@@ -169,11 +169,11 @@ export default function AlertsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <p className="font-semibold text-gray-900">{alert.service}</p>
-                        <p className="text-xs text-gray-400">{alert.classificationLabel}</p>
+                        <p className="text-xs text-gray-500">{alert.classificationLabel}</p>
                       </td>
                       <td className="px-5 py-4 max-w-sm text-gray-700">
                         <p className="truncate">{alert.summary}</p>
-                        <p className="text-[11px] text-gray-400">last seen {formatTimestamp(alert.lastSeen)}</p>
+                        <p className="text-[11px] text-gray-500">last seen {formatTimestamp(alert.lastSeen)}</p>
                       </td>
                       <td className="px-5 py-4">
                         <span className="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
@@ -184,7 +184,7 @@ export default function AlertsPage() {
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-1">
                           {sources.length === 0 ? (
-                            <span className="text-xs text-gray-400">—</span>
+                            <span className="text-xs text-gray-500">—</span>
                           ) : (
                             sources.map((source) => (
                               <span

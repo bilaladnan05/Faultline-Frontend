@@ -98,7 +98,7 @@ export default function ClusterOnboardingForm({ onSuccess }) {
         <div className="border-b border-gray-100 px-5 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600"><Server size={17} /></span>
-            <div><h2 className="text-sm font-bold text-gray-900">Cluster details</h2><p className="mt-0.5 text-xs text-gray-400">Enter the cluster identity and Kubernetes API address.</p></div>
+            <div><h2 className="text-sm font-bold text-gray-900">Cluster details</h2><p className="mt-0.5 text-xs text-gray-500">Enter the cluster identity and Kubernetes API address.</p></div>
           </div>
         </div>
 
@@ -108,17 +108,17 @@ export default function ClusterOnboardingForm({ onSuccess }) {
             <label className="block">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Cluster name</span>
               <input value={clusterName} onChange={(event) => setClusterName(event.target.value)} disabled={running} maxLength={63} autoComplete="off" placeholder="production-east" className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" />
-              <span className="mt-1.5 block text-xs text-gray-400">A recognizable name for dashboards and alerts.</span>
+              <span className="mt-1.5 block text-xs text-gray-500">A recognizable name for dashboards and alerts.</span>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-semibold text-gray-700">Kubernetes control-plane address <span className="font-normal text-gray-400">(optional)</span></span>
-              <div className="relative"><CircleDot size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={controlPlaneIp} onChange={(event) => setControlPlaneIp(event.target.value)} disabled={running} inputMode="text" autoComplete="off" placeholder="Use imported kubeconfig" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
-              <span className="mt-1.5 block text-xs text-gray-400">Leave blank to use the API address from the imported kubeconfig.</span>
+              <span className="mb-1.5 block text-xs font-semibold text-gray-700">Kubernetes control-plane address <span className="font-normal text-gray-500">(optional)</span></span>
+              <div className="relative"><CircleDot size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" /><input value={controlPlaneIp} onChange={(event) => setControlPlaneIp(event.target.value)} disabled={running} inputMode="text" autoComplete="off" placeholder="Use imported kubeconfig" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
+              <span className="mt-1.5 block text-xs text-gray-500">Leave blank to use the API address from the imported kubeconfig.</span>
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Faultline ingestion address</span>
-              <div className="relative"><Network size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={ingestionEndpoint} onChange={(event) => setEditedEndpoint(event.target.value)} disabled={running} inputMode="url" autoComplete="off" placeholder="http://10.8.0.2:3001" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
-              <span className="mt-1.5 block text-xs text-gray-400">The Faultline server’s WireGuard address. Change it if this cluster connects another way; pods can’t use localhost.</span>
+              <div className="relative"><Network size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" /><input value={ingestionEndpoint} onChange={(event) => setEditedEndpoint(event.target.value)} disabled={running} inputMode="url" autoComplete="off" placeholder="http://10.8.0.2:3001" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
+              <span className="mt-1.5 block text-xs text-gray-500">The Faultline server’s WireGuard address. Change it if this cluster connects another way; pods can’t use localhost.</span>
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Cluster access file</span>
@@ -142,13 +142,13 @@ export default function ClusterOnboardingForm({ onSuccess }) {
                 }}
                 className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:bg-gray-50"
               />
-              <span className="mt-1.5 block text-xs text-gray-400">Select the kubeconfig exported by this cluster{kubeconfigName ? ` (${kubeconfigName})` : ""}. It is sent only to your authenticated Faultline API and stored privately.</span>
+              <span className="mt-1.5 block text-xs text-gray-500">Select the kubeconfig exported by this cluster{kubeconfigName ? ` (${kubeconfigName})` : ""}. It is sent only to your authenticated Faultline API and stored privately.</span>
             </label>
           </div>
 
           <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2.5"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-blue-600" /><p className="text-xs leading-5 text-blue-800">Faultline accepts only an embedded-certificate kubeconfig. Executable plugins, external credential files, proxy settings, and disabled TLS verification are rejected.</p></div>
           <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
-            <p className="hidden text-xs text-gray-400 sm:block">After completion, the form resets so you can onboard another cluster.</p>
+            <p className="hidden text-xs text-gray-500 sm:block">After completion, the form resets so you can onboard another cluster.</p>
             <button type="submit" disabled={submitting || running} className="ml-auto flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{submitting || running ? <><LoaderCircle size={15} className="animate-spin" /> Connecting…</> : <>Connect cluster <ArrowRight size={15} /></>}</button>
           </div>
         </form>
@@ -156,9 +156,9 @@ export default function ClusterOnboardingForm({ onSuccess }) {
 
       <aside className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-bold text-gray-900">What happens next</h2>
-        <p className="mt-1 text-xs leading-5 text-gray-400">Setup usually takes a few minutes.</p>
+        <p className="mt-1 text-xs leading-5 text-gray-500">Setup usually takes a few minutes.</p>
         <ol className="mt-5 space-y-5">
-          {steps.map(({ icon: Icon, title, detail }, index) => <li key={title} className="relative flex gap-3">{index < steps.length - 1 && <span className="absolute left-[15px] top-8 h-8 w-px bg-gray-200" />}<span className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500"><Icon size={14} /></span><div><p className="text-xs font-semibold text-gray-800">{index + 1}. {title}</p><p className="mt-0.5 text-xs leading-5 text-gray-400">{detail}</p></div></li>)}
+          {steps.map(({ icon: Icon, title, detail }, index) => <li key={title} className="relative flex gap-3">{index < steps.length - 1 && <span className="absolute left-[15px] top-8 h-8 w-px bg-gray-200" />}<span className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-500"><Icon size={14} /></span><div><p className="text-xs font-semibold text-gray-800">{index + 1}. {title}</p><p className="mt-0.5 text-xs leading-5 text-gray-500">{detail}</p></div></li>)}
         </ol>
       </aside>
     </div>

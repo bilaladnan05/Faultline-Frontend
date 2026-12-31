@@ -11,7 +11,7 @@ import { AlertTriangle, Inbox, Loader2, Lock, RefreshCw, WifiOff } from "lucide-
 
 export function LoadingState({ label = "Loading…", className = "" }) {
   return (
-    <div className={`flex items-center justify-center gap-3 py-16 text-gray-400 ${className}`}>
+    <div className={`async-state flex items-center justify-center gap-3 py-16 text-gray-500 ${className}`}>
       <Loader2 size={20} className="animate-spin" />
       <span className="text-sm">{label}</span>
     </div>
@@ -20,10 +20,10 @@ export function LoadingState({ label = "Loading…", className = "" }) {
 
 export function EmptyState({ title, hint, icon: Icon = Inbox, className = "" }) {
   return (
-    <div className={`flex flex-col items-center justify-center py-16 text-gray-400 ${className}`}>
+    <div className={`async-state flex flex-col items-center justify-center py-16 text-gray-500 ${className}`}>
       <Icon size={36} className="mb-3 opacity-30" />
       <p className="text-sm font-medium text-gray-500">{title}</p>
-      {hint && <p className="text-xs mt-1 text-gray-400 max-w-md text-center">{hint}</p>}
+      {hint && <p className="text-xs mt-1 text-gray-500 max-w-md text-center">{hint}</p>}
     </div>
   );
 }
@@ -74,7 +74,7 @@ function describe(error) {
 export function ErrorState({ error, onRetry, className = "" }) {
   const { title, detail, icon: Icon } = describe(error);
   return (
-    <div className={`flex flex-col items-center justify-center py-14 px-6 text-center ${className}`}>
+    <div className={`async-state flex flex-col items-center justify-center py-14 px-6 text-center ${className}`}>
       <Icon size={32} className="text-red-400 mb-3" />
       <p className="text-sm font-semibold text-gray-800">{title}</p>
       {detail && <p className="text-xs text-gray-500 mt-1.5 max-w-lg leading-relaxed">{detail}</p>}

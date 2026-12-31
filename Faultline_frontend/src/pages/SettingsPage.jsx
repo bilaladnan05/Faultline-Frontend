@@ -40,7 +40,7 @@ export default function SettingsPage() {
         {SETTINGS_SECTIONS.map((section) => (
           <div key={section.title} className="bg-white rounded-xl border border-gray-200 shadow-sm">
             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-              <section.icon size={15} className="text-gray-400" />
+              <section.icon size={15} className="text-gray-500" />
               <h2 className="text-sm font-bold text-gray-900">{section.title}</h2>
             </div>
             <div className="divide-y divide-gray-50">
@@ -48,7 +48,7 @@ export default function SettingsPage() {
                 <div key={row.key} className="flex items-center justify-between px-5 py-3.5">
                   <div>
                     <p className="text-sm font-semibold text-gray-900">{row.label}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{row.desc}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{row.desc}</p>
                   </div>
                   <button
                     onClick={() => toggle(row.key)}
@@ -64,16 +64,16 @@ export default function SettingsPage() {
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
           <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
-            <Palette size={15} className="text-gray-400" />
+            <Palette size={15} className="text-gray-500" />
             <h2 className="text-sm font-bold text-gray-900">Appearance & Region</h2>
           </div>
           <div className="flex items-center justify-between px-5 py-3.5">
             <div>
               <p className="text-sm font-semibold text-gray-900">Timezone</p>
-              <p className="text-xs text-gray-400 mt-0.5">Used for timestamps across incidents and reports</p>
+              <p className="text-xs text-gray-500 mt-0.5">Used for timestamps across incidents and reports</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600 border border-gray-200 rounded-lg px-3 py-1.5">
-              <Globe size={13} className="text-gray-400" />
+              <Globe size={13} className="text-gray-500" />
               UTC-05:00 (Eastern)
             </div>
           </div>

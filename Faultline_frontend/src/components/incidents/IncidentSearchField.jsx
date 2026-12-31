@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 export default function IncidentSearchField({ label, value, onChange }) {
   return (
     <label className="relative max-w-full">
-      <Search size={14} className="absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
+      <Search size={14} className="absolute left-3 top-2.5 text-gray-500" aria-hidden="true" />
       <input
         type="search"
         value={value}

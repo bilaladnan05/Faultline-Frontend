@@ -13,8 +13,8 @@ test("the shared top bar exposes working navigation controls", () => {
   assert.match(topBar, /navigate\(term \? `\/ledger\?search=/);
   assert.match(topBar, /onClick=\{\(\) => navigate\("\/alerts"\)\}/);
   assert.match(topBar, /aria-label="Breadcrumb"/);
-  assert.match(topBar, /role="dialog"/);
-  assert.match(topBar, /event\.key === "Escape"/);
+  assert.match(topBar, /<Modal onClose=\{\(\) => setShowHelp\(false\)\} labelledBy="topbar-help-title"/);
+  assert.match(topBar, /unresolved\.data > 0 && <span/);
 });
 
 test("global search is consumed by the incident ledger", () => {

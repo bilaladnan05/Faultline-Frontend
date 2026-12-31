@@ -36,7 +36,7 @@ export default function RuntimeMetricChart({ query }) {
           </div>
           <div>
             <h2 id="runtime-metrics-title" className="text-sm font-bold text-gray-900">Runtime metrics</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Five-minute buckets from the last hour. Only metrics with samples are shown.</p>
+            <p className="text-xs text-gray-500 mt-0.5">Five-minute buckets from the last hour. Only metrics with samples are shown.</p>
           </div>
         </div>
         {available.length > 0 && (
@@ -78,7 +78,7 @@ export default function RuntimeMetricChart({ query }) {
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <p className="text-sm font-bold text-gray-900">{metricLabel(active.metricName)}</p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-gray-500 mt-0.5">
                   {chart.seriesCount} resource {chart.seriesCount === 1 ? "series" : "series"} combined
                 </p>
               </div>

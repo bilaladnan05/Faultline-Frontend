@@ -16,7 +16,7 @@ export default function IncidentReportExport({ incidentId }) {
         incidentId,
         format,
         onSuccess: () => showToast(`${format.toUpperCase()} report downloaded.`),
-        onError: () => showToast(`Could not export ${format.toUpperCase()} report.`),
+        onError: () => showToast(`Could not export ${format.toUpperCase()} report.`, "error"),
       });
     } catch {
       // Feedback is scoped to the toast; the incident and report stay mounted.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Eye,
   Filter,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import TopBar from "../../components/layout/TopBar";
 import { AsyncSection, StaleBanner } from "../../components/ui/AsyncState";
+import { Modal } from "../../components/ui/Overlay";
 import { useApiResource } from "../../hooks/useApiResource";
 import { listAuditLog } from "../../api/endpoints";
 
@@ -162,9 +163,9 @@ export default function AdminAuditPage() {
         >
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-              <Filter size={15} className="text-gray-400" /> Filters
+              <Filter size={15} className="text-gray-500" /> Filters
             </h2>
-            <span className="flex items-center gap-1.5 text-xs text-gray-400">
+            <span className="flex items-center gap-1.5 text-xs text-gray-500">
               <Lock size={12} /> Read-only
             </span>
           </div>
@@ -258,12 +259,12 @@ export default function AdminAuditPage() {
             <table className="w-full min-w-[900px] text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr className="text-left">
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">When</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actor</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Action</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Resource</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Details</th>
-                  <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-400 uppercase tracking-wider">Record</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">When</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Actor</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Action</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Resource</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Details</th>
+                  <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-wider">Record</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -274,7 +275,7 @@ export default function AdminAuditPage() {
                     </td>
                     <td className="px-4 py-3">
                       <p className="text-gray-900 font-medium">{entry.actor}</p>
-                      {entry.ip && <p className="text-xs text-gray-400">{entry.ip}</p>}
+                      {entry.ip && <p className="text-xs text-gray-500">{entry.ip}</p>}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -284,7 +285,7 @@ export default function AdminAuditPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-600">
-                      <span className="text-gray-400">{entry.resourceType}</span>
+                      <span className="text-gray-500">{entry.resourceType}</span>
                       {entry.resourceId ? ` · ${entry.resourceId}` : ""}
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-500 max-w-xs">
@@ -328,14 +329,6 @@ function FilterField({ label, children }) {
 }
 
 function AuditDetailDialog({ entry, onClose }) {
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
-
   const details = [
     ["Audit ID", entry.id],
     ["Organization ID", entry.organizationId],
@@ -351,21 +344,14 @@ function AuditDetailDialog({ entry, onClose }) {
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <Modal
+      onClose={onClose}
+      labelledBy="audit-detail-title"
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl"
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="audit-detail-title"
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl"
-      >
         <header className="sticky top-0 flex items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Audit record</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Audit record</p>
             <h2 id="audit-detail-title" className="mt-1 text-lg font-bold text-gray-900">
               {entry.action}
             </h2>
@@ -374,7 +360,7 @@ function AuditDetailDialog({ entry, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close audit details"
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
           >
             <X size={18} />
           </button>
@@ -383,19 +369,18 @@ function AuditDetailDialog({ entry, onClose }) {
           <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
             {details.map(([label, value]) => (
               <div key={label} className={label === "User agent" ? "sm:col-span-2" : ""}>
-                <dt className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{label}</dt>
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{label}</dt>
                 <dd className="mt-1 break-all text-sm text-gray-800">{value || "—"}</dd>
               </div>
             ))}
           </dl>
           <div>
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Metadata</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Metadata</h3>
             <pre className="mt-2 overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs leading-relaxed text-gray-700">
               {JSON.stringify(entry.metadata ?? {}, null, 2)}
             </pre>
           </div>
         </div>
-      </section>
-    </div>
+    </Modal>
   );
 }

@@ -17,7 +17,7 @@ export default function SystemSummaryExport({ filters }) {
       downloadBlob(result.blob, result.filename);
       showToast("System summary PDF downloaded.");
     } catch {
-      showToast("Could not export the system summary PDF.");
+      showToast("Could not export the system summary PDF.", "error");
     } finally {
       pendingRef.current = false;
       setPending(false);

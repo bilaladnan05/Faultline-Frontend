@@ -39,7 +39,7 @@ export default function ForbiddenPage() {
           )}
         </p>
         {user && (
-          <p className="text-xs text-gray-400 mt-3">
+          <p className="text-xs text-gray-500 mt-3">
             Signed in as {user.email} · {roleLabel(user.role)}
           </p>
         )}

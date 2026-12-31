@@ -28,7 +28,7 @@ export default function IncidentProgress({ steps }) {
               <StepMarker done={step.done} current={current} />
               <span
                 className={`mt-2 text-[10px] font-bold uppercase tracking-wider ${
-                  current ? "text-blue-700" : step.done ? "text-gray-700" : "text-gray-400"
+                  current ? "text-blue-700" : step.done ? "text-gray-700" : "text-gray-500"
                 }`}
               >
                 {step.label}

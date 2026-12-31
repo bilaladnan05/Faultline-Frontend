@@ -3,12 +3,17 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { iconButton, secondaryButton } from "./styles";
 
-function Modal({ className, onClose, labelledBy, children }) {
+export function Modal({ className, onClose, labelledBy, children }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
     if (!dialog.open) dialog.showModal();
-    return () => dialog.close();
+    dialog.querySelector("[data-autofocus]")?.focus();
+    return () => {
+      dialog.close();
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
   return createPortal(
     <dialog
@@ -25,6 +30,7 @@ function Modal({ className, onClose, labelledBy, children }) {
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
+        event.stopPropagation();
         onClose();
       }}
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}

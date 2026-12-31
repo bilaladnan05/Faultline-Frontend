@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { adaptIncident, classificationLabel, formatTimestamp } from "../api/adapters";
 import {
   INCIDENT_CLASSIFICATIONS,
@@ -202,11 +202,17 @@ function ClusterLedger({ cluster }) {
                         {formatTimestamp(entry.firstSeen)}
                       </td>
                       <td className="px-5 py-3">
-                        <p className="font-semibold text-gray-900">{entry.title}</p>
+                        <Link
+                          to={`/incidents/${encodeURIComponent(entry.id)}`}
+                          onClick={(event) => event.stopPropagation()}
+                          className="rounded font-semibold text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        >
+                          {entry.title}
+                        </Link>
                         <p className="text-xs text-gray-600 mt-0.5 max-w-md line-clamp-2" title={entry.reasonSummary}>
                           {entry.reasonSummary}
                         </p>
-                        <p className="font-mono text-xs text-gray-400">{entry.id}</p>
+                        <p className="font-mono text-xs text-gray-500">{entry.id}</p>
                       </td>
                       <td className="px-5 py-3 text-gray-600">{entry.classificationLabel}</td>
                       <td className="px-5 py-3 text-gray-600">{entry.service}</td>
@@ -218,7 +224,7 @@ function ClusterLedger({ cluster }) {
                         <StatusPill status={entry.rawStatus} />
                       </td>
                       <td
-                        className="px-5 py-3 font-mono text-xs text-gray-400 max-w-56 truncate"
+                        className="px-5 py-3 font-mono text-xs text-gray-500 max-w-56 truncate"
                         title={entry.correlationKey}
                       >
                         {entry.correlationKey}

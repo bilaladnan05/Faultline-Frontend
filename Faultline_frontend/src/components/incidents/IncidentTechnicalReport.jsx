@@ -28,7 +28,7 @@ export default function IncidentTechnicalReport({ query, incidentId }) {
           </p>
         </div>
         <div className="flex flex-col sm:items-end gap-2">
-          <p className="text-[10px] text-gray-400 whitespace-nowrap">Generated {formatTimestamp(report.generatedAt)}</p>
+          <p className="text-[10px] text-gray-500 whitespace-nowrap">Generated {formatTimestamp(report.generatedAt)}</p>
           <IncidentReportExport incidentId={incidentId ?? report.incident.id} />
         </div>
       </header>
@@ -83,9 +83,9 @@ export default function IncidentTechnicalReport({ query, incidentId }) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Service</th>
-                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-400 uppercase tracking-wider">Observed</th>
+                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Service</th>
+                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" className="pb-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Observed</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -93,10 +93,10 @@ export default function IncidentTechnicalReport({ query, incidentId }) {
                     <tr key={`${service.service}-${service.observedAt ?? "latest"}`} className="border-b border-gray-50 last:border-0">
                       <td className="py-2.5 pr-3 font-medium text-gray-800">
                         {service.service}
-                        {service.summary && <span className="block text-xs font-normal text-gray-400 mt-0.5">{service.summary}</span>}
+                        {service.summary && <span className="block text-xs font-normal text-gray-500 mt-0.5">{service.summary}</span>}
                       </td>
                       <td className="py-2.5 pr-3"><StatusPill status={service.status} label={titleCase(service.status)} /></td>
-                      <td className="py-2.5 text-xs text-gray-400 whitespace-nowrap">{formatTimestamp(service.observedAt)}</td>
+                      <td className="py-2.5 text-xs text-gray-500 whitespace-nowrap">{formatTimestamp(service.observedAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -125,7 +125,7 @@ export default function IncidentTechnicalReport({ query, incidentId }) {
         )}
       </ReportSection>
 
-      <p className="text-xs text-gray-400 border-t border-gray-100 pt-4">
+      <p className="text-xs text-gray-500 border-t border-gray-100 pt-4">
         The normalized incident timeline is shown in the Evidence tab to avoid displaying it twice.
       </p>
     </article>
@@ -137,10 +137,10 @@ function ReportSection({ title, icon: Icon, detail, children }) {
     <section className="border border-gray-200 rounded-xl p-4 sm:p-5 bg-white" aria-label={title}>
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2">
-          {Icon && <Icon size={15} className="text-gray-400" aria-hidden="true" />}
+          {Icon && <Icon size={15} className="text-gray-500" aria-hidden="true" />}
           <h3 className="text-sm font-bold text-gray-900">{title}</h3>
         </div>
-        {detail && <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{detail}</span>}
+        {detail && <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{detail}</span>}
       </div>
       {children}
     </section>
@@ -148,11 +148,11 @@ function ReportSection({ title, icon: Icon, detail, children }) {
 }
 
 function Definition({ label, value }) {
-  return <div className="bg-gray-50 border border-gray-100 rounded-lg p-3"><dt className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</dt><dd className="text-sm text-gray-700 mt-1">{value}</dd></div>;
+  return <div className="bg-gray-50 border border-gray-100 rounded-lg p-3"><dt className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</dt><dd className="text-sm text-gray-700 mt-1">{value}</dd></div>;
 }
 
 function Metric({ label, value }) {
-  return <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 min-w-0"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</p><p className="text-xl font-bold text-gray-900 font-mono mt-1 truncate">{value}</p></div>;
+  return <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 min-w-0"><p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</p><p className="text-xl font-bold text-gray-900 font-mono mt-1 truncate">{value}</p></div>;
 }
 
 function RemediationList({ title, entries }) {
@@ -161,7 +161,7 @@ function RemediationList({ title, entries }) {
   return (
     <section aria-label={title}>
       <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{title}</h4>
-      {entries.length === 0 ? <p className="text-xs text-gray-400 border border-dashed border-gray-200 rounded-lg p-3">None recorded.</p> : (
+      {entries.length === 0 ? <p className="text-xs text-gray-500 border border-dashed border-gray-200 rounded-lg p-3">None recorded.</p> : (
         <div className="space-y-2">
           <RemediationEntries entries={visible} />
           {remaining.length > 0 && <details className="border border-gray-200 rounded-lg p-3"><summary className="text-xs font-semibold text-blue-600 cursor-pointer">Show {remaining.length} more actions</summary><div className="space-y-2 mt-3"><RemediationEntries entries={remaining} /></div></details>}
@@ -182,7 +182,7 @@ function FindingEntries({ findings }) {
 }
 
 function RemediationEntries({ entries }) {
-  return entries.map((entry) => <div key={entry.id} className="border border-gray-200 rounded-lg p-3"><div className="flex items-start justify-between gap-3"><p className="text-sm font-semibold text-gray-900">{entry.title}</p>{entry.occurredAt && <time className="text-[10px] text-gray-400 whitespace-nowrap">{formatTimestamp(entry.occurredAt)}</time>}</div>{entry.description && <p className="text-xs text-gray-600 leading-relaxed mt-1">{entry.description}</p>}</div>);
+  return entries.map((entry) => <div key={entry.id} className="border border-gray-200 rounded-lg p-3"><div className="flex items-start justify-between gap-3"><p className="text-sm font-semibold text-gray-900">{entry.title}</p>{entry.occurredAt && <time className="text-[10px] text-gray-500 whitespace-nowrap">{formatTimestamp(entry.occurredAt)}</time>}</div>{entry.description && <p className="text-xs text-gray-600 leading-relaxed mt-1">{entry.description}</p>}</div>);
 }
 
 function ReportSkeleton() {

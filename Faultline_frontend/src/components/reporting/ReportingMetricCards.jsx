@@ -24,8 +24,8 @@ export default function ReportingMetricCards({ query }) {
         {cards.map(({ label, value, icon: Icon }) => (
           <div key={label} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</p>
-              <Icon size={14} className="text-gray-400 flex-shrink-0" aria-hidden="true" />
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</p>
+              <Icon size={14} className="text-gray-500 flex-shrink-0" aria-hidden="true" />
             </div>
             <p className="text-2xl font-bold text-gray-900 mt-2 font-mono truncate">{value}</p>
           </div>
