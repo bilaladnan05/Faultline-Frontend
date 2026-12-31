@@ -43,6 +43,7 @@ jobs:
             --config p/javascript --config p/react --config p/secrets \
             --exclude tests .
 
+  image-scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
