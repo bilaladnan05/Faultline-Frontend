@@ -33,7 +33,16 @@ jobs:
       - working-directory: Faultline_frontend
         run: npm run build
 
-  image-scan:
+  code-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan source code
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.190.0 semgrep scan --metrics=off --error --severity ERROR \
+            --config p/javascript --config p/react --config p/secrets \
+            --exclude tests .
+
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +62,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, image-scan]
+    needs: [verify, code-scan, image-scan]
     runs-on: ubuntu-24.04-arm
     environment: production
     permissions:
