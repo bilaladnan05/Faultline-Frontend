@@ -132,21 +132,21 @@ function RuntimeTelemetry({ clusterId }) {
 
         <div className="flex gap-3 flex-wrap bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
           <label className="flex flex-col gap-1 min-w-52">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Application</span>
+            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Application</span>
             <select aria-label="Application workload" value={selectedApplication} onChange={(event) => setRequestedApplication(event.target.value)} className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
               <option value="">All applications ({applicationLogCount})</option>
               {applications.map((item) => <option key={item.value} value={item.value}>{item.value} ({item.count})</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1 min-w-44">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Severity</span>
+            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Severity</span>
             <select aria-label="Severity" value={severity} onChange={(event) => setSeverity(event.target.value)} className="px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white">
               <option value="">All severities</option>
               {LOG_SEVERITIES.map((value) => <option key={value}>{value}</option>)}
             </select>
           </label>
           <label className="relative flex-1 min-w-56 self-end">
-            <Search size={14} className="absolute left-3 top-2.5 text-gray-400" />
+            <Search size={14} className="absolute left-3 top-2.5 text-gray-500" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filter loaded telemetry" className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg" />
           </label>
         </div>

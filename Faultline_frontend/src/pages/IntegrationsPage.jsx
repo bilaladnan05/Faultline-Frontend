@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, MessageSquare, Plus, Save, Trash2, XCircle } from "lucide-react";
 import { createSlackIntegration, getClusterSlackChannels, getSlackIntegration, listClusters, updateClusterSlackMapping, updateSlackIntegration } from "../api/endpoints";
 import TopBar from "../components/layout/TopBar";
+import { ConfirmDialog } from "../components/ui/Overlay";
+import { dangerButton } from "../components/ui/styles";
 import { useApiResource } from "../hooks/useApiResource";
 
 export default function IntegrationsPage() {
@@ -44,7 +46,7 @@ function ClusterCommunicationsCard({ slackRevision }) {
     </div>}
     {channelResource.loading && activeId && <p className="mt-3 text-xs text-gray-500">Loading available Slack channels…</p>}
     {channelResource.error && <div className="mt-3 text-sm text-red-600">{channelResource.error.message}<button type="button" onClick={channelResource.refetch} className="ml-2 font-semibold text-blue-600 hover:underline">Retry</button></div>}
-    {message && <p className={`mt-3 text-sm ${message.type === "success" ? "text-green-600" : "text-red-600"}`}>{message.text}</p>}
+    {message && <p role={message.type === "success" ? "status" : "alert"} className={`mt-3 text-sm ${message.type === "success" ? "text-green-700" : "text-red-600"}`}>{message.text}</p>}
     <p className="mt-3 text-xs text-gray-500">Only channels the Slack bot has joined are available. Invite the bot in Slack, then reload this page to map another channel.</p>
     {clusters.data?.length > 0 && <div className="mt-5 overflow-hidden rounded-lg border border-gray-200">
       <div className="border-b border-gray-200 bg-gray-50 px-4 py-3"><h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">Current cluster routing</h3></div>
@@ -64,6 +66,7 @@ function SlackIntegrationCard({ onChanged }) {
   const [routes, setRoutes] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
+  const [confirmingDisable, setConfirmingDisable] = useState(false);
   const configured = Boolean(resource.data?.botTokenConfigured && resource.data?.slackIncidentChannelId);
 
   useEffect(() => {
@@ -86,13 +89,17 @@ function SlackIntegrationCard({ onChanged }) {
     finally { setSaving(false); }
   };
 
-  const toggle = async (nextEnabled) => {
-    setEnabled(nextEnabled); setMessage(null);
-    if (nextEnabled || !resource.data?.updatedAt) return;
-    setSaving(true);
+  const toggle = (nextEnabled) => {
+    setMessage(null);
+    if (!nextEnabled && resource.data?.slackEnabled) setConfirmingDisable(true);
+    else setEnabled(nextEnabled);
+  };
+
+  const disable = async () => {
+    setEnabled(false); setSaving(true);
     try { await updateSlackIntegration({ slackEnabled: false }); setMessage({ type: "success", text: "Slack integration disabled." }); await resource.refetch(); onChanged?.(); }
     catch (error) { setEnabled(true); setMessage({ type: "error", text: error.message || "Could not disable Slack integration." }); }
-    finally { setSaving(false); }
+    finally { setSaving(false); setConfirmingDisable(false); }
   };
 
   const updateRoute = (index, field, value) => setRoutes((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item));
@@ -102,9 +109,12 @@ function SlackIntegrationCard({ onChanged }) {
     {!resource.loading && !resource.error && <div className={`mt-4 flex items-start gap-2 rounded-lg border px-3 py-3 ${configured ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>{configured ? <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-green-600" /> : <XCircle size={17} className="mt-0.5 shrink-0 text-amber-600" />}<div><p className={`text-sm font-semibold ${configured ? "text-green-800" : "text-amber-800"}`}>{configured ? "Slack is configured" : "Slack configuration is incomplete"}</p><p className="mt-0.5 text-xs text-gray-600">{configured ? `Incident notifications are configured for channel ${resource.data.slackIncidentChannelId}.` : "Add a bot token and default incident channel to complete the connection."}{configured && !enabled ? " The integration is currently disabled." : ""}</p></div></div>}
     {resource.loading ? <p className="text-sm text-gray-500 mt-5">Loading Slack configuration…</p> : resource.error ? <div className="mt-5 text-sm text-red-600">{resource.error.message}<button type="button" onClick={resource.refetch} className="ml-2 font-semibold">Retry</button></div> : <form onSubmit={save} className={`mt-5 space-y-4 ${!enabled ? "opacity-60" : ""}`}>
       <fieldset disabled={!enabled || saving} className="space-y-4"><div className="grid grid-cols-1 lg:grid-cols-2 gap-4"><label className="text-xs font-semibold text-gray-700">Bot User OAuth Token<input type="password" autoComplete="new-password" value={token} onChange={(event) => setToken(event.target.value)} placeholder={resource.data?.botTokenConfigured ? "Configured — leave blank to keep" : "xoxb-…"} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:bg-gray-100" /></label><label className="text-xs font-semibold text-gray-700">Default Incident Channel ID<input value={channel} onChange={(event) => setChannel(event.target.value)} placeholder="C0123456789" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:bg-gray-100" /></label></div><div><div className="flex items-center justify-between"><h3 className="text-xs font-bold text-gray-700">Service channel routing</h3><button type="button" onClick={() => setRoutes((items) => [...items, { service: "", channelId: "" }])} className="flex items-center gap-1 text-xs font-semibold text-blue-600 disabled:cursor-not-allowed disabled:text-gray-400"><Plus size={14} />Add rule</button></div><div className="mt-2 space-y-2">{routes.length ? routes.map((route, index) => <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2"><input aria-label={`Service ${index + 1}`} value={route.service} onChange={(event) => updateRoute(index, "service", event.target.value)} placeholder="checkout-api" className="rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:bg-gray-100" /><input aria-label={`Channel ${index + 1}`} value={route.channelId} onChange={(event) => updateRoute(index, "channelId", event.target.value)} placeholder="C0123456789" className="rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:bg-gray-100" /><button type="button" aria-label={`Remove rule ${index + 1}`} onClick={() => setRoutes((items) => items.filter((_, itemIndex) => itemIndex !== index))} className="p-2 text-red-500 disabled:cursor-not-allowed disabled:text-gray-400"><Trash2 size={16} /></button></div>) : <p className="text-xs text-gray-500">No service-specific routes. Incidents use the default channel.</p>}</div></div></fieldset>
-      {message && <p className={`text-sm ${message.type === "success" ? "text-green-600" : "text-red-600"}`}>{message.text}</p>}
+      {message && <p role={message.type === "success" ? "status" : "alert"} className={`text-sm ${message.type === "success" ? "text-green-700" : "text-red-600"}`}>{message.text}</p>}
       <button disabled={!enabled || saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-gray-300"><Save size={15} />{saving ? "Saving…" : configured ? "Update Connection" : "Connect Slack"}</button>
     </form>}
+    {confirmingDisable && <ConfirmDialog title="Turn off Slack?" confirmLabel="Turn off Slack" confirmClass={dangerButton} busy={saving} onConfirm={disable} onClose={() => { if (!saving) setConfirmingDisable(false); }}>
+      New incidents will not be posted to Slack until you turn it back on. Your settings are kept.
+    </ConfirmDialog>}
   </section>;
 }
 

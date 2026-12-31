@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={submit} className="space-y-4">
               {error && <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"><AlertCircle size={14} />{error}</div>}
               <PasswordField label="New password" value={password} onChange={setPassword} show={show} toggle={() => setShow((value) => !value)} />
-              <p className={`text-xs ${policyError ? "text-red-600" : "text-gray-400"}`}>{policyError || PASSWORD_POLICY_HINT}</p>
+              <p className={`text-xs ${policyError ? "text-red-600" : "text-gray-500"}`}>{policyError || PASSWORD_POLICY_HINT}</p>
               <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} show={show} />
               {confirm && confirm !== password && <p className="text-xs text-red-600">The passwords do not match.</p>}
               <button disabled={!valid} className={primaryClass}>{busy ? "Resetting…" : "Reset password"}</button>
@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
 }
 
 function PasswordField({ label, value, onChange, show, toggle }) {
-  return <label className="block text-sm font-medium text-gray-700">{label}<div className="relative mt-1.5"><input type={show ? "text" : "password"} autoComplete="new-password" value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-gray-200 px-4 py-2.5 pr-10 font-normal focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />{toggle && <button type="button" onClick={toggle} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>}</div></label>;
+  return <label className="block text-sm font-medium text-gray-700">{label}<div className="relative mt-1.5"><input type={show ? "text" : "password"} autoComplete="new-password" value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-gray-200 px-4 py-2.5 pr-10 font-normal focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />{toggle && <button type="button" onClick={toggle} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>}</div></label>;
 }
 
 const primaryClass = "w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60";

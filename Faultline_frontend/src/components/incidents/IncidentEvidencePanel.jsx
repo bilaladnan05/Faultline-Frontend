@@ -57,7 +57,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
                 <div className="flex gap-2 items-center flex-wrap">
                   <StatusPill status={item.severity} />
                   <span className="text-xs font-semibold text-gray-700">{classificationLabel(item.classification)}</span>
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{sourceLabel(item.source)}</span>
+                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{sourceLabel(item.source)}</span>
                 </div>
                 <p className="text-sm font-medium text-gray-800 mt-1">{item.summary}</p>
                 <p className="text-[10px] text-gray-500 mt-1">
@@ -80,7 +80,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
                   {classificationLabel(item.classification ?? anomaly?.classification)}
                 </span>
                 {(item.source ?? anomaly?.source) && (
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                     {sourceLabel(item.source ?? anomaly?.source)}
                   </span>
                 )}
@@ -96,7 +96,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
 
         <EvidenceList title="Logs" items={logs} render={(item) => (
           <>
-            <p className="text-xs font-mono text-gray-400">{formatTimestamp(item.eventTimestamp ?? item.timestamp)} · {item.severity}</p>
+            <p className="text-xs font-mono text-gray-500">{formatTimestamp(item.eventTimestamp ?? item.timestamp)} · {item.severity}</p>
             <p className="text-sm font-mono text-gray-700 break-words mt-1">{item.message}</p>
           </>
         )} />
@@ -110,7 +110,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
           <>
             <p className="text-xs font-semibold text-gray-700">{item.name ?? item.metricName ?? "Metric"}</p>
             <p className="text-sm font-mono text-gray-700 mt-1">{formatMetricValue(item)}</p>
-            <p className="text-[10px] text-gray-400 mt-1">{formatTimestamp(item.timestamp ?? item.eventTimestamp)}</p>
+            <p className="text-[10px] text-gray-500 mt-1">{formatTimestamp(item.timestamp ?? item.eventTimestamp)}</p>
           </>
         )} />
       </div>
@@ -131,7 +131,7 @@ function AttributeFacts({ attributes }) {
     <dl className="flex flex-wrap gap-x-4 gap-y-1 mt-2 pt-2 border-t border-gray-100">
       {entries.map(([key, value]) => (
         <div key={key} className="flex gap-1 text-[11px]">
-          <dt className="text-gray-400">{attributeLabel(key)}:</dt>
+          <dt className="text-gray-500">{attributeLabel(key)}:</dt>
           <dd className="font-mono font-semibold text-gray-600">{attributeValue(key, value)}</dd>
         </div>
       ))}

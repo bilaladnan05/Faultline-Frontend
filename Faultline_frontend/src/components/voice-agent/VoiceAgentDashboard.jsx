@@ -42,13 +42,13 @@ export default function VoiceAgentDashboard() {
           <p className="mt-1 text-sm text-gray-500">Administrative health, test controls, and recent Retell call delivery outcomes.</p>
         </div>
 
-        {message && <div className={`rounded-lg border px-4 py-3 text-sm ${message.ok ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`}>{message.text}</div>}
+        {message && <div role={message.ok ? "status" : "alert"} className={`rounded-lg border px-4 py-3 text-sm ${message.ok ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`}>{message.text}</div>}
 
         <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4">
-            <Activity size={16} className="text-gray-400" />
+            <Activity size={16} className="text-gray-500" />
             <h2 className="text-sm font-bold text-gray-900">Configuration Status</h2>
-            <button type="button" onClick={status.refetch} aria-label="Refresh voice configuration status" title="Refresh configuration status" disabled={status.refreshing} className="ml-auto text-gray-400 hover:text-blue-600 disabled:cursor-wait">
+            <button type="button" onClick={status.refetch} aria-label="Refresh voice configuration status" title="Refresh configuration status" disabled={status.refreshing} className="ml-auto text-gray-500 hover:text-blue-600 disabled:cursor-wait">
               <RefreshCw size={15} className={status.refreshing ? "animate-spin" : ""} />
             </button>
           </div>
@@ -82,7 +82,7 @@ export default function VoiceAgentDashboard() {
         </section>
 
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4"><PhoneCall size={16} className="text-gray-400" /><h2 className="text-sm font-bold text-gray-900">Recent Deliveries</h2><span className="ml-auto text-xs text-gray-400">{deliveries.data?.length ?? 0}</span></div>
+          <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4"><PhoneCall size={16} className="text-gray-500" /><h2 className="text-sm font-bold text-gray-900">Recent Deliveries</h2><span className="ml-auto text-xs text-gray-500">{deliveries.data?.length ?? 0}</span></div>
           <div className="px-4 pt-3"><StaleBanner error={deliveries.data ? deliveries.error : null} onRetry={deliveries.refetch} /></div>
           <AsyncSection {...deliveries} onRetry={deliveries.refetch} isEmpty={(items) => items.length === 0} emptyTitle="No voice deliveries yet" emptyHint="Critical incident calls and test calls will appear here.">
             <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wider text-gray-500"><tr><th className="px-5 py-3">Incident ID</th><th className="px-5 py-3">Recipient</th><th className="px-5 py-3">Phone</th><th className="px-5 py-3">Call Status</th><th className="px-5 py-3">Timestamp</th></tr></thead><tbody className="divide-y divide-gray-100">{(deliveries.data ?? []).map((item) => <tr key={item.id}><td className="px-5 py-3 font-mono text-xs text-gray-700">{item.isTest ? "Test call" : item.incidentId}</td><td className="px-5 py-3 font-semibold text-gray-900">{item.sreName}</td><td className="px-5 py-3 font-mono text-gray-600">{item.maskedPhoneNumber}</td><td className="px-5 py-3"><StatusPill status={item.status} /></td><td className="whitespace-nowrap px-5 py-3 text-gray-500">{formatTime(item.timestamp)}</td></tr>)}</tbody></table></div>

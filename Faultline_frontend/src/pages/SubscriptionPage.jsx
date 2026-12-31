@@ -204,7 +204,7 @@ export default function SubscriptionPage() {
       const { portalUrl } = await createBillingPortal();
       window.location.assign(portalUrl);
     } catch (error) {
-      showToast(error?.message || "The billing portal could not be opened.");
+      showToast(error?.message || "The billing portal could not be opened.", "error");
       setPortalOpening(false);
     }
   };
@@ -215,7 +215,7 @@ export default function SubscriptionPage() {
       const { checkoutUrl } = await createPlanUpgrade(plan.id);
       window.location.assign(checkoutUrl);
     } catch (error) {
-      showToast(error?.message || `The ${plan.name} upgrade could not be started.`);
+      showToast(error?.message || `The ${plan.name} upgrade could not be started.`, "error");
       setUpgradeOpening(false);
     }
   };
@@ -329,7 +329,7 @@ export default function SubscriptionPage() {
                 <h2 className="text-lg font-bold text-gray-900">{plan.name}</h2>
                 <div className="flex items-end gap-1 mt-1 mb-5">
                   <span className="text-3xl font-bold text-gray-900">{plan.priceLabel}</span>
-                  <span className="text-sm text-gray-400 pb-0.5">{plan.amount > 0 ? `/ ${plan.interval}` : ""}</span>
+                  <span className="text-sm text-gray-500 pb-0.5">{plan.amount > 0 ? `/ ${plan.interval}` : ""}</span>
                 </div>
 
                 <ul className="space-y-2.5 flex-1 mb-6">

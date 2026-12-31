@@ -24,7 +24,7 @@ export default function IncidentResourceSnapshots({ snapshots = [], empty = true
           <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
             <div>
               <p className="text-sm font-semibold text-gray-900">{resourceLabel(snapshot.resource)}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">
+              <p className="text-[10px] text-gray-500 mt-0.5">
                 Observed {formatTimestamp(snapshot.observedAt)} · incident {formatTimestamp(snapshot.timestamp)}
               </p>
             </div>
@@ -60,7 +60,7 @@ function SnapshotMetric({ icon: Icon, label, usage, utilization, limit, request 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-3">
       <div className="flex items-center gap-2 mb-2">
-        <Icon size={14} className="text-gray-400" aria-hidden="true" />
+        <Icon size={14} className="text-gray-500" aria-hidden="true" />
         <p className="text-xs font-bold text-gray-700">{label}</p>
       </div>
       <p className="text-xl font-bold font-mono text-gray-900">{utilization}</p>
@@ -76,7 +76,7 @@ function SnapshotMetric({ icon: Icon, label, usage, utilization, limit, request 
 function Value({ label, value }) {
   return (
     <div className="min-w-0">
-      <dt className="text-gray-400 uppercase tracking-wider">{label}</dt>
+      <dt className="text-gray-500 uppercase tracking-wider">{label}</dt>
       <dd className="font-mono font-semibold text-gray-700 truncate" title={value}>{value}</dd>
     </div>
   );

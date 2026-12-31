@@ -13,6 +13,8 @@ import {
   XCircle,
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
+import { ConfirmDialog, ErrorNote, Modal } from "../components/ui/Overlay";
+import { dangerButton } from "../components/ui/styles";
 import StatusPill from "../components/ui/StatusPill";
 import { useProject } from "../context/useProject";
 import { useApiResource } from "../hooks/useApiResource";
@@ -37,7 +39,8 @@ export default function WhatsAppPage() {
     [consent, setConsent] = useState(false),
     [showImport, setShowImport] = useState(false),
     [format, setFormat] = useState(null),
-    [jsonText, setJsonText] = useState("");
+    [jsonText, setJsonText] = useState(""),
+    [removing, setRemoving] = useState(null);
   const submitFile = async (file) => {
     if (!file) return;
     setBusy(true);
@@ -95,8 +98,8 @@ export default function WhatsAppPage() {
     }
   };
   const remove = async (contact) => {
-    if (!window.confirm(`Remove ${contact.name} from this cluster?`)) return;
     setBusy(true);
+    setNotice(null);
     try {
       await deleteClusterEndUser(clusterId, contact.id);
       await resource.refetch();
@@ -106,6 +109,7 @@ export default function WhatsAppPage() {
         text: error.message || "Could not remove contact.",
       });
     } finally {
+      setRemoving(null);
       setBusy(false);
     }
   };
@@ -135,6 +139,7 @@ export default function WhatsAppPage() {
             <button
               onClick={() => {
                 setConsent(false);
+                setNotice(null);
                 setShowImport(true);
               }}
               disabled={busy}
@@ -156,19 +161,11 @@ export default function WhatsAppPage() {
               <Send size={16} />
               Test WhatsApp
             </button>
-            <input
-              ref={input}
-              type="file"
-              accept={
-                format === "pdf" ? ".pdf,application/pdf" : ".csv,text/csv"
-              }
-              className="hidden"
-              onChange={upload}
-            />
           </div>
         </div>
-        {notice && (
+        {notice && !showImport && (
           <div
+            role={notice.ok ? "status" : "alert"}
             className={`rounded-lg border px-4 py-3 text-sm ${notice.ok ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`}
           >
             {notice.text}
@@ -191,7 +188,7 @@ export default function WhatsAppPage() {
               aria-label="Refresh WhatsApp configuration status"
               title="Refresh configuration status"
               disabled={resource.refreshing}
-              className="ml-auto text-gray-400 hover:text-blue-600 disabled:cursor-wait"
+              className="ml-auto text-gray-500 hover:text-blue-600 disabled:cursor-wait"
               onClick={resource.refetch}
             >
               <RefreshCw
@@ -222,7 +219,7 @@ export default function WhatsAppPage() {
             />
           </div>
           {status?.checkedAt && (
-            <p className="px-5 pb-4 text-xs text-gray-400">
+            <p className="px-5 pb-4 text-xs text-gray-500">
               Last checked {new Date(status.checkedAt).toLocaleString()}.
               Configuration changes require a notification-service restart.
             </p>
@@ -238,7 +235,7 @@ export default function WhatsAppPage() {
             </p>
           </div>
           <Table
-            headers={["Name", "Email", "Contact", "Service", ""]}
+            headers={["Name", "Email", "Contact", "Service", "Actions"]}
             empty="No end users uploaded."
           >
             {contacts.map((item) => (
@@ -252,8 +249,8 @@ export default function WhatsAppPage() {
                 <td className="px-5 py-3 text-right">
                   <button
                     aria-label={`Remove ${item.name}`}
-                    onClick={() => remove(item)}
-                    className="text-gray-400 hover:text-red-600"
+                    onClick={() => setRemoving(item)}
+                    className="text-gray-500 hover:text-red-600"
                   >
                     <Trash2 size={15} />
                   </button>
@@ -299,12 +296,27 @@ export default function WhatsAppPage() {
             })}
           </Table>
         </section>
+        {removing && (
+          <ConfirmDialog
+            title={`Remove ${removing.name}?`}
+            confirmLabel="Remove contact"
+            confirmClass={dangerButton}
+            busy={busy}
+            onConfirm={() => remove(removing)}
+            onClose={() => { if (!busy) setRemoving(null); }}
+          >
+            They will stop receiving WhatsApp updates about this cluster.
+          </ConfirmDialog>
+        )}
         {showImport && (
           <ImportDialog
             format={format}
             jsonText={jsonText}
             consent={consent}
             busy={busy}
+            error={notice && !notice.ok ? notice.text : null}
+            fileInput={input}
+            onUpload={upload}
             onFormat={setFormat}
             onJson={setJsonText}
             onConsent={setConsent}
@@ -327,6 +339,9 @@ function ImportDialog({
   jsonText,
   consent,
   busy,
+  error,
+  fileInput,
+  onUpload,
   onFormat,
   onJson,
   onConsent,
@@ -335,13 +350,7 @@ function ImportDialog({
   onClose,
 }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="import-title"
-    >
-      <div className="w-full max-w-xl rounded-2xl bg-white shadow-xl">
+    <Modal onClose={onClose} labelledBy="import-title" className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl">
         <div className="flex items-start border-b border-gray-100 px-5 py-4">
           <div>
             <h2 id="import-title" className="font-bold text-gray-900">
@@ -355,12 +364,20 @@ function ImportDialog({
             onClick={onClose}
             disabled={busy}
             aria-label="Close import dialog"
-            className="ml-auto text-gray-400 hover:text-gray-700"
+            className="ml-auto text-gray-500 hover:text-gray-700"
           >
             <X size={18} />
           </button>
         </div>
         <div className="space-y-4 p-5">
+          <ErrorNote message={error} />
+          <input
+            ref={fileInput}
+            type="file"
+            accept={format === "pdf" ? ".pdf,application/pdf" : ".csv,text/csv"}
+            className="hidden"
+            onChange={onUpload}
+          />
           <label className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             <input
               type="checkbox"
@@ -430,8 +447,7 @@ function ImportDialog({
             contain extractable text.
           </p>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 function FormatButton({ active, icon: Icon, label, onClick }) {
@@ -484,7 +500,7 @@ function Table({ headers, children, empty }) {
             <tr>
               <td
                 colSpan={headers.length}
-                className="px-5 py-8 text-center text-gray-400"
+                className="px-5 py-8 text-center text-gray-500"
               >
                 {empty}
               </td>

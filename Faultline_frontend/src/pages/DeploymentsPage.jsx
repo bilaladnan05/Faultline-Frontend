@@ -17,7 +17,7 @@ import { useAuth } from "../auth/AuthContext";
 import { clusterLimit } from "../auth/plans";
 
 const STATUS_STYLE = {
-  connected: { label: "Healthy", dot: "bg-green-500", text: "text-green-600", border: "border-l-green-500" },
+  connected: { label: "Healthy", dot: "bg-green-500", text: "text-green-700", border: "border-l-green-500" },
   degraded: { label: "Open incidents", dot: "bg-yellow-500", text: "text-yellow-700", border: "border-l-yellow-500" },
   disconnected: { label: "Unknown", dot: "bg-gray-400", text: "text-gray-500", border: "border-l-gray-400" },
 };
@@ -188,7 +188,7 @@ export default function DeploymentsPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-gray-900 text-sm truncate">{cluster.name}</h3>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                         {cluster.namespaces.length
                           ? `${cluster.namespaces.length} namespace${cluster.namespaces.length === 1 ? "" : "s"}`
                           : "No namespaces recorded"}
@@ -202,21 +202,21 @@ export default function DeploymentsPage() {
 
                   <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-100">
                     <div>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Open</p>
-                      <p className={`text-sm font-semibold mt-0.5 ${cluster.open ? "text-gray-900" : "text-gray-400"}`}>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Open</p>
+                      <p className={`text-sm font-semibold mt-0.5 ${cluster.open ? "text-gray-900" : "text-gray-500"}`}>
                         {cluster.open}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Critical</p>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Critical</p>
                       <p
-                        className={`text-sm font-semibold mt-0.5 ${cluster.critical ? "text-red-600" : "text-gray-400"}`}
+                        className={`text-sm font-semibold mt-0.5 ${cluster.critical ? "text-red-600" : "text-gray-500"}`}
                       >
                         {cluster.critical}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Last activity</p>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Last activity</p>
                       <p className="text-sm font-semibold text-gray-900 mt-0.5">
                         {cluster.lastSeen ? `${formatAge(cluster.lastSeen)} ago` : "—"}
                       </p>
@@ -260,7 +260,7 @@ export default function DeploymentsPage() {
         </AsyncSection>
 
         {registered.data && clusters.length > 0 && (
-          <p className="flex items-center gap-1.5 text-xs text-gray-400">
+          <p className="flex items-center gap-1.5 text-xs text-gray-500">
             <ShieldAlert size={12} />
             Cluster identity and monitored namespace come from the onboarding registry.
           </p>

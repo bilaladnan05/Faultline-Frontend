@@ -53,6 +53,7 @@ export default function AdminUsersPage() {
           error?.isForbidden
             ? "The API refused this: your role does not permit it."
             : error?.message || "That did not work.",
+          "error",
         );
       } finally {
         setBusy(null);
@@ -124,10 +125,10 @@ export default function AdminUsersPage() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr className="text-left">
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">User</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Role</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Projects</th>
-                  <th className="px-4 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">User</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Role</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Projects</th>
+                  <th className="px-4 py-3 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -148,7 +149,7 @@ export default function AdminUsersPage() {
           </div>
         </AsyncSection>
 
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           Every role is scoped by explicit project assignment. A user with no assigned
           projects cannot access project, incident, or telemetry data.
         </p>
@@ -202,14 +203,14 @@ function UserRow({ user, isSelf, projects, projectName, busy, act }) {
                     act(user.id, () => unassignProject(user.id, projectId),
                       `Removed ${user.email} from ${projectName(projectId)}.`)
                   }
-                  className="text-gray-400 hover:text-red-600 disabled:opacity-50"
+                  className="text-gray-500 hover:text-red-600 disabled:opacity-50"
                 >
                   <X size={12} />
                 </button>
               </span>
             ))}
             {!assigned.length && (
-              <span className="text-xs text-gray-400">No projects — sees nothing</span>
+              <span className="text-xs text-gray-500">No projects — sees nothing</span>
             )}
             {adding ? (
               <select
@@ -303,7 +304,7 @@ function NewUserForm({ projects, onCancel, onCreate, busy }) {
     >
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">New user</h2>
-        <button type="button" onClick={onCancel} className="text-gray-400 hover:text-gray-600">
+        <button type="button" onClick={onCancel} className="text-gray-500 hover:text-gray-600">
           <X size={16} />
         </button>
       </div>
@@ -334,7 +335,7 @@ function NewUserForm({ projects, onCancel, onCreate, busy }) {
         >
           <div className="flex flex-wrap gap-2 pt-1">
             {projects.length === 0 && (
-              <span className="text-xs text-gray-400">No projects exist yet.</span>
+              <span className="text-xs text-gray-500">No projects exist yet.</span>
             )}
             {projects.map((project) => {
               const selected = form.projectIds.includes(project.id);
@@ -379,14 +380,14 @@ function NewUserForm({ projects, onCancel, onCreate, busy }) {
 }
 
 const inputClass =
-  "w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-400";
+  "w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-500";
 
 function Field({ label, hint, error, children }) {
   return (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
       {children}
-      {error ? <p className="text-xs text-red-600 mt-1">{error}</p> : hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
+      {error ? <p className="text-xs text-red-600 mt-1">{error}</p> : hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
     </div>
   );
 }

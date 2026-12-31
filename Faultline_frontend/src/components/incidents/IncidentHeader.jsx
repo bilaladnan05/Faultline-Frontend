@@ -19,7 +19,7 @@ export default function IncidentHeader({ incident, report }) {
           {incident.classificationLabel}
         </span>
       </div>
-      <p className="text-[11px] font-mono text-gray-400 mb-2">{incident.id}</p>
+      <p className="text-[11px] font-mono text-gray-500 mb-2">{incident.id}</p>
       <p className="text-sm text-gray-600 mb-4">{incident.summary}</p>
       {incident.reasonSummary && !incident.summary?.includes(incident.reasonSummary) && (
         <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2">
@@ -38,7 +38,7 @@ export default function IncidentHeader({ incident, report }) {
 
       {report?.incident.affectedServices.length > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-100">
-          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Affected services</p>
+          <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Affected services</p>
           <div className="flex flex-wrap gap-2 mt-2">
             {report.incident.affectedServices.map((service) => (
               <span key={service} className="text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-full px-2.5 py-1">
@@ -62,7 +62,7 @@ export default function IncidentHeader({ incident, report }) {
 function Field({ label, value, mono = false }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</p>
+      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</p>
       <p className={`text-sm font-semibold text-gray-900 mt-1 truncate ${mono ? "font-mono" : ""}`} title={value}>
         {value}
       </p>

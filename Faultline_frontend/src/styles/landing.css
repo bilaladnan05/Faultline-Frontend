@@ -14,7 +14,7 @@
   --line-soft: #efeff1;
   --fg: #111113;
   --fg-muted: #5f5f67;
-  --fg-faint: #85858d;
+  --fg-faint: #696971;
   --accent: #2563eb;
   --accent-dim: rgba(37, 99, 235, 0.12);
   --critical: #d92d3a;
@@ -530,7 +530,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
   border-radius: 50%;
   background: var(--accent-dim);
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 85%, black);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;

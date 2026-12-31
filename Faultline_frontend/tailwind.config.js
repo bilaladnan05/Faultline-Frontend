@@ -8,6 +8,8 @@ export default {
         mono: ["JetBrains Mono", "Fira Code", "Menlo", "monospace"],
       },
       colors: {
+        // Darker than Tailwind's default so secondary text passes WCAG AA on the page background.
+        gray: { 500: "#5f6775" },
         brand: {
           50: "#eff6ff",
           100: "#dbeafe",

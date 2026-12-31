@@ -22,7 +22,7 @@ export default function PlaybookLibrary({ data, clusterId, canEdit, canRun, onCr
   return (
     <div className="space-y-4">
       <div className="relative max-w-sm">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true" />
         <input type="search" aria-label="Search playbooks" placeholder="Search playbooks" className={`${inputClass} pl-9`} value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       {!visible.length && <p className={`${cardClass} p-8 text-center text-sm text-gray-500`}>No playbooks match “{query.trim()}”.</p>}

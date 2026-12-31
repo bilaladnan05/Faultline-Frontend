@@ -97,7 +97,7 @@ function EntitySearch({ projectId, repositoryId, onSelect }) {
   return (
     <form role="search" className="relative w-full sm:w-72" onSubmit={(event) => { event.preventDefault(); if (current?.length) choose(current[0]); }}
       onKeyDown={(event) => { if (event.key === "Escape") setText(""); }}>
-      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true" />
       <input type="search" maxLength={100} aria-label="Find a file, class or function" placeholder="Find a file, class or function" className={`${inputClass} pl-9`} value={text} onChange={(event) => setText(event.target.value)} />
       {open && (
         <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg sm:w-96">

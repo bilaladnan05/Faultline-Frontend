@@ -141,7 +141,10 @@ test("engineer create, edit, access and disable go through the API", () => {
   // The phone number is a notification contact linked to the user, which is what the
   // SRE resolver reads to place Retell calls.
   assert.match(card, /createContact\(\{ \.\.\.fields, organizationId, userId, role: "ENGINEER" \}\)/);
-  assert.match(card, /window\.confirm/);
+  // Disabling an engineer and removing cluster access both ask first.
+  assert.match(card, /<ConfirmDialog/);
+  assert.match(card, /save: \(\) => revokeAccess\(engineer, projectId\)/);
+  assert.match(card, /if \(!disabling\) return save\(\);/);
 });
 
 test("an engineer always has a callable phone number with voice on", () => {

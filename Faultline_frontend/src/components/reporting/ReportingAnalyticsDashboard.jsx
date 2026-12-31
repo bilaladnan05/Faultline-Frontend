@@ -51,7 +51,7 @@ function SystemHealthSummary({ query }) {
   return (
     <section aria-labelledby="system-health-title" className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 h-full flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2"><HeartPulse size={15} className="text-gray-400" aria-hidden="true" /><h2 id="system-health-title" className="text-sm font-bold text-gray-900">System Health</h2></div>
+        <div className="flex items-center gap-2"><HeartPulse size={15} className="text-gray-500" aria-hidden="true" /><h2 id="system-health-title" className="text-sm font-bold text-gray-900">System Health</h2></div>
         <StatusPill status={health.overallStatus} label={titleCase(health.overallStatus)} />
       </div>
       <dl className="grid grid-cols-3 gap-2">
@@ -60,9 +60,9 @@ function SystemHealthSummary({ query }) {
         <HealthCount label="Unhealthy" value={health.unhealthyServices} className="text-red-600" />
       </dl>
       <div className="mt-5 pt-4 border-t border-gray-100 space-y-3">
-        <div><p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Reporting window</p><p className="text-xs font-medium text-gray-700 mt-1">{formatTimestamp(query.data.period.from)} – {formatTimestamp(query.data.period.to)}</p></div>
-        <div><p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Summary generated</p><p className="text-xs font-medium text-gray-700 mt-1">{formatTimestamp(query.data.generatedAt)}</p></div>
-        <p className="text-xs text-gray-400 leading-relaxed">Health is read live from Faultline readiness checks; incident metrics use the selected reporting window.</p>
+        <div><p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Reporting window</p><p className="text-xs font-medium text-gray-700 mt-1">{formatTimestamp(query.data.period.from)} – {formatTimestamp(query.data.period.to)}</p></div>
+        <div><p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Summary generated</p><p className="text-xs font-medium text-gray-700 mt-1">{formatTimestamp(query.data.generatedAt)}</p></div>
+        <p className="text-xs text-gray-500 leading-relaxed">Health is read live from Faultline readiness checks; incident metrics use the selected reporting window.</p>
       </div>
     </section>
   );
@@ -76,8 +76,8 @@ function IncidentTrendChart({ query }) {
   return (
     <section aria-labelledby="incident-trend-title" className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
       <div className="flex items-start justify-between gap-3 mb-4">
-        <div><h2 id="incident-trend-title" className="text-sm font-bold text-gray-900">Incident Frequency</h2><p className="text-xs text-gray-400 mt-0.5">Backend-provided {query.data?.bucket ?? "time"} buckets</p></div>
-        <Activity size={16} className="text-gray-400" aria-hidden="true" />
+        <div><h2 id="incident-trend-title" className="text-sm font-bold text-gray-900">Incident Frequency</h2><p className="text-xs text-gray-500 mt-0.5">Backend-provided {query.data?.bucket ?? "time"} buckets</p></div>
+        <Activity size={16} className="text-gray-500" aria-hidden="true" />
       </div>
       {points.length === 0 ? (
         <div className="h-64 flex items-center justify-center text-center"><div><Activity size={30} className="text-gray-300 mx-auto mb-2" aria-hidden="true" /><p className="text-sm font-medium text-gray-500">No incidents recorded in this period.</p></div></div>
@@ -143,13 +143,13 @@ function RankedList({ title, empty, items }) {
   return (
     <section aria-label={title} className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
       <h2 className="text-sm font-bold text-gray-900 mb-4">{title}</h2>
-      {items.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">{empty}</p> : <ol className="divide-y divide-gray-100">{items.slice(0, 5).map((item, index) => <li key={item.key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"><span className="text-xs font-bold text-gray-300 w-4">{index + 1}</span><span className="text-sm text-gray-700 flex-1 truncate">{item.label}</span><span className="text-sm font-bold text-gray-900">{item.count}</span></li>)}</ol>}
+      {items.length === 0 ? <p className="text-sm text-gray-500 py-8 text-center">{empty}</p> : <ol className="divide-y divide-gray-100">{items.slice(0, 5).map((item, index) => <li key={item.key} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"><span className="text-xs font-bold text-gray-300 w-4">{index + 1}</span><span className="text-sm text-gray-700 flex-1 truncate">{item.label}</span><span className="text-sm font-bold text-gray-900">{item.count}</span></li>)}</ol>}
     </section>
   );
 }
 
 function HealthCount({ label, value, className }) {
-  return <div className="bg-gray-50 border border-gray-100 rounded-lg p-3 text-center"><dt className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</dt><dd className={`text-2xl font-bold font-mono mt-1 ${className}`}>{value}</dd></div>;
+  return <div className="bg-gray-50 border border-gray-100 rounded-lg p-3 text-center"><dt className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{label}</dt><dd className={`text-2xl font-bold font-mono mt-1 ${className}`}>{value}</dd></div>;
 }
 
 function SectionSkeleton({ label, tall = false }) {

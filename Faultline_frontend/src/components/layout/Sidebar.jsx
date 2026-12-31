@@ -118,7 +118,7 @@ export default function Sidebar() {
             <Server size={13} className="text-blue-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Managing cluster</p>
+            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Managing cluster</p>
             <p className="text-sm font-semibold text-gray-900 truncate">{activeProject.name}</p>
           </div>
           <ArrowLeftRight size={13} className="text-gray-300 flex-shrink-0" />
@@ -127,7 +127,7 @@ export default function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 overflow-y-auto">
-        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-2 mb-3">
+        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-2 mb-3">
           {inCluster ? "Cluster" : isAdmin ? "Organization" : "Your clusters"}
         </p>
         <ul className="space-y-0.5">
@@ -146,14 +146,14 @@ export default function Sidebar() {
                       isActive
                         ? "bg-blue-50 text-blue-700"
                         : lock
-                          ? "text-gray-400 hover:bg-gray-50"
+                          ? "text-gray-500 hover:bg-gray-50"
                           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon size={16} className={isActive ? "text-blue-600" : lock ? "text-gray-300" : "text-gray-400"} />
+                      <Icon size={16} className={isActive ? "text-blue-600" : lock ? "text-gray-300" : "text-gray-500"} />
                       <span className="flex-1">{label}</span>
                       {lock && (
                         <span className="flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
@@ -187,7 +187,7 @@ export default function Sidebar() {
             onClick={handleSignOut}
             title="Sign out"
             aria-label="Sign out"
-            className="text-gray-400 hover:text-red-600 transition-colors flex-shrink-0"
+            className="text-gray-500 hover:text-red-600 transition-colors flex-shrink-0"
           >
             <LogOut size={14} />
           </button>
