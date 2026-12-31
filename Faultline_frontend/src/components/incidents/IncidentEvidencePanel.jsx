@@ -36,9 +36,9 @@ export default function IncidentEvidencePanel({ query, incident }) {
         <StaleBanner error={!payload ? query.error : null} onRetry={query.refetch} />
         {resourceSnapshots.length > 0 && (
           <section>
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+            <h2 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
               CPU and memory at incident detection
-            </h3>
+            </h2>
             <IncidentResourceSnapshots snapshots={resourceSnapshots} empty={false} />
           </section>
         )}
@@ -61,7 +61,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
                 </div>
                 <p className="text-sm font-medium text-gray-800 mt-1">{item.summary}</p>
                 <p className="text-[10px] text-gray-500 mt-1">
-                  {formatTimestamp(item.timestamp ?? item.firstSeen)} · {resourceLabel(item.affectedResource)}
+                  {formatTimestamp(item.timestamp ?? item.firstSeen, { seconds: true })} · {resourceLabel(item.affectedResource)}
                   {Number.isFinite(item.confidence) ? ` · ${Math.round(item.confidence * 100)}% confidence` : ""}
                 </p>
                 <EvidenceFacts evidence={item.evidence} />
@@ -87,7 +87,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
               </div>
               <p className="text-sm text-gray-700 mt-1">{item.summary ?? item.message ?? "Evidence recorded by the processor."}</p>
               <p className="text-[10px] text-gray-500 mt-1">
-                {formatTimestamp(item.timestamp ?? item.eventTimestamp)} · {resourceLabel(item.affectedResource ?? item.resource ?? anomaly?.affectedResource)}
+                {formatTimestamp(item.timestamp ?? item.eventTimestamp, { seconds: true })} · {resourceLabel(item.affectedResource ?? item.resource ?? anomaly?.affectedResource)}
               </p>
               <AttributeFacts attributes={item.attributes} />
             </>
@@ -96,7 +96,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
 
         <EvidenceList title="Logs" items={logs} render={(item) => (
           <>
-            <p className="text-xs font-mono text-gray-500">{formatTimestamp(item.eventTimestamp ?? item.timestamp)} · {item.severity}</p>
+            <p className="text-xs font-mono text-gray-500">{formatTimestamp(item.eventTimestamp ?? item.timestamp, { seconds: true })} · {item.severity}</p>
             <p className="text-sm font-mono text-gray-700 break-words mt-1">{item.message}</p>
           </>
         )} />
@@ -110,7 +110,7 @@ export default function IncidentEvidencePanel({ query, incident }) {
           <>
             <p className="text-xs font-semibold text-gray-700">{item.name ?? item.metricName ?? "Metric"}</p>
             <p className="text-sm font-mono text-gray-700 mt-1">{formatMetricValue(item)}</p>
-            <p className="text-[10px] text-gray-500 mt-1">{formatTimestamp(item.timestamp ?? item.eventTimestamp)}</p>
+            <p className="text-[10px] text-gray-500 mt-1">{formatTimestamp(item.timestamp ?? item.eventTimestamp, { seconds: true })}</p>
           </>
         )} />
       </div>
@@ -160,7 +160,7 @@ function EvidenceList({ title, items, render }) {
   if (!items.length) return null;
   return (
     <section>
-      <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{title} ({items.length})</h3>
+      <h2 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{title} ({items.length})</h2>
       <div className="space-y-2">
         {items.slice(0, 100).map((item, index) => (
           <article key={`${item.id ?? item.eventId ?? item.anomalyId ?? "evidence"}-${index}`} className="border border-gray-200 rounded-lg p-3">

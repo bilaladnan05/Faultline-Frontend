@@ -4,6 +4,8 @@ import { listPlans } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
 import { lockFor } from "../auth/plans";
 import { useApiResource } from "../hooks/useApiResource";
+import { primaryButton, secondaryButton } from "../components/ui/styles";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * Where a module the organization's plan does not include lands.
@@ -14,6 +16,7 @@ import { useApiResource } from "../hooks/useApiResource";
  * not the lock.
  */
 export default function PlanLockedPage({ feature }) {
+  usePageTitle("Upgrade required");
   const { entitlements, isAdmin } = useAuth();
   const lock = lockFor(entitlements, feature);
   const label = lock?.label ?? "This page";
@@ -23,7 +26,7 @@ export default function PlanLockedPage({ feature }) {
   const salesContact = plans.data?.salesContact ?? null;
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6">
+    <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 max-w-md w-full text-center">
         <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center mx-auto">
           <Lock size={22} className="text-amber-600" />
@@ -43,19 +46,19 @@ export default function PlanLockedPage({ feature }) {
           {isAdmin && salesContact && (
             <a
               href={`mailto:${salesContact}?subject=${encodeURIComponent(`Upgrade to ${requiredPlan}`)}`}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+              className={primaryButton}
             >
               <Mail size={14} /> Contact sales to upgrade
             </a>
           )}
           <Link
             to="/clusters"
-            className="inline-flex items-center gap-2 border border-gray-200 text-gray-700 hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+            className={secondaryButton}
           >
             <ArrowLeft size={14} /> Back to clusters
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

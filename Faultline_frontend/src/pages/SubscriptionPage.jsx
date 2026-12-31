@@ -14,6 +14,7 @@ import { useAuth } from "../auth/AuthContext";
 import EnabledFeatures from "../components/billing/EnabledFeatures";
 import TopBar from "../components/layout/TopBar";
 import { showToast } from "../utils/toast";
+import { primaryButton } from "../components/ui/styles";
 
 const PLAN_STYLE = {
   basic: { icon: Zap, iconBg: "bg-gray-100", iconColor: "text-gray-600" },
@@ -77,7 +78,7 @@ function formatBillingDate(value) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(date);
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
 
 function describeBillingDate(entitlements) {
@@ -224,10 +225,10 @@ export default function SubscriptionPage() {
     <div className="flex flex-col flex-1">
       <TopBar breadcrumbs={["Subscription"]} />
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Subscription &amp; Billing</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage your plan, usage limits, and payment details. <span className="font-semibold text-blue-600">FR-15</span></p>
+          <h1 className="text-xl font-bold text-gray-900">Subscription</h1>
+          <p className="text-sm text-gray-500 mt-1">Manage your plan, usage limits, and payment details.</p>
         </div>
 
         {!loading && !isAuthenticated && (
@@ -368,7 +369,7 @@ export default function SubscriptionPage() {
           </div>
           {canViewHistory && (
             <div className="space-y-5 px-5 py-5 text-sm text-gray-700 sm:px-6">
-              {history.loading && <p role="status">Loading payment history...</p>}
+              {history.loading && <p role="status">Loading payment history…</p>}
               {history.error && <p role="alert">Payment history could not be loaded.</p>}
               {history.data && (
                 <>
@@ -383,8 +384,8 @@ export default function SubscriptionPage() {
                   <div className="border-t border-gray-200 pt-4">
                     <h3 className="font-bold text-gray-900">Recent invoices</h3>
                     {history.data.invoices.length === 0 ? <p className="mt-2">No invoices yet.</p> : (
-                      <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
-                        <table className="w-full text-left" aria-label="Recent invoices">
+                      <div tabIndex={0} role="region" aria-label="Recent invoices" className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
+                        <table className="w-full text-left">
                           <thead className="border-b border-gray-200 bg-gray-50 text-gray-900">
                             <tr>
                               {["Invoice", "Date", "Amount", "Status", "Download"].map((label) => (
@@ -427,7 +428,7 @@ export default function SubscriptionPage() {
                 type="button"
                 onClick={handleManageBilling}
                 disabled={portalOpening}
-                className="shrink-0 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
+                className={`${primaryButton} shrink-0`}
               >
                 {portalOpening ? "Opening Stripe…" : "Manage billing"}
               </button>
@@ -440,7 +441,7 @@ export default function SubscriptionPage() {
             )}
           </div>
         </section>}
-      </div>
+      </main>
     </div>
   );
 }

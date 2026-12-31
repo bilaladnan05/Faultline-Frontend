@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 import { createServer } from "vite";
 
 let server;
-let adaptIncident;
+let adaptIncident, formatDate, formatTimestamp;
 let incidentWorkloadOptions;
 let IncidentEvidencePanel;
 
@@ -17,7 +17,7 @@ before(async () => {
     plugins: [react()],
     server: { middlewareMode: true, hmr: false },
   });
-  ({ adaptIncident, incidentWorkloadOptions } = await server.ssrLoadModule("/src/api/adapters.js"));
+  ({ adaptIncident, formatDate, formatTimestamp, incidentWorkloadOptions } = await server.ssrLoadModule("/src/api/adapters.js"));
   ({ default: IncidentEvidencePanel } = await server.ssrLoadModule(
     "/src/components/incidents/IncidentEvidencePanel.jsx",
   ));
@@ -143,4 +143,12 @@ test("evidence view explains what triggered classification, where, and against w
   ]) {
     assert.match(html, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
+});
+
+test("dates share one format, with seconds only where asked", () => {
+  const at = "2026-01-02T03:04:05Z";
+  assert.match(formatTimestamp(at), /2026/);
+  assert.notEqual(formatTimestamp(at), formatTimestamp(at, { seconds: true }));
+  assert.equal(formatTimestamp("not a date"), "—");
+  assert.equal(formatDate(null), "—");
 });

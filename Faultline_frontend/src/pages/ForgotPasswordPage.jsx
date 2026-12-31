@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Mail, MailCheck } from "lucide-react";
 import { requestPasswordReset } from "../api/endpoints";
 import { AccountAccessLayout, AccountAccessSubmit } from "../components/layout/AccountAccessLayout";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function ForgotPasswordPage() {
+  usePageTitle("Forgot your password?");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

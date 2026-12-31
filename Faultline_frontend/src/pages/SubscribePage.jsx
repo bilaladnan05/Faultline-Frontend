@@ -14,6 +14,7 @@ import "../styles/landing.css";
 import { useApiResource } from "../hooks/useApiResource";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
 import { createCheckout, createFreeAccount, listPlans } from "../api/endpoints";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * The public purchase page.
@@ -36,6 +37,7 @@ import { createCheckout, createFreeAccount, listPlans } from "../api/endpoints";
 const TIER_ICONS = { basic: Zap, pro: Star, enterprise: Building2 };
 
 export default function SubscribePage() {
+  usePageTitle("Choose a plan");
   const plans = useApiResource(({ signal }) => listPlans({ signal }), []);
   const [searchParams] = useSearchParams();
   const [selected, setSelected] = useState(null);

@@ -1,4 +1,5 @@
 import { AlertTriangle, Inbox, Loader2, Lock, RefreshCw, WifiOff } from "lucide-react";
+import { secondaryButton } from "./styles";
 
 /**
  * Loading / error / empty states shared by every API-backed view.
@@ -82,7 +83,7 @@ export function ErrorState({ error, onRetry, className = "" }) {
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 flex items-center gap-2 text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 px-3 py-1.5 rounded-lg"
+          className={`${secondaryButton} mt-4`}
         >
           <RefreshCw size={12} /> Retry
         </button>

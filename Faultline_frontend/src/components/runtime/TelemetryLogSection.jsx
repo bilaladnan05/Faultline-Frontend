@@ -11,7 +11,7 @@ const LEVEL_STYLE = {
 export default function TelemetryLogSection({ kind, title, description, items, query, paused }) {
   const Icon = kind === "application" ? Box : Network;
   return (
-    <section aria-labelledby={`${kind}-logs-title`} className="bg-[#111827] rounded-xl border border-gray-700 shadow-sm overflow-hidden min-h-[360px] [&_.async-state]:text-gray-300 [&_.async-state_*]:text-gray-300 [&_.async-state_button:hover]:bg-gray-800">
+    <section aria-labelledby={`${kind}-logs-title`} className="bg-[#111827] rounded-xl border border-gray-700 shadow-sm overflow-hidden min-h-[360px] [&_.async-state]:text-gray-300 [&_.async-state_*]:text-gray-300 [&_.async-state_button]:text-gray-700 [&_.async-state_button_*]:text-gray-700">
       <div className="px-4 py-3 border-b border-gray-700 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <Icon size={15} className={kind === "application" ? "text-blue-400 mt-0.5" : "text-violet-400 mt-0.5"} aria-hidden="true" />

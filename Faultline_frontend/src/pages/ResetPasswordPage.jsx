@@ -4,8 +4,11 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
 import { resetPassword } from "../api/endpoints";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../auth/passwordPolicy";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { primaryButton } from "../components/ui/styles";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function ResetPasswordPage() {
+  usePageTitle("Choose a new password");
   const [params] = useSearchParams();
   const token = params.get("token") || "";
   const [password, setPassword] = useState("");
@@ -37,7 +40,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4">
+    <main className="flex min-h-screen items-center justify-center bg-[#F5F6F8] p-4">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-3"><FaultlineMark size={40} /><span className="text-2xl font-bold text-gray-900">Faultline</span></div>
         <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
@@ -59,7 +62,7 @@ export default function ResetPasswordPage() {
           {!complete && <div className="mt-5 border-t border-gray-100 pt-4 text-center"><Link to="/login" className="text-sm font-semibold text-blue-600 hover:underline">Back to sign in</Link></div>}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -67,4 +70,4 @@ function PasswordField({ label, value, onChange, show, toggle }) {
   return <label className="block text-sm font-medium text-gray-700">{label}<div className="relative mt-1.5"><input type={show ? "text" : "password"} autoComplete="new-password" value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-lg border border-gray-200 px-4 py-2.5 pr-10 font-normal focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500" />{toggle && <button type="button" onClick={toggle} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">{show ? <EyeOff size={15} /> : <Eye size={15} />}</button>}</div></label>;
 }
 
-const primaryClass = "w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60";
+const primaryClass = `${primaryButton} w-full`;

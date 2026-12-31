@@ -1,4 +1,5 @@
 import { FileJson, FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import { secondaryButton } from "../ui/styles";
 
 const ACTIONS = [
   { format: "pdf", label: "PDF", icon: FileText },
@@ -18,10 +19,10 @@ export default function IncidentReportExportActions({ pendingFormat, onExport })
             disabled={Boolean(pendingFormat)}
             aria-label={`Export incident report as ${label}`}
             onClick={() => onExport(format)}
-            className="inline-flex items-center gap-1.5 border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors"
+            className={secondaryButton}
           >
             {pending ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Icon size={12} aria-hidden="true" />}
-            {pending ? `Generating ${label}...` : label}
+            {pending ? `Generating ${label}…` : label}
           </button>
         );
       })}

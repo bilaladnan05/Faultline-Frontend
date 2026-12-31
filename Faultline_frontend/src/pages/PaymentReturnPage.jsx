@@ -4,6 +4,7 @@ import "../styles/landing.css";
 import { useApiResource } from "../hooks/useApiResource";
 import { getCheckoutStatus } from "../api/endpoints";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * Where the payment provider sends the browser back to.
@@ -20,6 +21,7 @@ import { FaultlineMark } from "../components/branding/FaultlineMark";
  * the mailbox we sent them to, and nowhere else.
  */
 export default function PaymentReturnPage({ outcome = "success" }) {
+  usePageTitle("Payment");
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
 

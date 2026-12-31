@@ -25,9 +25,9 @@ function ClusterReports({ cluster }) {
   const summary = useSystemSummary(filters);
 
   return <div className="flex flex-col flex-1">
-    <TopBar breadcrumbs={["Clusters", cluster.name, "Reports"]} />
-    <main className="flex-1 overflow-y-auto p-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"><div><h1 className="text-xl font-bold text-gray-900">Incident Reporting</h1><p className="text-sm text-gray-500 mt-1">Backend-calculated incident metrics, trends, and system health.</p></div><div className="flex flex-wrap items-center gap-2"><SystemSummaryExport filters={filters} /><ReportingDateRange value={rangeKey} onChange={setRangeKey} /></div></div>
+    <TopBar inCluster breadcrumbs={["Reports"]} />
+    <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"><div><h1 className="text-xl font-bold text-gray-900">Reports</h1><p className="text-sm text-gray-500 mt-1">Incident metrics, trends, and system health.</p></div><div className="flex flex-wrap items-center gap-2"><SystemSummaryExport filters={filters} /><ReportingDateRange value={rangeKey} onChange={setRangeKey} /></div></div>
       <ReportingAnalyticsDashboard analytics={analytics} trends={trends} summary={summary} />
     </main>
   </div>;

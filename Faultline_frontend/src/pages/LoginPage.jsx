@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { AccountAccessLayout, AccountAccessSubmit } from "../components/layout/AccountAccessLayout";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function LoginPage() {
+  usePageTitle("Sign in");
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");

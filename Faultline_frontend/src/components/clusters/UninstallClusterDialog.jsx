@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { AlertTriangle, Trash2, X } from "lucide-react";
 import { Modal } from "../ui/Overlay";
+import { dangerButton, secondaryButton } from "../ui/styles";
 
 /**
  * Confirms a cluster uninstall by making the admin type the cluster's name, so a
@@ -61,14 +62,14 @@ export default function UninstallClusterDialog({ cluster, onCancel, onConfirm })
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-gray-200 bg-white px-4 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+            className={secondaryButton}
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!matches}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={dangerButton}
           >
             <Trash2 size={13} /> Uninstall cluster
           </button>

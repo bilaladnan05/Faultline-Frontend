@@ -20,6 +20,7 @@ import {
 import { StaleBanner } from "../components/ui/AsyncState";
 import { useProject } from "../context/useProject";
 import { livePollMs, useApiResource } from "../hooks/useApiResource";
+import { secondaryButton } from "../components/ui/styles";
 
 const WINDOW_MS = 60 * 60 * 1000;
 const METRIC_BUCKET_MS = 5 * 60 * 1000;
@@ -117,14 +118,14 @@ function RuntimeTelemetry({ clusterId }) {
 
   return (
     <div className="flex flex-col flex-1">
-      <TopBar breadcrumbs={["Runtime", "Telemetry"]} />
-      <main className="flex-1 overflow-y-auto p-6 space-y-5">
+      <TopBar inCluster breadcrumbs={["Runtime"]} />
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Runtime Monitoring</h1>
+            <h1 className="text-xl font-bold text-gray-900">Runtime</h1>
             <p className="text-sm text-gray-500 mt-1">Application health, Kubernetes activity, and stored telemetry from the last hour.</p>
           </div>
-          <button type="button" onClick={() => setPaused((value) => !value)} className="flex items-center gap-2 px-3 py-2 border border-gray-200 bg-white rounded-lg text-sm font-semibold text-gray-700">
+          <button type="button" onClick={() => setPaused((value) => !value)} className={secondaryButton}>
             {paused ? <Play size={14} /> : <Pause size={14} />}
             {paused ? "Resume" : "Pause"} refresh
           </button>

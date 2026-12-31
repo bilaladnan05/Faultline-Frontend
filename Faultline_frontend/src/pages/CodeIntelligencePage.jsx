@@ -13,6 +13,7 @@ import { cardClass, dangerButton, iconButton, inputClass, primaryButton, seconda
 import { useProject } from "../context/useProject";
 import { useAction } from "../hooks/useAction";
 import { useApiResource } from "../hooks/useApiResource";
+import { formatTimestamp } from "../api/adapters";
 
 const TABS = [{ id: "map", label: "Code map" }, { id: "delivery", label: "Builds and deployments" }];
 
@@ -43,11 +44,11 @@ export default function CodeIntelligencePage() {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <TopBar breadcrumbs={["Code intelligence"]} />
-      <main className="flex-1 space-y-5 p-6">
+      <TopBar inCluster breadcrumbs={["Code Intelligence"]} />
+      <main className="flex-1 space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900">Code intelligence</h1>
+            <h1 className="text-xl font-bold text-gray-900">Code Intelligence</h1>
             <p className="mt-1 break-words text-sm text-gray-500">{projectId ? `See how the code behind ${clusterName} fits together.` : "See how the code behind a cluster fits together."}</p>
           </div>
           {isAdmin && data?.length > 0 && <button type="button" className={secondaryButton} onClick={() => setDialog("connect")}><Plus size={16} /> Connect repository</button>}
@@ -110,7 +111,7 @@ function SyncState({ repository: { job, snapshot } }) {
   const indexing = job?.status === "queued" || job?.status === "running";
   const [dot, label] = indexing ? ["bg-blue-500 animate-pulse", job.status === "queued" ? "Sync queued" : "Reading code…"]
     : job?.status === "failed" ? ["bg-red-500", "Sync failed"]
-      : snapshot ? ["bg-green-500", `Synced ${new Date(snapshot.indexedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`]
+      : snapshot ? ["bg-green-500", `Synced ${formatTimestamp(snapshot.indexedAt)}`]
         : ["bg-gray-400", "Not synced yet"];
   return <span className="inline-flex items-center gap-2 text-sm text-gray-600"><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />{label}</span>;
 }

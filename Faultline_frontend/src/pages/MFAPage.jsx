@@ -3,8 +3,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, KeyRound, ShieldCheck } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { primaryButton } from "../components/ui/styles";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function MFAPage() {
+  usePageTitle("Two-factor authentication");
   const navigate = useNavigate();
   const location = useLocation();
   const { completeMfaSignIn } = useAuth();
@@ -49,7 +52,7 @@ export default function MFAPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-3 mb-8">
           <FaultlineMark size={40} />
@@ -95,7 +98,7 @@ export default function MFAPage() {
                 <span className="block text-xs text-gray-500 mt-0.5">Skip the MFA code after entering your password on this browser.</span>
               </span>
             </label>
-            <button type="submit" disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm disabled:opacity-60">
+            <button type="submit" disabled={loading} className={`${primaryButton} w-full`}>
               {loading ? "Verifying…" : "Verify and sign in"}
             </button>
           </form>
@@ -113,6 +116,6 @@ export default function MFAPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
