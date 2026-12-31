@@ -163,6 +163,10 @@ export const unassignClusterSre = (id, userId, options) =>
     options,
   );
 
+/** The ingestion address to offer first: the server's WireGuard address, or null. */
+export const getClusterOnboardingDefaults = (options) =>
+  apiGet("/cluster-onboarding/defaults", undefined, options);
+
 /** Starts the server-side Kubernetes onboarding command and returns its background job. */
 export const startClusterOnboarding = (clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig, options) =>
   apiPost("/cluster-onboarding", { clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig }, options);

@@ -3,7 +3,8 @@ import {
   AlertCircle, ArrowRight, CheckCircle2, CircleDot, LoaderCircle,
   Network, Server, ShieldCheck, TerminalSquare,
 } from "lucide-react";
-import { getClusterOnboarding, startClusterOnboarding } from "../../api/endpoints";
+import { getClusterOnboarding, getClusterOnboardingDefaults, startClusterOnboarding } from "../../api/endpoints";
+import { useApiResource } from "../../hooks/useApiResource";
 import { showToast } from "../../utils/toast";
 
 const steps = [
@@ -15,12 +16,10 @@ const steps = [
 export default function ClusterOnboardingForm({ onSuccess }) {
   const [clusterName, setClusterName] = useState("");
   const [controlPlaneIp, setControlPlaneIp] = useState("");
-  const [ingestionEndpoint, setIngestionEndpoint] = useState(() => {
-    const hostname = window.location.hostname;
-    return hostname && !["localhost", "127.0.0.1", "::1"].includes(hostname)
-      ? `http://${hostname}:3001`
-      : "";
-  });
+  // null until edited, so the default can arrive late without replacing what was typed.
+  const [editedEndpoint, setEditedEndpoint] = useState(null);
+  const defaults = useApiResource(({ signal }) => getClusterOnboardingDefaults({ signal }), []);
+  const ingestionEndpoint = editedEndpoint ?? defaults.data?.ingestionEndpoint ?? "";
   const [kubeconfig, setKubeconfig] = useState("");
   const [kubeconfigName, setKubeconfigName] = useState("");
   const [job, setJob] = useState(null);
@@ -40,7 +39,7 @@ export default function ClusterOnboardingForm({ onSuccess }) {
           const message = `${next.clusterName || "Cluster"} was onboarded successfully. You can add another cluster.`;
           setClusterName("");
           setControlPlaneIp("");
-          setIngestionEndpoint("");
+          setEditedEndpoint(null);
           setKubeconfig("");
           setKubeconfigName("");
           if (kubeconfigInputRef.current) kubeconfigInputRef.current.value = "";
@@ -118,8 +117,8 @@ export default function ClusterOnboardingForm({ onSuccess }) {
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Faultline ingestion address</span>
-              <div className="relative"><Network size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={ingestionEndpoint} onChange={(event) => setIngestionEndpoint(event.target.value)} disabled={running} inputMode="url" autoComplete="off" placeholder="http://192.168.18.40:3001" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
-              <span className="mt-1.5 block text-xs text-gray-400">Use the Faultline machine LAN address; Kubernetes pods cannot use localhost.</span>
+              <div className="relative"><Network size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" /><input value={ingestionEndpoint} onChange={(event) => setEditedEndpoint(event.target.value)} disabled={running} inputMode="url" autoComplete="off" placeholder="http://10.8.0.2:3001" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 font-mono text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50" /></div>
+              <span className="mt-1.5 block text-xs text-gray-400">The Faultline server’s WireGuard address. Change it if this cluster connects another way; pods can’t use localhost.</span>
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1.5 block text-xs font-semibold text-gray-700">Cluster access file</span>
