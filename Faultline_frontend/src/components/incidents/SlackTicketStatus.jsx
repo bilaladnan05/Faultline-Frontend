@@ -4,6 +4,7 @@ import { formatTimestamp } from "../../api/adapters";
 import { createIncidentSlackTicket } from "../../api/reporting";
 import { Modal } from "../ui/Overlay";
 import StatusPill from "../ui/StatusPill";
+import { primaryButton } from "../ui/styles";
 
 const LINK_POLL_ATTEMPTS = 10;
 const LINK_POLL_INTERVAL_MS = 1500;
@@ -103,7 +104,7 @@ export default function SlackTicketStatus({ incidentId, query }) {
             type="button"
             onClick={createTicket}
             disabled={!incidentId || requestState !== "idle"}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`${primaryButton} mt-3`}
           >
             {requestState === "requesting" ? (
               <><Loader2 size={12} className="animate-spin" aria-hidden="true" /> Requesting…</>
@@ -155,7 +156,7 @@ export function SlackNotConfiguredDialog({ onClose }) {
         <button type="button" onClick={onClose} aria-label="Close Slack configuration warning" className="text-gray-500 hover:text-gray-600"><X size={16} /></button>
       </div>
       <div className="flex justify-end rounded-b-xl bg-gray-50 px-5 py-3">
-        <button type="button" onClick={onClose} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Got it</button>
+        <button type="button" onClick={onClose} className={primaryButton}>Got it</button>
       </div>
   </Modal>;
 }

@@ -25,7 +25,7 @@ function TimelineEntries({ entries }) {
             <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
               {entry.type.replace(/_/g, " ")}
             </span>
-            <time className="text-[10px] text-gray-500" dateTime={entry.timestamp}>{formatTimestamp(entry.timestamp)}</time>
+            <time className="text-[10px] text-gray-500" dateTime={entry.timestamp}>{formatTimestamp(entry.timestamp, { seconds: true })}</time>
             <StatusPill status={entry.severity} />
           </div>
           <p className="text-sm text-gray-700 mt-1">{entry.summary}</p>

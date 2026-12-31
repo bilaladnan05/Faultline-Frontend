@@ -4,6 +4,7 @@ import { EmptyState } from "../ui/AsyncState";
 import IncidentReportExport from "./IncidentReportExport";
 import IncidentResourceSnapshots from "./IncidentResourceSnapshots";
 import { classificationLabel, formatMillis, formatTimestamp, titleCase } from "../../api/adapters";
+import { secondaryButton } from "../ui/styles";
 
 /** Read-only presentation of the normalized IncidentTechnicalReport response. */
 export default function IncidentTechnicalReport({ query, incidentId }) {
@@ -79,7 +80,7 @@ export default function IncidentTechnicalReport({ query, incidentId }) {
           {report.health.services.length === 0 ? (
             <EmptyState title="Service health data unavailable." className="py-8" />
           ) : (
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Service health" className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
@@ -202,7 +203,7 @@ function ReportError({ onRetry }) {
       <AlertTriangle size={32} className="text-red-400 mb-3" aria-hidden="true" />
       <p className="text-sm font-semibold text-gray-800">Technical report could not be loaded.</p>
       <p className="text-xs text-gray-500 mt-1.5">The rest of the incident remains available.</p>
-      {onRetry && <button type="button" onClick={onRetry} className="mt-4 flex items-center gap-2 text-xs font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 px-3 py-1.5 rounded-lg"><RefreshCw size={12} aria-hidden="true" /> Retry</button>}
+      {onRetry && <button type="button" onClick={onRetry} className={`${secondaryButton} mt-4`}><RefreshCw size={12} aria-hidden="true" /> Retry</button>}
     </div>
   );
 }

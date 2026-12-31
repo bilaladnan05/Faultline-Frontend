@@ -1,6 +1,7 @@
 import { CheckCircle2, CircleDashed, CircleSlash, ExternalLink, Rocket, XCircle } from "lucide-react";
 import { EmptyState } from "../ui/AsyncState";
 import { cardClass } from "../ui/styles";
+import { formatTimestamp } from "../../api/adapters";
 
 const OUTCOMES = {
   success: { label: "Passed", icon: CheckCircle2, color: "text-green-600" },
@@ -29,7 +30,7 @@ export default function DeliveryActivity({ activity }) {
         {activity.deployments.length ? <ul className="divide-y divide-gray-100">{activity.deployments.map((item) => (
           <li key={item.id} className="space-y-1 px-5 py-3.5">
             <div className="flex items-center justify-between gap-3"><span className="min-w-0 break-words text-sm font-semibold text-gray-900">{item.environment}</span><Outcome value={item.state} success="Deployed" /></div>
-            <p className="text-xs text-gray-500"><code className="font-mono">{item.sha.slice(0, 7)}</code> · {formatDate(item.deployedAt)}</p>
+            <p className="text-xs text-gray-500"><code className="font-mono">{item.sha.slice(0, 7)}</code> · {formatTimestamp(item.deployedAt)}</p>
             {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">View deployment <ExternalLink size={12} /></a>}
           </li>
         ))}</ul> : <EmptyState icon={Rocket} title="No deployments recorded" hint="Faultline needs GitHub deployment records to know which commit is live." />}
@@ -46,7 +47,7 @@ function Build({ run }) {
           <p className="truncate text-sm font-semibold text-gray-900">{run.commit?.message?.split("\n")[0] ?? run.name}</p>
           <p className="mt-0.5 break-words text-xs text-gray-500">
             <a href={run.url} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 hover:underline">{run.name}</a>
-            {run.attempt > 1 && ` (attempt ${run.attempt})`} · <code className="font-mono">{run.headSha.slice(0, 7)}</code>{run.commit?.author && ` · ${run.commit.author}`} · {formatDate(run.createdAt)}
+            {run.attempt > 1 && ` (attempt ${run.attempt})`} · <code className="font-mono">{run.headSha.slice(0, 7)}</code>{run.commit?.author && ` · ${run.commit.author}`} · {formatTimestamp(run.createdAt)}
           </p>
         </div>
         <Outcome value={run.conclusion ?? run.status} />
@@ -63,5 +64,3 @@ function Outcome({ value, success }) {
   const { icon: Icon, color, label } = outcome(value);
   return <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold first-letter:uppercase ${color}`}><Icon size={15} aria-hidden="true" />{value === "success" && success ? success : label}</span>;
 }
-
-const formatDate = (value) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });

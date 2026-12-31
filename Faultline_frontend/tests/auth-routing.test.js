@@ -117,7 +117,7 @@ test("clusters replace dashboard as the authenticated landing tab", () => {
   assert.match(app, /path="clusters" element=\{<DeploymentsPage \/>\}/);
   assert.match(app, /path="dashboard" element=\{<Navigate to="\/clusters" replace \/>\}/);
   assert.match(app, /path="\*" element=\{<Navigate to="\/clusters" replace \/>\}/);
-  assert.match(sidebar, /to: "\/clusters"[\s\S]*label: "Onboarded Clusters"/);
+  assert.match(sidebar, /to: "\/clusters"[\s\S]*label: "Clusters"/);
   assert.match(sidebar, /to: "\/clusters\/onboarding"[\s\S]*label: "Cluster Onboarding"/);
   assert.doesNotMatch(sidebar, /label: "Dashboard"/);
 });

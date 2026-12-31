@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { exportSystemSummary } from "../../api/reporting";
 import { downloadBlob } from "../../utils/download";
 import { showToast } from "../../utils/toast";
+import { secondaryButton } from "../ui/styles";
 
 export default function SystemSummaryExport({ filters }) {
   const [pending, setPending] = useState(false);
@@ -29,10 +30,10 @@ export default function SystemSummaryExport({ filters }) {
       type="button"
       disabled={pending}
       onClick={exportPdf}
-      className="inline-flex items-center justify-center gap-2 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+      className={secondaryButton}
     >
       {pending ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <FileDown size={14} aria-hidden="true" />}
-      {pending ? "Generating PDF..." : "Export Summary"}
+      {pending ? "Generating PDF…" : "Export Summary"}
     </button>
   );
 }

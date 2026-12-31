@@ -6,6 +6,7 @@ import {
 import { getClusterOnboarding, getClusterOnboardingDefaults, startClusterOnboarding } from "../../api/endpoints";
 import { useApiResource } from "../../hooks/useApiResource";
 import { showToast } from "../../utils/toast";
+import { primaryButton } from "../ui/styles";
 
 const steps = [
   { icon: Server, title: "Register cluster", detail: "Save the cluster identity in Faultline." },
@@ -149,7 +150,7 @@ export default function ClusterOnboardingForm({ onSuccess }) {
           <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2.5"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-blue-600" /><p className="text-xs leading-5 text-blue-800">Faultline accepts only an embedded-certificate kubeconfig. Executable plugins, external credential files, proxy settings, and disabled TLS verification are rejected.</p></div>
           <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
             <p className="hidden text-xs text-gray-500 sm:block">After completion, the form resets so you can onboard another cluster.</p>
-            <button type="submit" disabled={submitting || running} className="ml-auto flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">{submitting || running ? <><LoaderCircle size={15} className="animate-spin" /> Connecting…</> : <>Connect cluster <ArrowRight size={15} /></>}</button>
+            <button type="submit" disabled={submitting || running} className={`${primaryButton} ml-auto`}>{submitting || running ? <><LoaderCircle size={15} className="animate-spin" /> Connecting…</> : <>Connect cluster <ArrowRight size={15} /></>}</button>
           </div>
         </form>
       </section>

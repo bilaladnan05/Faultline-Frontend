@@ -10,6 +10,7 @@ import YamlBlock from "./YamlBlock";
 import { approvalBlocker, filterRuns, RUN_FILTERS, runStatus } from "./playbookView";
 import { cardClass, dangerButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
 import { useAction } from "../../hooks/useAction";
+import { formatClockTime, formatTimestamp } from "../../api/adapters";
 
 export default function RunsPanel({ data, clusterId, clusterName, userId, canEdit, canRun, selectedId, onSelect, refetch }) {
   const [filter, setFilter] = useState("all");
@@ -38,7 +39,7 @@ export default function RunsPanel({ data, clusterId, clusterName, userId, canEdi
                 <button type="button" aria-current={run.id === selected.id ? "true" : undefined} onClick={() => onSelect(run.id)}
                   className={`w-full space-y-2 px-4 py-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${run.id === selected.id ? "bg-blue-50" : "hover:bg-gray-50"}`}>
                   <span className="block break-words text-sm font-semibold text-gray-900">{run.playbookSnapshot.name}</span>
-                  <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500"><RunBadge status={run.status} />{formatDate(run.createdAt)}</span>
+                  <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500"><RunBadge status={run.status} />{formatTimestamp(run.createdAt)}</span>
                 </button>
               </li>
             ))}
@@ -75,7 +76,7 @@ function RunDetail({ run, data, clusterId, clusterName, userId, canEdit, canRun,
         <dl className="grid grid-cols-2 gap-4 text-sm xl:grid-cols-4">
           <Detail label="Cluster">{target}</Detail>
           <Detail label="Environment">{run.environment}</Detail>
-          <Detail label="Requested">{formatDate(run.createdAt)}</Detail>
+          <Detail label="Requested">{formatTimestamp(run.createdAt)}</Detail>
           <Detail label="Requested by">{run.source === "incident" ? "Faultline" : run.requestedBy === userId ? "You" : "A teammate"}</Detail>
           {run.incidentId && <Detail label="Incident"><Link className="text-blue-700 hover:underline" to={`/incidents/${encodeURIComponent(run.incidentId)}`}>View incident</Link></Detail>}
           {variables.length > 0 && <Detail label="Variables set"><span className="break-all font-mono text-xs">{variables.join(", ")}</span></Detail>}
@@ -131,7 +132,7 @@ function RunProgress({ projectId, runId, status }) {
       {events.error && <p role="alert" className="mb-2 text-sm text-red-700">{events.error.message} <button type="button" className="font-semibold underline" onClick={events.refetch}>Retry</button></p>}
       {events.data?.length ? (
         <ol className="max-h-64 space-y-2 overflow-y-auto border-l-2 border-gray-200 pl-4 text-sm">
-          {events.data.map((item) => <li key={item.sequence} className="flex gap-3"><time dateTime={item.createdAt} className="shrink-0 text-xs leading-5 tabular-nums text-gray-500">{new Date(item.createdAt).toLocaleTimeString()}</time><span className="min-w-0 break-words text-gray-700">{item.message}</span></li>)}
+          {events.data.map((item) => <li key={item.sequence} className="flex gap-3"><time dateTime={item.createdAt} className="shrink-0 text-xs leading-5 tabular-nums text-gray-500">{formatClockTime(item.createdAt)}</time><span className="min-w-0 break-words text-gray-700">{item.message}</span></li>)}
         </ol>
       ) : !events.error && <p className="text-sm text-gray-500">{events.loading ? "Loading progress…" : active ? "Waiting for the worker to report." : "No progress was recorded."}</p>}
     </div>
@@ -141,5 +142,3 @@ function RunProgress({ projectId, runId, status }) {
 function Detail({ label, children }) {
   return <div className="min-w-0"><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-0.5 break-words font-semibold text-gray-800">{children}</dd></div>;
 }
-
-const formatDate = (value) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });

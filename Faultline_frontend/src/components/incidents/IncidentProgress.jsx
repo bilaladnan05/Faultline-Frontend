@@ -7,7 +7,7 @@ export default function IncidentProgress({ steps }) {
   const currentIndex = steps.findIndex((step) => !step.done);
 
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Incident progress" className="overflow-x-auto">
       <ol className="flex min-w-[480px]">
         {steps.map((step, index) => {
           const current = index === currentIndex;

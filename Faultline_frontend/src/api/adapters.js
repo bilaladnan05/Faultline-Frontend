@@ -81,10 +81,18 @@ export const statusLabel = (status) => titleCase(status);
 
 /* ------------------------------------------------------------ formatting */
 
-export function formatTimestamp(value) {
+/** The app's one date-and-time format. Evidence and audit records ask for seconds. */
+export function formatTimestamp(value, { seconds = false } = {}) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: seconds ? "medium" : "short" });
+}
+
+export function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, { dateStyle: "medium" });
 }
 
 export function formatClockTime(value) {

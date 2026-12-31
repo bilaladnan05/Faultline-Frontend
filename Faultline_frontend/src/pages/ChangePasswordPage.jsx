@@ -4,6 +4,8 @@ import { ShieldAlert, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../auth/passwordPolicy";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { primaryButton } from "../components/ui/styles";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * Where a newly provisioned admin lands, and the only screen they can reach.
@@ -17,6 +19,7 @@ import { FaultlineMark } from "../components/branding/FaultlineMark";
  * confined, which is why the wording adapts instead of assuming.
  */
 export default function ChangePasswordPage() {
+  usePageTitle("Change password");
   const navigate = useNavigate();
   const { user, mustChangePassword, changePassword, signOut } = useAuth();
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
@@ -65,7 +68,7 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#F5F6F8] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-3 mb-8">
           <FaultlineMark size={40} />
@@ -172,7 +175,7 @@ export default function ChangePasswordPage() {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              className={`${primaryButton} w-full`}
             >
               {busy ? (
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -196,7 +199,7 @@ export default function ChangePasswordPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

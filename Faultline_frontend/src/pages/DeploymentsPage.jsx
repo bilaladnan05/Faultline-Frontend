@@ -15,6 +15,7 @@ import { formatAge } from "../api/adapters";
 import { useProject } from "../context/useProject";
 import { useAuth } from "../auth/AuthContext";
 import { clusterLimit } from "../auth/plans";
+import { primaryButton, secondaryButton } from "../components/ui/styles";
 
 const STATUS_STYLE = {
   connected: { label: "Healthy", dot: "bg-green-500", text: "text-green-700", border: "border-l-green-500" },
@@ -121,16 +122,16 @@ export default function DeploymentsPage() {
           <button
             type="button"
             onClick={registered.refetch}
-            className="flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-4 py-1.5 rounded-lg transition-colors"
+            className={secondaryButton}
           >
             <RefreshCw size={14} className={registered.refreshing ? "animate-spin" : ""} /> Refresh
           </button>
         }
       />
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Monitored Clusters</h1>
+          <h1 className="text-xl font-bold text-gray-900">Clusters</h1>
           <p className="text-sm text-gray-500 mt-1">
             Clusters explicitly registered by onboarding. Select one to open its monitored workspace.
           </p>
@@ -174,7 +175,7 @@ export default function DeploymentsPage() {
           emptyTitle="No clusters observed yet"
           emptyHint="Run the cluster onboarding command to register a monitored Kubernetes cluster."
         >
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {clusters.map((cluster) => {
               const style = STATUS_STYLE[cluster.status] ?? STATUS_STYLE.disconnected;
               return (
@@ -187,7 +188,7 @@ export default function DeploymentsPage() {
                       <Boxes size={18} className="text-gray-500" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-gray-900 text-sm truncate">{cluster.name}</h3>
+                      <h2 className="font-semibold text-gray-900 text-sm truncate">{cluster.name}</h2>
                       <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                         {cluster.namespaces.length
                           ? `${cluster.namespaces.length} namespace${cluster.namespaces.length === 1 ? "" : "s"}`
@@ -223,18 +224,18 @@ export default function DeploymentsPage() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2 mt-4">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => open(cluster, "/runtime")}
-                      className="flex-1 border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold py-1.5 rounded-lg"
+                      className={`${secondaryButton} flex-1`}
                     >
                       View Logs
                     </button>
                     <button
                       type="button"
                       onClick={() => open(cluster, "/ledger")}
-                      className="flex-1 bg-gray-900 text-white hover:bg-gray-800 text-sm font-semibold py-1.5 rounded-lg"
+                      className={`${primaryButton} flex-1`}
                     >
                       Manage
                     </button>
@@ -243,7 +244,7 @@ export default function DeploymentsPage() {
                         type="button"
                         onClick={() => setConfirmingUninstall(cluster)}
                         disabled={Boolean(uninstallingClusterId)}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {uninstallingClusterId === cluster.clusterId ? (
                           <><LoaderCircle size={13} className="animate-spin" /> Uninstalling…</>
@@ -265,7 +266,7 @@ export default function DeploymentsPage() {
             Cluster identity and monitored namespace come from the onboarding registry.
           </p>
         )}
-      </div>
+      </main>
 
       {confirmingUninstall && (
         <UninstallClusterDialog

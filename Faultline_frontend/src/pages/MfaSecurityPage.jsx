@@ -11,6 +11,7 @@ import {
 } from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
 import TopBar from "../components/layout/TopBar";
+import { primaryButton, secondaryButton } from "../components/ui/styles";
 
 export default function MfaSecurityPage() {
   const navigate = useNavigate();
@@ -110,22 +111,22 @@ export default function MfaSecurityPage() {
   if (!status) {
     return (
       <div className="flex flex-1 flex-col">
-        <TopBar breadcrumbs={["Account Security", "MFA"]} />
-        <div className="flex flex-1 items-center justify-center bg-[#F5F6F8] p-6 text-sm text-gray-500">
+        <TopBar breadcrumbs={["Account Security"]} />
+        <main className="flex flex-1 items-center justify-center bg-[#F5F6F8] p-4 sm:p-6 text-sm text-gray-500">
           {error || "Loading MFA settings…"}
-        </div>
+        </main>
       </div>
     );
   }
 
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar breadcrumbs={["Account Security", "MFA"]} />
-      <div className="flex-1 overflow-y-auto bg-[#F5F6F8] p-6">
+      <TopBar breadcrumbs={["Account Security"]} />
+      <div className="flex-1 overflow-y-auto bg-[#F5F6F8] p-4 sm:p-6">
       <main className="space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Multi-factor authentication</h1>
+            <h1 className="text-xl font-bold text-gray-900">Account Security</h1>
             <p className="mt-1 text-sm text-gray-500">Protect {user?.email} with a time-based authenticator code.</p>
           </div>
           <ShieldCheck size={38} className={status.enabled ? "text-green-600" : "text-gray-300"} />
@@ -200,7 +201,7 @@ export default function MfaSecurityPage() {
               <CodeField value={code} onChange={setCode} label="Authenticator or recovery code" />
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" onClick={regenerate} disabled={busy || !password || !code} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 disabled:opacity-50">Generate new recovery codes</button>
+              <button type="button" onClick={regenerate} disabled={busy || !password || !code} className={secondaryButton}>Generate new recovery codes</button>
               {!status.required && (
                 <button type="button" onClick={disable} disabled={busy || !password || !code} className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Disable MFA</button>
               )}
@@ -296,7 +297,7 @@ function CodeField({ value, onChange, label }) {
 }
 
 function PrimaryButton({ children, disabled }) {
-  return <button type="submit" disabled={disabled} className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50">{children}</button>;
+  return <button type="submit" disabled={disabled} className={`${primaryButton} w-full`}>{children}</button>;
 }
 
 function Notice({ children, error = false }) {

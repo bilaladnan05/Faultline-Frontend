@@ -9,6 +9,7 @@ import { useApiResource, livePollMs } from "../hooks/useApiResource";
 import { listIncidents, INCIDENT_SEVERITIES } from "../api/endpoints";
 import { adaptIncident, formatAge, formatTimestamp, severityRank, sourceLabel } from "../api/adapters";
 import { useProject } from "../context/useProject";
+import { secondaryButton } from "../components/ui/styles";
 
 const FILTERS = ["all", ...INCIDENT_SEVERITIES];
 
@@ -70,19 +71,20 @@ export default function AlertsPage() {
   return (
     <div className="flex flex-col flex-1">
       <TopBar
-        breadcrumbs={activeProject ? ["Deployments", activeProject.name, "Alerts"] : ["Alerts"]}
+        inCluster
+        breadcrumbs={["Alerts"]}
         action={
           <button
             type="button"
             onClick={query.refetch}
-            className="flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-4 py-1.5 rounded-lg transition-colors"
+            className={secondaryButton}
           >
             <RefreshCw size={14} className={query.refreshing ? "animate-spin" : ""} /> Refresh
           </button>
         }
       />
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900">Alerts</h1>
@@ -126,7 +128,7 @@ export default function AlertsPage() {
           <span className="ml-auto text-sm text-gray-500">{filtered.length} alert{filtered.length === 1 ? "" : "s"}</span>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
           <AsyncSection
             loading={query.loading}
             error={query.error}
@@ -219,7 +221,7 @@ export default function AlertsPage() {
             </table>
           </AsyncSection>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

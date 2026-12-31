@@ -21,7 +21,7 @@ import { ROLES } from "../../auth/roles";
 import { useApiResource } from "../../hooks/useApiResource";
 import { AsyncSection } from "../ui/AsyncState";
 import { ConfirmDialog } from "../ui/Overlay";
-import { dangerButton } from "../ui/styles";
+import { dangerButton, primaryButton, secondaryButton } from "../ui/styles";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../../auth/passwordPolicy";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -234,7 +234,7 @@ export default function OnsiteEngineersCard({ clusters }) {
     <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
             <Users size={20} />
           </span>
           <div>
@@ -252,7 +252,7 @@ export default function OnsiteEngineersCard({ clusters }) {
               contacts.refetch();
               sreAssignments.refetch();
             }}
-            className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+            className={secondaryButton}
           >
             <RefreshCw size={14} className={users.refreshing ? "animate-spin" : ""} /> Refresh
           </button>
@@ -263,7 +263,7 @@ export default function OnsiteEngineersCard({ clusters }) {
               setMessage(null);
             }}
             disabled={editing === "new"}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className={primaryButton}
           >
             <Plus size={14} /> Add engineer
           </button>
@@ -323,10 +323,10 @@ export default function OnsiteEngineersCard({ clusters }) {
         >
           {/* No overflow clipping here: the cluster access dropdown opens below its row. */}
           <div className="rounded-lg border border-gray-100">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+            <table className="block w-full text-sm xl:table">
+              <thead className="hidden bg-gray-50 xl:table-header-group">
                 <tr className="text-left">
-                  {["Engineer", "Phone", "Cluster access", "Incident calls", "Status", ""].map((heading) => (
+                  {["Engineer", "Phone", "Cluster access", "Incident calls", "Status", "Actions"].map((heading) => (
                     <th
                       key={heading}
                       className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-gray-500"
@@ -336,7 +336,7 @@ export default function OnsiteEngineersCard({ clusters }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block xl:table-row-group">
                 {engineers.map((engineer) => (
                   <EngineerRow
                     key={engineer.id}
@@ -389,13 +389,13 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
   const phone = contact?.enabled ? contact : null;
 
   return (
-    <tr className="border-t border-gray-100 align-top">
-      <td className="px-4 py-3">
+    <tr className="block border-t border-gray-100 py-2 align-top first:border-t-0 xl:table-row xl:py-0 xl:first:border-t">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
         <p className="font-semibold text-gray-900">{engineer.name}</p>
         <p className="text-xs text-gray-500">{engineer.email}</p>
       </td>
 
-      <td className="px-4 py-3">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
         {phone ? (
           <>
             <p className="font-mono text-xs text-gray-700">{phone.phoneNumber}</p>
@@ -415,7 +415,8 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
         )}
       </td>
 
-      <td className="px-4 py-3">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
+        <p className="mb-1 text-xs font-semibold text-gray-500 xl:hidden">Cluster access</p>
         <ClusterAccessDropdown
           label={`Cluster access for ${engineer.name}`}
           clusters={clusters}
@@ -425,7 +426,8 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
         />
       </td>
 
-      <td className="px-4 py-3">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
+        <p className="mb-1 text-xs font-semibold text-gray-500 xl:hidden">Incident calls</p>
         <ClusterAccessDropdown
           label={`Incident calls for ${engineer.name}`}
           clusters={clusters.filter((cluster) => (engineer.projectIds ?? []).includes(cluster.id))}
@@ -437,7 +439,7 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
         />
       </td>
 
-      <td className="px-4 py-3">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
         <span
           className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
             active ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-100 text-gray-500"
@@ -447,8 +449,8 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
         </span>
       </td>
 
-      <td className="px-4 py-3">
-        <div className="flex items-center justify-end gap-3 whitespace-nowrap">
+      <td className="block px-4 py-2 xl:table-cell xl:py-3">
+        <div className="flex items-center gap-3 whitespace-nowrap xl:justify-end">
           {busy && <LoaderCircle size={13} className="animate-spin text-gray-500" />}
           <button
             type="button"
@@ -650,7 +652,7 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
         <button
           type="submit"
           disabled={!valid || busy}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className={primaryButton}
         >
           {busy && <LoaderCircle size={14} className="animate-spin" />}
           {busy ? "Saving…" : editing ? "Save changes" : "Create engineer"}
@@ -703,11 +705,11 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        aria-label={label}
+        aria-label={`${label}: ${summary}`}
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full min-w-48 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-left text-xs hover:bg-gray-50"
+        className="flex w-full min-w-40 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-left text-xs hover:bg-gray-50"
       >
         <span className={`min-w-0 [overflow-wrap:anywhere] ${chosen.length ? "font-medium text-gray-800" : "text-gray-500"}`}>
           {summary}

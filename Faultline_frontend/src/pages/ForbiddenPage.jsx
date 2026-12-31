@@ -2,6 +2,8 @@ import { Link, useLocation } from "react-router-dom";
 import { ShieldOff, ArrowLeft } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { ROLES, roleLabel } from "../auth/roles";
+import { primaryButton } from "../components/ui/styles";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * Where a refused navigation lands.
@@ -11,12 +13,13 @@ import { ROLES, roleLabel } from "../auth/roles";
  * "this project is not assigned to you" is actionable.
  */
 export default function ForbiddenPage() {
+  usePageTitle("Access denied");
   const location = useLocation();
   const { user } = useAuth();
   const projectId = location.state?.projectId;
 
   return (
-    <div className="flex-1 flex items-center justify-center p-6">
+    <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 max-w-md w-full text-center">
         <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mx-auto">
           <ShieldOff size={22} className="text-red-600" />
@@ -45,11 +48,11 @@ export default function ForbiddenPage() {
         )}
         <Link
           to="/clusters"
-          className="inline-flex items-center gap-2 mt-6 bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+          className={`${primaryButton} mt-6`}
         >
           <ArrowLeft size={14} /> Back to my projects
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

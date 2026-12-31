@@ -1,22 +1,24 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeftRight, Bell, Monitor, BookOpen, MessageSquareText,
   BarChart2, Lock, LogOut, Phone, Users, Server, Plug, Network, ShieldCheck,
-  ScrollText, CreditCard, GitBranch, Workflow,
+  ScrollText, CreditCard, GitBranch, Workflow, Menu, X,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
 import { FaultlineMark } from "../branding/FaultlineMark";
 import { FEATURES, lockFor } from "../../auth/plans";
 import { roleLabel } from "../../auth/roles";
 import { useProject } from "../../context/useProject";
+import { Modal } from "../ui/Overlay";
+import { iconButton } from "../ui/styles";
 
 /**
  * Every page, with the plan module that carries it. There is no separate incidents list:
  * the Incident Ledger is the list, and each row opens the incident's details page.
  */
 const NAV = {
-  clusters: { to: "/clusters", icon: Server, label: "Onboarded Clusters", end: true, feature: FEATURES.CLUSTERS },
+  clusters: { to: "/clusters", icon: Server, label: "Clusters", end: true, feature: FEATURES.CLUSTERS },
   onboarding: { to: "/clusters/onboarding", icon: Network, label: "Cluster Onboarding", feature: FEATURES.CLUSTER_ONBOARDING },
   alerts: { to: "/alerts", icon: Bell, label: "Alerts", feature: FEATURES.ALERTS },
   integrations: { to: "/integrations", icon: Plug, label: "Integrations", feature: FEATURES.INTEGRATIONS },
@@ -70,7 +72,7 @@ const initialsOf = (name = "", email = "") => {
  * The menu is a courtesy, not the control: route guards and the API refuse what a role
  * may not reach, whatever this shows.
  */
-export default function Sidebar() {
+function MenuContent({ onNavigate }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user, isAdmin, signOut, entitlements } = useAuth();
@@ -96,7 +98,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col fixed left-0 top-0 z-20">
+    <>
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-200">
         <FaultlineMark size={32} className="flex-shrink-0" />
@@ -110,6 +112,7 @@ export default function Sidebar() {
           onClick={() => {
             clearActiveProject();
             navigate("/clusters");
+            onNavigate?.();
           }}
           title="Back to all clusters"
           className="flex items-center gap-2.5 px-4 py-3 border-b border-gray-200 hover:bg-gray-50 transition-colors text-left"
@@ -126,7 +129,7 @@ export default function Sidebar() {
       )}
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto">
+      <nav aria-label="Main" className="min-h-0 flex-1 px-3 py-4 overflow-y-auto">
         <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-2 mb-3">
           {inCluster ? "Cluster" : isAdmin ? "Organization" : "Your clusters"}
         </p>
@@ -140,6 +143,7 @@ export default function Sidebar() {
                 <NavLink
                   to={to}
                   end={end}
+                  onClick={onNavigate}
                   title={lock ? `${label} is on the ${lock.requiredPlanName} plan` : undefined}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
@@ -193,6 +197,48 @@ export default function Sidebar() {
           </button>
         </div>
       </div>
-    </aside>
+    </>
+  );
+}
+
+/** Always visible from the `lg` width up; below it, a drawer opened from a bar at the top. */
+export default function Sidebar() {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+
+  // An open drawer would leave the page inert if the window grew past its breakpoint.
+  useEffect(() => {
+    if (!open) return undefined;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, [open, close]);
+
+  return (
+    <>
+      <aside aria-label="Main menu" className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-gray-200 bg-white lg:flex">
+        <MenuContent />
+      </aside>
+
+      <nav aria-label="Menu bar" className="fixed inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-3 lg:hidden">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-haspopup="dialog" className={iconButton}>
+          <Menu size={20} aria-hidden="true" />
+        </button>
+        <FaultlineMark size={26} />
+        <span className="text-[15px] font-bold tracking-tight text-gray-900">Faultline</span>
+      </nav>
+
+      {open && (
+        <Modal onClose={close} labelledBy="mobile-menu-title" className="ml-0 mr-auto h-dvh max-h-none w-72 max-w-[85vw]">
+          <div className="flex h-full flex-col">
+            <h2 id="mobile-menu-title" className="sr-only">Main menu</h2>
+            <button type="button" onClick={close} aria-label="Close menu" className={`${iconButton} absolute right-3 top-3.5`}>
+              <X size={18} aria-hidden="true" />
+            </button>
+            <MenuContent onNavigate={close} />
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

@@ -79,8 +79,8 @@ function ClusterLedger({ cluster }) {
 
   return (
     <div className="flex flex-col flex-1">
-      <TopBar breadcrumbs={["Clusters", cluster.name, "Incident Ledger"]} />
-      <main className="flex-1 overflow-y-auto p-6 space-y-5">
+      <TopBar inCluster breadcrumbs={["Incident Ledger"]} />
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Incident Ledger</h1>
           <p className="text-sm text-gray-500 mt-1">

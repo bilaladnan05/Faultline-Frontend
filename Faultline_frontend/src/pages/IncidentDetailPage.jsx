@@ -14,6 +14,7 @@ import TopBar from "../components/layout/TopBar";
 import { AsyncSection } from "../components/ui/AsyncState";
 import { useApiResource } from "../hooks/useApiResource";
 import { useIncidentReport, useIncidentSlackTicket } from "../hooks/useReporting";
+import { primaryButton } from "../components/ui/styles";
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
@@ -35,8 +36,8 @@ function IncidentDetails({ id, clusterId }) {
   const diagnosisContext = diagnosisContextQuery.data;
 
   return <div className="flex flex-col flex-1">
-    <TopBar breadcrumbs={["Incident Ledger", id ?? "Detail"]} />
-    <main className="flex-1 overflow-y-auto p-6 space-y-5">
+    <TopBar inCluster breadcrumbs={["Incident Ledger", id ?? "Detail"]} />
+    <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
       <button onClick={() => navigate('/ledger')} className="flex items-center gap-1.5 text-sm text-blue-600 hover:underline font-medium"><ArrowLeft size={14} /> Back to incident ledger</button>
       <AsyncSection {...incidentQuery} data={incident} onRetry={incidentQuery.refetch} loadingLabel="Loading incident…">
         {incident && <>
@@ -72,7 +73,7 @@ function RestorationEstimate({incidentId,current,onSaved}){
   const initial=current?new Date(new Date(current).getTime()-new Date(current).getTimezoneOffset()*60000).toISOString().slice(0,16):"";
   const[value,setValue]=useState(initial),[saving,setSaving]=useState(false),[message,setMessage]=useState(null);
   const save=async()=>{if(!value)return;setSaving(true);setMessage(null);try{await updateIncidentEta(incidentId,new Date(value).toISOString());setMessage({ok:true,text:"Restoration estimate saved; a WhatsApp update was queued."});await onSaved();}catch(error){setMessage({ok:false,text:error.message||"Could not save estimate."});}finally{setSaving(false);}};
-  return <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"><h2 className="text-sm font-bold text-gray-900">Estimated restoration</h2><p className="mt-1 text-xs text-gray-500">A confirmed change sends an update to this cluster's matching WhatsApp recipients.</p><input type="datetime-local" aria-label="Estimated restoration time" value={value} min={new Date().toISOString().slice(0,16)} onChange={event=>setValue(event.target.value)} className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"/><button type="button" onClick={save} disabled={!value||saving} className="mt-2 w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white disabled:bg-gray-300">{saving?"Saving…":"Save ETA"}</button>{message&&<p role={message.ok?"status":"alert"} className={`mt-2 text-xs ${message.ok?"text-green-700":"text-red-600"}`}>{message.text}</p>}</section>;
+  return <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"><h2 className="text-sm font-bold text-gray-900">Estimated restoration</h2><p className="mt-1 text-xs text-gray-500">A confirmed change sends an update to this cluster's matching WhatsApp recipients.</p><input type="datetime-local" aria-label="Estimated restoration time" value={value} min={new Date().toISOString().slice(0,16)} onChange={event=>setValue(event.target.value)} className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"/><button type="button" onClick={save} disabled={!value||saving} className={`${primaryButton} mt-2 w-full`}>{saving?"Saving…":"Save ETA"}</button>{message&&<p role={message.ok?"status":"alert"} className={`mt-2 text-xs ${message.ok?"text-green-700":"text-red-600"}`}>{message.text}</p>}</section>;
 }
 
 function Tab({ active, onClick, icon: Icon, children }) {

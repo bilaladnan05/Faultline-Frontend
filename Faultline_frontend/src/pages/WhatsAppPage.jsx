@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
 import { ConfirmDialog, ErrorNote, Modal } from "../components/ui/Overlay";
-import { dangerButton } from "../components/ui/styles";
+import { dangerButton, primaryButton, secondaryButton } from "../components/ui/styles";
 import StatusPill from "../components/ui/StatusPill";
 import { useProject } from "../context/useProject";
 import { useApiResource } from "../hooks/useApiResource";
@@ -24,6 +24,7 @@ import {
   importClusterEndUsers,
   requestClusterWhatsAppTest,
 } from "../api/endpoints";
+import { formatTimestamp } from "../api/adapters";
 
 export default function WhatsAppPage() {
   const { activeProject } = useProject(),
@@ -125,8 +126,8 @@ export default function WhatsAppPage() {
     deliveries = data?.deliveries ?? [];
   return (
     <div className="flex flex-1 flex-col">
-      <TopBar breadcrumbs={[activeProject.name, "WhatsApp"]} />
-      <main className="flex-1 space-y-5 overflow-y-auto p-6">
+      <TopBar inCluster breadcrumbs={["WhatsApp"]} />
+      <main className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-gray-900">WhatsApp</h1>
@@ -143,7 +144,7 @@ export default function WhatsAppPage() {
                 setShowImport(true);
               }}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold disabled:text-gray-300"
+              className={secondaryButton}
             >
               <FileUp size={16} />
               Upload contacts
@@ -156,7 +157,7 @@ export default function WhatsAppPage() {
                 !status?.whatsappConfigured ||
                 !contacts.length
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-gray-300"
+              className={primaryButton}
             >
               <Send size={16} />
               Test WhatsApp
@@ -220,7 +221,7 @@ export default function WhatsAppPage() {
           </div>
           {status?.checkedAt && (
             <p className="px-5 pb-4 text-xs text-gray-500">
-              Last checked {new Date(status.checkedAt).toLocaleString()}.
+              Last checked {formatTimestamp(status.checkedAt)}.
               Configuration changes require a notification-service restart.
             </p>
           )}
@@ -235,6 +236,7 @@ export default function WhatsAppPage() {
             </p>
           </div>
           <Table
+            label="End users"
             headers={["Name", "Email", "Contact", "Service", "Actions"]}
             empty="No end users uploaded."
           >
@@ -265,6 +267,7 @@ export default function WhatsAppPage() {
             <h2 className="text-sm font-bold">Recent WhatsApp deliveries</h2>
           </div>
           <Table
+            label="Recent WhatsApp deliveries"
             headers={["Incident", "Recipient", "Type", "Status", "Time"]}
             empty="No WhatsApp deliveries yet."
           >
@@ -289,7 +292,7 @@ export default function WhatsAppPage() {
                     <StatusPill status={item.status} />
                   </td>
                   <td className="px-5 py-3 text-gray-500">
-                    {new Date(item.sentAt || item.createdAt).toLocaleString()}
+                    {formatTimestamp(item.sentAt || item.createdAt)}
                   </td>
                 </tr>
               );
@@ -389,7 +392,7 @@ function ImportDialog({
                 I confirm every imported recipient opted in to service-status WhatsApp messages.
             </span>
           </label>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <FormatButton
               active={format === "csv"}
               icon={FileText}
@@ -430,7 +433,7 @@ function ImportDialog({
               <button
                 onClick={onSubmitJson}
                 disabled={busy || !consent || !jsonText.trim()}
-                className="mt-3 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:bg-gray-300"
+                className={`${primaryButton} mt-3 w-full`}
               >
                 {busy ? "Importing…" : "Import JSON"}
               </button>
@@ -479,10 +482,10 @@ function Health({ label, healthy, detail }) {
     </div>
   );
 }
-function Table({ headers, children, empty }) {
+function Table({ label, headers, children, empty }) {
   const has = Array.isArray(children) ? children.length > 0 : Boolean(children);
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="bg-gray-50 text-xs uppercase text-gray-500">
           <tr>

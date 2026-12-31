@@ -192,7 +192,7 @@ test("pending export state disables duplicate actions", () => {
     pendingFormat: "pdf",
     onExport() {},
   }));
-  assert.match(html, /Generating PDF\.\.\./);
+  assert.match(html, /Generating PDF…/);
   assert.equal((html.match(/disabled=""/g) ?? []).length, 3);
 });
 

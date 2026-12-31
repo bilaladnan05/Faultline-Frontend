@@ -13,6 +13,8 @@ import { AsyncSection, StaleBanner } from "../../components/ui/AsyncState";
 import { Modal } from "../../components/ui/Overlay";
 import { useApiResource } from "../../hooks/useApiResource";
 import { listAuditLog } from "../../api/endpoints";
+import { primaryButton, secondaryButton } from "../../components/ui/styles";
+import { formatTimestamp } from "../../api/adapters";
 
 /**
  * The audit trail, read-only.
@@ -93,10 +95,7 @@ const ACTION_STYLE = (action, outcome) => {
   return "bg-gray-100 text-gray-600 border-gray-200";
 };
 
-const when = (timestamp) => {
-  const date = new Date(timestamp);
-  return Number.isNaN(date.getTime()) ? timestamp : date.toLocaleString();
-};
+const when = (timestamp) => formatTimestamp(timestamp, { seconds: true });
 
 const queryFilters = (filters) => ({
   ...filters,
@@ -130,21 +129,21 @@ export default function AdminAuditPage() {
   return (
     <div className="flex flex-col flex-1">
       <TopBar
-        breadcrumbs={["Administration", "Audit Logs"]}
+        breadcrumbs={["Audit Log"]}
         action={
           <button
             type="button"
             onClick={audit.refetch}
-            className="flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-4 py-1.5 rounded-lg transition-colors"
+            className={secondaryButton}
           >
             <RefreshCw size={14} className={audit.refreshing ? "animate-spin" : ""} /> Refresh
           </button>
         }
       />
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Audit log</h1>
+          <h1 className="text-xl font-bold text-gray-900">Audit Log</h1>
           <p className="text-sm text-gray-500 mt-1">
             Sign-ins, project and user changes, incident actions, permission changes,
             and every refused access attempt. Append-only: these records cannot be
@@ -218,7 +217,7 @@ export default function AdminAuditPage() {
             <button
               type="submit"
               disabled={invalidRange}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className={primaryButton}
             >
               Apply filters
             </button>
@@ -229,7 +228,7 @@ export default function AdminAuditPage() {
                 setDraft(EMPTY_FILTERS);
                 setFilters(EMPTY_FILTERS);
               }}
-              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+              className={secondaryButton}
             >
               Clear
             </button>
@@ -311,7 +310,7 @@ export default function AdminAuditPage() {
             </table>
           </div>
         </AsyncSection>
-      </div>
+      </main>
       {selected && (
         <AuditDetailDialog entry={selected} onClose={() => setSelected(null)} />
       )}

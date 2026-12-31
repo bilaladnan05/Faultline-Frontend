@@ -30,3 +30,23 @@ test("ledger incidents are links, so the keyboard can open them", () => {
   const ledger = sources.find(({ name }) => name === "LedgerPage.jsx").text;
   assert.match(ledger, /<Link\s+to=\{`\/incidents\/\$\{encodeURIComponent\(entry\.id\)\}`\}/);
 });
+
+test("the menu, breadcrumb and heading give each page the same name", () => {
+  const menu = readFileSync(resolve(root, "components/layout/Sidebar.jsx"), "utf8");
+  const labels = [...menu.matchAll(/label: "([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(labels.length, 15);
+  const pages = sources.filter(({ text }) => text.includes("<TopBar"));
+  for (const label of labels) {
+    assert.ok(
+      pages.some(({ text }) =>
+        text.includes(`>${label}</h1>`) && new RegExp(`breadcrumbs=\\{\\[[^\\]]*"${label}"\\]\\}`).test(text)),
+      label,
+    );
+  }
+});
+
+test("dates go through the shared formatters", () => {
+  for (const { name, text } of sources) {
+    assert.doesNotMatch(text, /new Date\([^)]*\)\.toLocale(Date|Time)?String\(/, name);
+  }
+});

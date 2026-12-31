@@ -4,30 +4,25 @@ import { useNavigate } from "react-router-dom";
 import { listIncidents } from "../../api/endpoints";
 import { useProject } from "../../context/useProject";
 import { useApiResource } from "../../hooks/useApiResource";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { Modal } from "../ui/Overlay";
+import { primaryButton } from "../ui/styles";
 
 const BREADCRUMB_ROUTES = {
-  Administration: "/team",
-  Alerts: "/alerts",
   Clusters: "/clusters",
-  Deployments: "/clusters",
-  Home: "/clusters",
   "Incident Ledger": "/ledger",
-  Incidents: "/ledger",
-  Integrations: "/integrations",
-  Notifications: "/voice-agent",
-  Platform: "/integrations",
-  Reports: "/reporting",
-  Runtime: "/runtime",
-  Settings: "/settings",
 };
 
-export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = true, alertsControl }) {
+export default function TopBar({ breadcrumbs = [], inCluster = false, action, showSearchAndHelp = true, alertsControl }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [showHelp, setShowHelp] = useState(false);
 
-  const clusterId = useProject()?.activeProject?.clusterId;
+  const cluster = useProject()?.activeProject;
+  const clusterId = cluster?.clusterId;
+  const clusterName = inCluster ? cluster?.name ?? clusterId : null;
+  const crumbs = clusterName ? ["Clusters", clusterName, ...breadcrumbs] : breadcrumbs;
+  usePageTitle(breadcrumbs.at(-1), clusterName);
   const unresolved = useApiResource(
     async ({ signal }) => (await Promise.all(
       ["OPEN", "ACTIVE"].map((status) => listIncidents({ cluster: clusterId, status }, { signal })),
@@ -45,19 +40,19 @@ export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = t
 
   return (
     <>
-      <header className="h-14 bg-white border-b border-gray-200 flex items-center gap-4 px-6 flex-shrink-0">
+      <header className="h-14 bg-white border-b border-gray-200 flex items-center gap-3 px-4 sm:gap-4 sm:px-6 flex-shrink-0">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
-          {breadcrumbs.map((crumb, index) => {
-            const route = index < breadcrumbs.length - 1 ? BREADCRUMB_ROUTES[crumb] : undefined;
+          {crumbs.map((crumb, index) => {
+            const route = index < crumbs.length - 1 ? BREADCRUMB_ROUTES[crumb] : undefined;
             return (
-              <span key={`${crumb}-${index}`} className="flex items-center gap-1.5 min-w-0">
-                {index > 0 && <span className="text-gray-300">/</span>}
+              <span key={`${crumb}-${index}`} className={`items-center gap-1.5 min-w-0 ${index === crumbs.length - 1 ? "flex" : "hidden sm:flex"}`}>
+                {index > 0 && <span className="hidden text-gray-300 sm:inline" aria-hidden="true">/</span>}
                 {route ? (
                   <button type="button" onClick={() => navigate(route)} className="truncate text-gray-500 font-medium hover:text-blue-600">
                     {crumb}
                   </button>
                 ) : (
-                  <span className={`truncate ${index === breadcrumbs.length - 1 ? "text-gray-900 font-semibold" : "text-gray-500 font-medium"}`}>
+                  <span className={`truncate ${index === crumbs.length - 1 ? "text-gray-900 font-semibold" : "text-gray-500 font-medium"}`}>
                     {crumb}
                   </span>
                 )}
@@ -75,7 +70,7 @@ export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = t
               onChange={(event) => setSearch(event.target.value)}
               aria-label="Search incidents, assets or logs"
               placeholder="Search incidents, assets or logs..."
-              className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-72 placeholder:text-gray-500"
+              className="pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-48 xl:w-72 placeholder:text-gray-500"
             />
           </form>
         )}
@@ -105,7 +100,7 @@ export default function TopBar({ breadcrumbs = [], action, showSearchAndHelp = t
               <button type="button" onClick={() => setShowHelp(false)} aria-label="Close help" className="text-gray-500 hover:text-gray-600"><X size={16} /></button>
             </div>
             <div className="flex justify-end rounded-b-xl bg-gray-50 px-5 py-3">
-              <button type="button" onClick={() => setShowHelp(false)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Close</button>
+              <button type="button" onClick={() => setShowHelp(false)} className={primaryButton}>Close</button>
             </div>
         </Modal>
       )}

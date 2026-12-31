@@ -4,6 +4,7 @@ import "../styles/landing.css";
 import { listPlans } from "../api/endpoints";
 import { useApiResource } from "../hooks/useApiResource";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 // Marketing page shown at "/" before anyone signs in. Everything on it is scoped
 // under .fl-landing (see styles/landing.css) so its styles cannot leak into the
@@ -186,6 +187,7 @@ const FEATURES = [
 ];
 
 export default function LandingPage() {
+  usePageTitle("AI-driven DevOps incident management");
   const catalog = useApiResource(({ signal }) => listPlans({ signal }), []);
   const enterprise = catalog.data?.plans?.find((plan) => plan.id === "enterprise");
   return (
@@ -265,7 +267,7 @@ export default function LandingPage() {
                     <span className="pill ok">STABILIZING</span>
                     <span className="incident-id">inc_7f31c0 · opened 14:02:11Z</span>
                   </div>
-                  <h3 className="incident-title">MEMORY_EXHAUSTION</h3>
+                  <h2 className="incident-title">MEMORY_EXHAUSTION</h2>
                   <p className="incident-scope">
                     deployment/payment-api · ns/checkout · 3 of 4 replicas
                   </p>
@@ -332,7 +334,7 @@ export default function LandingPage() {
               investigation and approved remediation through to the incident record.
             </p>
 
-            <div className="pipe-scroll">
+            <div className="pipe-scroll" tabIndex={0} role="region" aria-label="How Faultline works">
               <div className="pipe">
                 {PIPELINE.map((node, index) => (
                   <Fragment key={node.name}>
@@ -432,7 +434,7 @@ export default function LandingPage() {
                   <li className="step" key={step.title}>
                     <span className="step-n">{String(index + 1).padStart(2, "0")}</span>
                     <div>
-                      <h4 className="step-title">{step.title}</h4>
+                      <h3 className="step-title">{step.title}</h3>
                       <p>{step.body}</p>
                     </div>
                   </li>

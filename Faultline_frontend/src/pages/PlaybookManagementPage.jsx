@@ -47,11 +47,11 @@ export default function PlaybookManagementPage() {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <TopBar breadcrumbs={["Ansible playbooks"]} />
-      <main className="flex-1 space-y-5 p-6">
+      <TopBar inCluster breadcrumbs={["Ansible Playbooks"]} />
+      <main className="flex-1 space-y-5 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900">Ansible playbooks</h1>
+            <h1 className="text-xl font-bold text-gray-900">Ansible Playbooks</h1>
             <p className="mt-1 break-words text-sm text-gray-500">{clusterId ? `Fix problems on ${clusterName} with reviewed, approved steps.` : "Fix cluster problems with reviewed, approved steps."}</p>
           </div>
           {data && (

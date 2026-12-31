@@ -4,6 +4,7 @@ import { EmptyState } from "../ui/AsyncState";
 import RunBadge from "./RunBadge";
 import { linkedTo } from "./playbookView";
 import { cardClass, iconButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { formatDate } from "../../api/adapters";
 
 export default function PlaybookLibrary({ data, clusterId, canEdit, canRun, onCreate, onEdit, onRun, onDelete, onOpenRun, onTriggers }) {
   const [query, setQuery] = useState("");
@@ -48,9 +49,9 @@ export default function PlaybookLibrary({ data, clusterId, canEdit, canRun, onCr
                   <Row label="Triggers"><span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">{triggers.length
                     ? <span className="inline-flex items-start gap-1 break-words text-gray-700"><Zap size={13} className="mt-px shrink-0 text-blue-600" aria-hidden="true" />{triggers.map((type) => type.name).join(", ")}</span>
                     : <span className="text-gray-500">None</span>}
-                  {canEdit && <button type="button" aria-label={`Set triggers for ${item.name}`} className="rounded font-semibold text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" onClick={() => onTriggers(item)}>{triggers.length ? "Change" : "Set triggers"}</button>}</span></Row>
+                  {canEdit && <button type="button" aria-label={`${triggers.length ? "Change" : "Set"} triggers for ${item.name}`} className="rounded font-semibold text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" onClick={() => onTriggers(item)}>{triggers.length ? "Change" : "Set triggers"}</button>}</span></Row>
                   <Row label="Last run">{lastRun
-                    ? <button type="button" className="inline-flex flex-wrap items-center gap-2 text-left text-gray-600 hover:text-blue-700" onClick={() => onOpenRun(lastRun.id)}><RunBadge status={lastRun.status} />{new Date(lastRun.createdAt).toLocaleDateString()}</button>
+                    ? <button type="button" className="inline-flex flex-wrap items-center gap-2 text-left text-gray-600 hover:text-blue-700" onClick={() => onOpenRun(lastRun.id)}><RunBadge status={lastRun.status} />{formatDate(lastRun.createdAt)}</button>
                     : <span className="text-gray-500">Never</span>}</Row>
                 </dl>
               </div>

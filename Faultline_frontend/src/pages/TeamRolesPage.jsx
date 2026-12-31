@@ -16,8 +16,8 @@ export default function TeamRolesPage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <TopBar breadcrumbs={["Administration", "Team & Roles"]} />
-      <main className="flex-1 overflow-y-auto p-6 space-y-5">
+      <TopBar breadcrumbs={["Team & Roles"]} />
+      <main className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         <div>
           <h1 className="text-xl font-bold text-gray-900">Team & Roles</h1>
           <p className="text-sm text-gray-500 mt-1">
