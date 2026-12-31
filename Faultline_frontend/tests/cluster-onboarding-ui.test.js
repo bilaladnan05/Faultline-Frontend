@@ -40,3 +40,11 @@ test("remote onboarding sends an ingestion URL reachable from the cluster", () =
   assert.match(form, /startClusterOnboarding\(clusterName\.trim\(\), controlPlaneIp\.trim\(\), ingestionEndpoint\.trim\(\), kubeconfig\)/);
   assert.match(endpoints, /\{ clusterName, controlPlaneIp, ingestionEndpoint, kubeconfig \}/);
 });
+
+test("the ingestion address defaults to the server's WireGuard address", () => {
+  const form = read("src/components/clusters/ClusterOnboardingForm.jsx");
+  assert.match(read("src/api/endpoints.js"), /apiGet\("\/cluster-onboarding\/defaults"/);
+  assert.match(form, /editedEndpoint \?\? defaults\.data\?\.ingestionEndpoint \?\? ""/);
+  assert.match(form, /setEditedEndpoint\(null\)/);
+  assert.doesNotMatch(form, /window\.location\.hostname/);
+});
