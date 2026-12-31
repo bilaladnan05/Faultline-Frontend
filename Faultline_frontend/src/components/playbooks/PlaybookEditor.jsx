@@ -3,13 +3,12 @@ import { CheckCircle2, Plus } from "lucide-react";
 import { createPlaybook, updatePlaybook, validatePlaybook } from "../../api/endpoints";
 import { Drawer, ErrorNote, Field } from "../ui/Overlay";
 import { invalidVariables, parseNames, toPlaybookDraft, toPlaybookPayload, undeclaredVariables } from "./playbookView";
-import { dangerButton, inputClass, primaryButton, secondaryButton } from "../ui/styles";
+import { inputClass, primaryButton, secondaryButton } from "../ui/styles";
 import { useAction } from "../../hooks/useAction";
 
 export default function PlaybookEditor({ playbook, clusterId, clusterName, syntaxCheckAvailable, refetch, onClose }) {
   const [initial] = useState(() => toPlaybookDraft(playbook, clusterId));
   const [draft, setDraft] = useState(initial);
-  const [discarding, setDiscarding] = useState(false);
   const [check, setCheck] = useState(null);
   const { busy, error, run } = useAction(refetch);
 
@@ -17,9 +16,8 @@ export default function PlaybookEditor({ playbook, clusterId, clusterName, synta
   const invalid = invalidVariables(names);
   const missing = undeclaredVariables(draft.content, names);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
-  const change = (patch) => { setDraft((current) => ({ ...current, ...patch })); setCheck(null); setDiscarding(false); };
+  const change = (patch) => { setDraft((current) => ({ ...current, ...patch })); setCheck(null); };
   const payload = () => toPlaybookPayload(draft, playbook, clusterId);
-  const close = () => (dirty ? setDiscarding(true) : onClose());
 
   const save = async () => {
     const saved = await run(
@@ -43,15 +41,11 @@ export default function PlaybookEditor({ playbook, clusterId, clusterName, synta
     <Drawer
       title={playbook ? `Edit ${playbook.name}` : "New playbook"}
       subtitle={`For ${clusterName}`}
-      onClose={close}
+      dirty={dirty}
+      busy={busy}
+      onClose={onClose}
       onSubmit={save}
-      footer={discarding ? (
-        <div role="alert" className="flex flex-wrap items-center justify-end gap-2">
-          <p className="mr-auto text-sm font-semibold text-gray-700">Discard your changes?</p>
-          <button type="button" className={secondaryButton} onClick={() => setDiscarding(false)}>Keep editing</button>
-          <button type="button" className={dangerButton} onClick={onClose}>Discard</button>
-        </div>
-      ) : (
+      footer={(close) => (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button type="button" className={`${secondaryButton} mr-auto`} disabled={busy || check?.pending || !syntaxCheckAvailable} onClick={validate}>
             {check?.pending ? "Checking…" : "Check syntax"}

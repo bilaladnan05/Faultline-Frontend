@@ -269,7 +269,7 @@ test("the sidebar marks every page with its module and locks what the plan lacks
     )
   )
     assert.match(item, /feature: FEATURES\.\w+ \}/);
-  assert.match(nav, /security: \{ to: "\/security\/mfa"/);
+  assert.match(nav, /security: \{ to: "\/security"/);
   assert.match(nav, /audit: \{ to: "\/admin\/audit"/);
   assert.match(nav, /subscription: \{ to: "\/admin\/subscription"/);
   assert.match(sidebar, /const lock = lockFor\(entitlements, feature\)/);

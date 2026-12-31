@@ -50,3 +50,22 @@ test("dates go through the shared formatters", () => {
     assert.doesNotMatch(text, /new Date\([^)]*\)\.toLocale(Date|Time)?String\(/, name);
   }
 });
+
+// Side pane: create, edit or view one record. Centred pop-up: a yes/no question or a short notice.
+// (Sidebar uses the modal for the small-screen menu.)
+test("buttons open forms and details in the side pane, and only notices in a bare pop-up", () => {
+  const bare = sources.filter(({ text }) => /<Modal\b/.test(text)).map(({ name }) => name.split(/[\\/]/).at(-1)).sort();
+  assert.deepEqual(bare, ["Overlay.jsx", "Sidebar.jsx", "SlackTicketStatus.jsx", "TopBar.jsx", "UninstallClusterDialog.jsx"]);
+  for (const file of [
+    "OnsiteEngineersCard.jsx", "WhatsAppPage.jsx", "AdminAuditPage.jsx", "IncidentDiagnosisPanel.jsx",
+    "MfaPanels.jsx", "ChangePasswordDrawer.jsx", "PlaybookEditor.jsx", "TriggerEditor.jsx", "TriggersPanel.jsx",
+    "RunRequest.jsx", "ConnectRepository.jsx",
+  ]) {
+    assert.match(sources.find(({ name }) => name.endsWith(file)).text, /<Drawer\b/, file);
+  }
+});
+
+test("recovery codes cannot be closed by accident", () => {
+  const panels = sources.find(({ name }) => name.endsWith("MfaPanels.jsx")).text;
+  assert.match(panels, /dirty\s+discard=\{UNSAVED_CODES\}/);
+});

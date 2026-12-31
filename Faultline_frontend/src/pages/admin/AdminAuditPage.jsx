@@ -6,11 +6,10 @@ import {
   RefreshCw,
   ScrollText,
   ShieldAlert,
-  X,
 } from "lucide-react";
 import TopBar from "../../components/layout/TopBar";
 import { AsyncSection, StaleBanner } from "../../components/ui/AsyncState";
-import { Modal } from "../../components/ui/Overlay";
+import { Drawer } from "../../components/ui/Overlay";
 import { useApiResource } from "../../hooks/useApiResource";
 import { listAuditLog } from "../../api/endpoints";
 import { primaryButton, secondaryButton } from "../../components/ui/styles";
@@ -343,28 +342,7 @@ function AuditDetailDialog({ entry, onClose }) {
   ];
 
   return (
-    <Modal
-      onClose={onClose}
-      labelledBy="audit-detail-title"
-      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl"
-    >
-        <header className="sticky top-0 flex items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Audit record</p>
-            <h2 id="audit-detail-title" className="mt-1 text-lg font-bold text-gray-900">
-              {entry.action}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close audit details"
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-          >
-            <X size={18} />
-          </button>
-        </header>
-        <div className="space-y-5 p-5">
+    <Drawer title={entry.action} subtitle="Audit record" onClose={onClose}>
           <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
             {details.map(([label, value]) => (
               <div key={label} className={label === "User agent" ? "sm:col-span-2" : ""}>
@@ -379,7 +357,6 @@ function AuditDetailDialog({ entry, onClose }) {
               {JSON.stringify(entry.metadata ?? {}, null, 2)}
             </pre>
           </div>
-        </div>
-    </Modal>
+    </Drawer>
   );
 }

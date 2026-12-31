@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ShieldAlert, AlertCircle, Eye, EyeOff, LogOut } from "lucide-react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { ShieldAlert, AlertCircle, LogOut } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
-import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../auth/passwordPolicy";
 import { FaultlineMark } from "../components/branding/FaultlineMark";
+import PasswordFields from "../components/security/PasswordFields";
 import { primaryButton } from "../components/ui/styles";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { usePasswordChange } from "../hooks/usePasswordChange";
 
 /**
  * Where a newly provisioned admin lands, and the only screen they can reach.
@@ -15,51 +16,23 @@ import { usePageTitle } from "../hooks/usePageTitle";
  * is replaced the account is confined — by the API on every request, not merely by this
  * redirect — so this page explains that rather than presenting an unexplained wall.
  *
- * It doubles as the ordinary "change my password" screen for admins who are not
- * confined, which is why the wording adapts instead of assuming.
+ * Anyone who is not confined changes their password from Account Security instead.
  */
 export default function ChangePasswordPage() {
   usePageTitle("Change password");
   const navigate = useNavigate();
-  const { user, mustChangePassword, changePassword, signOut } = useAuth();
-  const [form, setForm] = useState({ current: "", next: "", confirm: "" });
-  const [show, setShow] = useState(false);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { user, mustChangePassword, signOut } = useAuth();
+  const [confined] = useState(mustChangePassword);
+  const password = usePasswordChange();
 
-  const set = (key) => (event) =>
-    setForm((prev) => ({ ...prev, [key]: event.target.value }));
-
-  const policyError = passwordPolicyError(form.next);
-  const mismatch = form.confirm.length > 0 && form.next !== form.confirm;
-  const sameAsCurrent = form.next.length > 0 && form.next === form.current;
-  const canSubmit =
-    form.current.length > 0 &&
-    !policyError &&
-    form.next === form.confirm &&
-    !sameAsCurrent &&
-    !busy;
+  if (!confined) return <Navigate to="/security" replace />;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
-    if (!canSubmit) return;
-    setBusy(true);
-    try {
-      const updated = await changePassword(form.current, form.next);
-      // The context has already adopted the refreshed session, so the guards have
-      // released by the time this navigation happens.
-      navigate(updated?.mfaEnrollmentRequired ? "/security/mfa" : "/clusters", { replace: true });
-    } catch (caught) {
-      setError(
-        caught?.status === 401
-          ? "That current password is not correct."
-          : caught?.isNetwork
-            ? "Cannot reach the service. Please try again."
-            : caught?.message || "Could not change the password.",
-      );
-      setBusy(false);
-    }
+    // The context has already adopted the refreshed session, so the guards have
+    // released by the time this navigation happens.
+    const updated = await password.submit();
+    if (updated) navigate(updated.mfaEnrollmentRequired ? "/security" : "/clusters", { replace: true });
   };
 
   const handleSignOut = async () => {
@@ -79,105 +52,37 @@ export default function ChangePasswordPage() {
           <div className="mb-6">
             <h1 className="text-xl font-bold text-gray-900">Change password</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {mustChangePassword
-                ? "For security, you must replace your temporary password before continuing."
-                : "Choose a new password for your account."}
+              For security, you must replace your temporary password before continuing.
             </p>
           </div>
 
-          {mustChangePassword && (
-            <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2.5 rounded-lg mb-4">
-              <ShieldAlert size={15} className="flex-shrink-0 mt-0.5" />
-              <span>
-                Your temporary password was sent by email, so it is not private. The
-                rest of the application stays locked until you replace it.
-              </span>
-            </div>
-          )}
+          <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2.5 rounded-lg mb-4">
+            <ShieldAlert size={15} className="flex-shrink-0 mt-0.5" />
+            <span>
+              Your temporary password was sent by email, so it is not private. The
+              rest of the application stays locked until you replace it.
+            </span>
+          </div>
 
-          {error && (
+          {password.error && (
             <div
               role="alert"
               className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2.5 rounded-lg mb-4"
             >
               <AlertCircle size={14} className="flex-shrink-0" />
-              {error}
+              {password.error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <Field
-              id="current-password"
-              label={mustChangePassword ? "Temporary password" : "Current password"}
-            >
-              <input
-                id="current-password"
-                type={show ? "text" : "password"}
-                value={form.current}
-                onChange={set("current")}
-                autoComplete="current-password"
-                className={inputClass}
-                placeholder="••••••••"
-              />
-            </Field>
-
-            <Field
-              id="new-password"
-              label="New password"
-              error={
-                policyError
-                  ? policyError
-                  : sameAsCurrent
-                    ? "Must be different from your current password."
-                    : null
-              }
-              hint={PASSWORD_POLICY_HINT}
-            >
-              <div className="relative">
-                <input
-                  id="new-password"
-                  type={show ? "text" : "password"}
-                  value={form.next}
-                  onChange={set("next")}
-                  autoComplete="new-password"
-                  aria-invalid={Boolean(policyError || sameAsCurrent)}
-                  className={`${inputClass} pr-10`}
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShow((value) => !value)}
-                  aria-label={show ? "Hide passwords" : "Show passwords"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
-                >
-                  {show ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
-            </Field>
-
-            <Field
-              id="confirm-password"
-              label="Confirm new password"
-              error={mismatch ? "The two passwords do not match." : null}
-            >
-              <input
-                id="confirm-password"
-                type={show ? "text" : "password"}
-                value={form.confirm}
-                onChange={set("confirm")}
-                autoComplete="new-password"
-                aria-invalid={mismatch}
-                className={inputClass}
-                placeholder="••••••••"
-              />
-            </Field>
+            <PasswordFields password={password} currentLabel="Temporary password" />
 
             <button
               type="submit"
-              disabled={!canSubmit}
+              disabled={!password.canSubmit}
               className={`${primaryButton} w-full`}
             >
-              {busy ? (
+              {password.busy ? (
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 "Change password"
@@ -200,24 +105,5 @@ export default function ChangePasswordPage() {
         </div>
       </div>
     </main>
-  );
-}
-
-const inputClass =
-  "w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-gray-500";
-
-function Field({ id, label, hint, error, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1.5">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p className="text-xs text-red-600 mt-1">{error}</p>
-      ) : hint ? (
-        <p className="text-xs text-gray-500 mt-1">{hint}</p>
-      ) : null}
-    </div>
   );
 }

@@ -32,7 +32,7 @@ const NAV = {
   team: { to: "/team", icon: Users, label: "Team & Roles", feature: FEATURES.TEAM_MANAGEMENT },
   audit: { to: "/admin/audit", icon: ScrollText, label: "Audit Log" },
   subscription: { to: "/admin/subscription", icon: CreditCard, label: "Subscription" },
-  security: { to: "/security/mfa", icon: ShieldCheck, label: "Account Security" },
+  security: { to: "/security", icon: ShieldCheck, label: "Account Security" },
 };
 
 /**

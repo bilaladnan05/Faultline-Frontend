@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { iconButton, secondaryButton } from "./styles";
+import { dangerButton, iconButton, secondaryButton } from "./styles";
 
 export function Modal({ className, onClose, labelledBy, children }) {
   const ref = useRef(null);
@@ -41,20 +41,44 @@ export function Modal({ className, onClose, labelledBy, children }) {
   );
 }
 
-export function Drawer({ title, subtitle, onClose, onSubmit, footer, children }) {
+const UNSAVED_CHANGES = { question: "Discard your changes?", stay: "Keep editing", leave: "Discard" };
+
+/**
+ * The side pane for creating, editing and viewing one record. Yes/no questions use ConfirmDialog.
+ * While `dirty`, every way of closing asks first; a `footer` function receives that guarded close.
+ */
+export function Drawer({ title, subtitle, dirty = false, busy = false, discard = UNSAVED_CHANGES, onClose, onSubmit, footer, children }) {
   const titleId = useId();
+  const [asking, setAsking] = useState(false);
+  const stayRef = useRef(null);
+  useEffect(() => { if (asking) stayRef.current?.focus(); }, [asking]);
+  const close = () => {
+    if (busy) return;
+    if (dirty) setAsking(true);
+    else onClose();
+  };
   return (
-    <Modal onClose={onClose} labelledBy={titleId} className="ml-auto h-dvh max-h-none w-full max-w-2xl">
-      <form className="flex h-full flex-col" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
+    <Modal onClose={close} labelledBy={titleId} className="ml-auto h-dvh max-h-none w-full max-w-2xl">
+      <form className="flex h-full flex-col" onChange={() => setAsking(false)} onSubmit={(event) => { event.preventDefault(); onSubmit?.(); }}>
         <header className="flex items-start gap-3 border-b border-gray-200 px-6 py-4">
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="break-words text-base font-bold">{title}</h2>
             {subtitle && <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>}
           </div>
-          <button type="button" className={iconButton} onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button type="button" className={iconButton} disabled={busy} onClick={close} aria-label="Close"><X size={18} /></button>
         </header>
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">{children}</div>
-        <footer className="border-t border-gray-200 bg-gray-50 px-6 py-4">{footer}</footer>
+        {(asking || footer) && (
+          <footer className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+            {asking ? (
+              <div role="alert" className="flex flex-wrap items-center justify-end gap-2">
+                <p className="mr-auto text-sm font-semibold text-gray-700">{discard.question}</p>
+                <button ref={stayRef} type="button" className={secondaryButton} onClick={() => setAsking(false)}>{discard.stay}</button>
+                <button type="button" className={dangerButton} onClick={onClose}>{discard.leave}</button>
+              </div>
+            ) : typeof footer === "function" ? footer(close) : footer}
+          </footer>
+        )}
       </form>
     </Modal>
   );

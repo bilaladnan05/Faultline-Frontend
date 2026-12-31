@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ChevronDown, LoaderCircle, Pencil, PhoneCall, PhoneOff, Plus,
-  RefreshCw, UserCheck, UserX, Users, X,
+  RefreshCw, UserCheck, UserX, Users,
 } from "lucide-react";
 import {
   assignClusterSre,
@@ -20,7 +20,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { ROLES } from "../../auth/roles";
 import { useApiResource } from "../../hooks/useApiResource";
 import { AsyncSection } from "../ui/AsyncState";
-import { ConfirmDialog } from "../ui/Overlay";
+import { ConfirmDialog, Drawer, ErrorNote } from "../ui/Overlay";
 import { dangerButton, primaryButton, secondaryButton } from "../ui/styles";
 import { PASSWORD_POLICY_HINT, passwordPolicyError } from "../../auth/passwordPolicy";
 
@@ -262,7 +262,6 @@ export default function OnsiteEngineersCard({ clusters }) {
               setEditing("new");
               setMessage(null);
             }}
-            disabled={editing === "new"}
             className={primaryButton}
           >
             <Plus size={14} /> Add engineer
@@ -271,7 +270,7 @@ export default function OnsiteEngineersCard({ clusters }) {
       </div>
 
       <div className="space-y-4 p-5">
-        {message && (
+        {message && !editing && (
           <p
             role={message.type === "error" ? "alert" : "status"}
             className={`rounded-lg border px-3 py-2 text-sm ${
@@ -289,6 +288,7 @@ export default function OnsiteEngineersCard({ clusters }) {
             key="new"
             clusters={clusters}
             busy={busy === "create"}
+            error={message?.type === "error" ? message.text : null}
             onCancel={() => setEditing(null)}
             onSubmit={async (values) => {
               if (await create(values)) setEditing(null);
@@ -303,6 +303,7 @@ export default function OnsiteEngineersCard({ clusters }) {
             contact={contactFor(editingEngineer.id)}
             clusters={clusters}
             busy={busy === editingEngineer.id}
+            error={message?.type === "error" ? message.text : null}
             onCancel={() => setEditing(null)}
             onSubmit={async (values) => {
               if (await update(editingEngineer, contactFor(editingEngineer.id), values)) setEditing(null);
@@ -477,10 +478,10 @@ function EngineerRow({ engineer, contact, clusters, incidentClusterIds, busy, lo
 }
 
 /** One form for both create and edit; `engineer` present means edit. */
-function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit }) {
+function EngineerForm({ engineer, contact, clusters, busy, error, onCancel, onSubmit }) {
   const editing = Boolean(engineer);
   const fieldId = useId();
-  const [form, setForm] = useState(() => ({
+  const [initial] = useState(() => ({
     name: engineer?.name ?? "",
     email: engineer?.email ?? "",
     password: "",
@@ -488,6 +489,7 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
     projectIds: [],
     incidentClusterIds: [],
   }));
+  const [form, setForm] = useState(initial);
   const set = (key) => (event) => {
     const { type, checked, value } = event.target;
     setForm((prev) => ({ ...prev, [key]: type === "checkbox" ? checked : value }));
@@ -522,8 +524,7 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
     !passwordError &&
     E164.test(phone);
 
-  const submit = (event) => {
-    event.preventDefault();
+  const submit = () => {
     if (!valid || busy) return;
     onSubmit({
       name: form.name.trim(),
@@ -536,16 +537,23 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border border-blue-100 bg-blue-50/40 p-5">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-gray-900">
-          {editing ? `Edit ${engineer.name}` : "New onsite engineer"}
-        </h3>
-        <button type="button" onClick={onCancel} aria-label="Close" className="text-gray-500 hover:text-gray-600">
-          <X size={16} />
-        </button>
-      </div>
-
+    <Drawer
+      title={editing ? `Edit ${engineer.name}` : "Add engineer"}
+      dirty={JSON.stringify(form) !== JSON.stringify(initial)}
+      busy={busy}
+      onClose={onCancel}
+      onSubmit={submit}
+      footer={(close) => (
+        <div className="flex justify-end gap-2">
+          <button type="button" className={secondaryButton} disabled={busy} onClick={close}>Cancel</button>
+          <button type="submit" disabled={!valid || busy} className={primaryButton}>
+            {busy && <LoaderCircle size={14} className="animate-spin" />}
+            {busy ? "Saving…" : editing ? "Save changes" : "Create engineer"}
+          </button>
+        </div>
+      )}
+    >
+      <ErrorNote message={error} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field label="Full name" id={`${fieldId}-name`}>
           <input id={`${fieldId}-name`} value={form.name} onChange={set("name")} placeholder="Ahmed Khan" className={inputClass} />
@@ -647,25 +655,7 @@ function EngineerForm({ engineer, contact, clusters, busy, onCancel, onSubmit })
           </Field>
         </div>
       )}
-
-      <div className="flex items-center gap-2">
-        <button
-          type="submit"
-          disabled={!valid || busy}
-          className={primaryButton}
-        >
-          {busy && <LoaderCircle size={14} className="animate-spin" />}
-          {busy ? "Saving…" : editing ? "Save changes" : "Create engineer"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-3 py-2 text-sm font-semibold text-gray-500 hover:text-gray-700"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+    </Drawer>
   );
 }
 
@@ -681,7 +671,9 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
   useEffect(() => {
     if (!open) return undefined;
     const close = (event) => {
-      const outside = event.type === "mousedown" && !rootRef.current?.contains(event.target) && !event.target.closest?.("dialog");
+      // A press in a confirmation opened on top of this list is not a press outside it.
+      const sameLayer = event.target.closest?.("dialog") === rootRef.current?.closest("dialog");
+      const outside = event.type === "mousedown" && sameLayer && !rootRef.current?.contains(event.target);
       if (outside || (event.type === "keydown" && event.key === "Escape")) setOpen(false);
     };
     document.addEventListener("mousedown", close);
@@ -702,7 +694,16 @@ function ClusterAccessDropdown({ label, clusters, selected, disabled = false, on
         : `${chosen[0]} +${chosen.length - 1} more`;
 
   return (
-    <div ref={rootRef} className="relative">
+    <div
+      ref={rootRef}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+      }}
+    >
       <button
         type="button"
         aria-label={`${label}: ${summary}`}

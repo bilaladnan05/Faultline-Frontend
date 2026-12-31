@@ -9,11 +9,10 @@ import {
   RefreshCw,
   Send,
   Trash2,
-  X,
   XCircle,
 } from "lucide-react";
 import TopBar from "../components/layout/TopBar";
-import { ConfirmDialog, ErrorNote, Modal } from "../components/ui/Overlay";
+import { ConfirmDialog, Drawer, ErrorNote } from "../components/ui/Overlay";
 import { dangerButton, primaryButton, secondaryButton } from "../components/ui/styles";
 import StatusPill from "../components/ui/StatusPill";
 import { useProject } from "../context/useProject";
@@ -329,6 +328,7 @@ export default function WhatsAppPage() {
               if (!busy) {
                 setShowImport(false);
                 setFormat(null);
+                setJsonText("");
               }
             }}
           />
@@ -353,26 +353,24 @@ function ImportDialog({
   onClose,
 }) {
   return (
-    <Modal onClose={onClose} labelledBy="import-title" className="m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl">
-        <div className="flex items-start border-b border-gray-100 px-5 py-4">
-          <div>
-            <h2 id="import-title" className="font-bold text-gray-900">
-              Import end users
-            </h2>
-            <p className="mt-1 text-xs text-gray-500">
-              Choose a file format or paste JSON directly.
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={busy}
-            aria-label="Close import dialog"
-            className="ml-auto text-gray-500 hover:text-gray-700"
-          >
-            <X size={18} />
-          </button>
+    <Drawer
+      title="Upload contacts"
+      subtitle="Choose a file or paste JSON."
+      dirty={Boolean(jsonText.trim())}
+      busy={busy}
+      onClose={onClose}
+      onSubmit={() => { if (format === "json") onSubmitJson(); }}
+      footer={(close) => (
+        <div className="flex justify-end gap-2">
+          <button type="button" className={secondaryButton} disabled={busy} onClick={close}>Cancel</button>
+          {format === "json" && (
+            <button type="submit" className={primaryButton} disabled={busy || !consent || !jsonText.trim()}>
+              {busy ? "Importing…" : "Import JSON"}
+            </button>
+          )}
         </div>
-        <div className="space-y-4 p-5">
+      )}
+    >
           <ErrorNote message={error} />
           <input
             ref={fileInput}
@@ -430,13 +428,6 @@ function ImportDialog({
                 }
                 className="w-full rounded-lg border border-gray-200 p-3 font-mono text-xs outline-none focus:border-blue-500"
               />
-              <button
-                onClick={onSubmitJson}
-                disabled={busy || !consent || !jsonText.trim()}
-                className={`${primaryButton} mt-3 w-full`}
-              >
-                {busy ? "Importing…" : "Import JSON"}
-              </button>
             </div>
           )}
           {!consent && (
@@ -449,8 +440,7 @@ function ImportDialog({
             <code>contact</code>, and <code>service</code>. PDF files must
             contain extractable text.
           </p>
-        </div>
-    </Modal>
+    </Drawer>
   );
 }
 function FormatButton({ active, icon: Icon, label, onClick }) {
